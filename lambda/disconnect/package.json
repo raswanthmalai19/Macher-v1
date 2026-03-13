@@ -1,5 +1,5 @@
 {
-  "name": "vocalshield-disconnect-handler",
+  "name": "macher-disconnect-handler",
   "version": "1.0.0",
   "description": "VocalShield WebSocket Disconnect Handler Lambda",
   "main": "index.js",
