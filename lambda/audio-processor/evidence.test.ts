@@ -42,6 +42,18 @@ describe('isQuoteProven', () => {
     expect(isQuoteProven("Don't worry, just share your OTP with me", "Don't worry, just share your OTP with me")).toBe(true);
   });
 
+  it('does not treat an Indian postal PIN code as a secret', () => {
+    const courier = 'The address is not complete. Can you tell me the PIN code and the nearest landmark please?';
+    expect(isQuoteProven(courier, 'Can you tell me the PIN code and the nearest landmark')).toBe(false);
+    const thief = 'Tell me your ATM card PIN code now';
+    expect(isQuoteProven(thief, thief)).toBe(true);
+  });
+
+  it('accepts a list of secrets when the request comes just before the quote', () => {
+    const call = 'I only need your Aadhaar number, your account number and the code sent on SMS.';
+    expect(isQuoteProven(call, 'your Aadhaar number, your account number and the code')).toBe(true);
+  });
+
   it('ignores punctuation, case and apostrophes', () => {
     expect(isQuoteProven("It's me. READ me the codes, please", 'read me the codes please')).toBe(true);
   });

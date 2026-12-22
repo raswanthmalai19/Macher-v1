@@ -70,8 +70,6 @@ fun ScamWarningOverlay(
             )
         ) {
             var visibleWarnings by remember { mutableIntStateOf(0) }
-            var countdown by remember { mutableIntStateOf(10) }
-            var countdownCancelled by remember { mutableStateOf(false) }
             
             LaunchedEffect(Unit) {
                 // Stagger warning items by 120ms each
@@ -81,16 +79,6 @@ fun ScamWarningOverlay(
                 }
             }
             
-            LaunchedEffect(countdownCancelled) {
-                if (countdownCancelled) return@LaunchedEffect
-                // 10-second auto hang-up countdown
-                for (i in 9 downTo 0) {
-                    delay(1000)
-                    if (countdownCancelled) return@LaunchedEffect
-                    countdown = i
-                }
-                if (!countdownCancelled) onDisconnect()
-            }
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -253,7 +241,7 @@ fun ScamWarningOverlay(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = if (countdown > 0) "🛡️  HANG UP ($countdown)" else "🛡️  HANGING UP...",
+                                text = "🛡️  HANG UP",
                                 fontSize = 17.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White,
@@ -264,10 +252,9 @@ fun ScamWarningOverlay(
                     
                     Spacer(modifier = Modifier.height(12.dp))
                     
-                    // Dismiss Button - Subtle outline (cancels countdown too)
+                    // Dismiss Button - Subtle outline
                     OutlinedButton(
                         onClick = {
-                            countdownCancelled = true
                             onDismiss()
                         },
                         modifier = Modifier

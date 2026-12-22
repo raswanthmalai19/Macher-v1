@@ -5,8 +5,6 @@ import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
-import android.telecom.TelecomManager
-import androidx.core.content.ContextCompat
 import com.macher.android.util.Config
 import com.macher.android.util.Logger
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,10 +13,10 @@ import kotlinx.coroutines.flow.StateFlow
 /**
  * Progressive Intervention Engine
  * 
- * Implements 3-level escalation system:
+ * Implements 2-level escalation system:
  * - Level 1 (Suspicion): Haptic pulse (3 sharp buzzes)
  * - Level 2 (High Threat): Screen overlay warning
- * - Level 3 (Critical): Autonomous call disconnect
+ * The app never ends a call by itself; the overlay has a Hang Up button.
  */
 class InterventionEngine(private val context: Context) {
     
@@ -50,13 +48,8 @@ class InterventionEngine(private val context: Context) {
             }
             
             ThreatLevel.DANGER -> {
-                if (confidence >= 0.8f) {
-                    // Level 3: Autonomous disconnect (high confidence)
-                    triggerLevel3Disconnect()
-                } else {
-                    // Level 2: Screen overlay (medium confidence)
-                    triggerLevel2Overlay()
-                }
+                // Warn only. A rating can be wrong, so the person decides whether to hang up.
+                triggerLevel2Overlay()
             }
         }
     }
@@ -112,49 +105,6 @@ class InterventionEngine(private val context: Context) {
     }
     
     /**
-     * Level 3: Autonomous Disconnect
-     * Programmatically hang up the call
-     */
-    private fun triggerLevel3Disconnect() {
-        Logger.info("InterventionEngine", "Level 3: Autonomous disconnect")
-        
-        _currentLevel.value = InterventionLevel.LEVEL_3_DISCONNECT
-        
-        // Show overlay first
-        _overlayVisible.value = true
-        
-        // Trigger haptic
-        if (Config.Features.ENABLE_HAPTIC_FEEDBACK) {
-            triggerLevel1Haptic()
-        }
-        
-        // Disconnect the call via TelecomManager (API 28+)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            val telecomManager = context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
-            if (telecomManager != null) {
-                val hasPermission = ContextCompat.checkSelfPermission(
-                    context, android.Manifest.permission.ANSWER_PHONE_CALLS
-                ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                if (hasPermission) {
-                    try {
-                        @Suppress("DEPRECATION")
-                        telecomManager.endCall()
-                        Logger.info("InterventionEngine", "Call disconnected via TelecomManager")
-                    } catch (e: Exception) {
-                        Logger.error("InterventionEngine", "Failed to disconnect call", e)
-                    }
-                } else {
-                    Logger.warn("InterventionEngine", "ANSWER_PHONE_CALLS permission not granted, cannot auto-disconnect")
-                }
-            }
-        } else {
-            // Pre-API 28 fallback: overlay stays visible telling user to hang up manually.
-            // The overlay with the "Hang Up" button is already shown above.
-            Logger.warn("InterventionEngine", "Auto-disconnect not available on API ${Build.VERSION.SDK_INT}; overlay shown to user")
-        }
-    }
-    
-    /**
      * Dismiss the overlay (user pressed "Safe Word" override)
      */
     fun dismissOverlay() {
@@ -178,6 +128,5 @@ class InterventionEngine(private val context: Context) {
 enum class InterventionLevel {
     NONE,
     LEVEL_1_HAPTIC,
-    LEVEL_2_OVERLAY,
-    LEVEL_3_DISCONNECT
+    LEVEL_2_OVERLAY
 }

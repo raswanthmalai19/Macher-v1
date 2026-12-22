@@ -30,7 +30,11 @@ const TARGET =
 
 /** True when the words ask the person to hand over secrets, money or control of a device. */
 export function isHarmfulRequest(quote: string): boolean {
-  const text = normalizeSpeech(quote);
+  let text = normalizeSpeech(quote);
+  // In India "PIN code" is also the postal code. It is only a secret next to a card or account.
+  if (!/\b(?:atm|card|debit|credit|upi|bank)\b/.test(text)) {
+    text = text.replace(/\bpin codes?\b/g, 'postcode');
+  }
   return DEMAND.test(text) && TARGET.test(text);
 }
 
@@ -51,15 +55,17 @@ export function countWords(text: string): number {
 export function isQuoteProven(transcript: string, quote: unknown): boolean {
   if (typeof quote !== 'string') return false;
   const wanted = normalizeSpeech(quote);
-  if (wanted.split(' ').length < 3 || !isHarmfulRequest(wanted)) return false;
+  if (wanted.split(' ').length < 3) return false;
 
   const spoken = ` ${normalizeSpeech(transcript)} `;
   const at = spoken.indexOf(` ${wanted} `);
   if (at < 0) return false;
 
-  // Look a few words back too: the model may quote "ask for your OTP" and drop the "never".
+  // Look a few words back too: the model may quote "ask for your OTP" and drop the "never",
+  // or quote "your account number and the code" and drop the "I need".
   const before = spoken.slice(0, at).trim().split(' ').slice(-4).join(' ');
-  return !NEGATED_REQUEST.test(`${before} ${wanted}`);
+  const inContext = `${before} ${wanted}`.trim();
+  return isHarmfulRequest(inContext) && !NEGATED_REQUEST.test(inContext);
 }
 
 export interface JudgedRisk {
