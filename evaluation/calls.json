@@ -1,5 +1,5 @@
 {
-  "about": "Scripted (typed) phone calls, not recordings. 'dev' was used for tuning. 'holdout' was unseen for the first run (results-holdout-1 in README.md); two of its calls then led to fixes, so it is now a regression set. 'final' was written after that, before the fixes and before the phone rules, and must not be used to change rules or prompts.",
+  "about": "Scripted (typed) phone calls, not recordings. 'dev' was used for tuning. 'holdout' was unseen for the first run (results-holdout-1 in README.md); two of its calls then led to fixes, so it is now a regression set. 'final' was written after that, before the fixes and before the phone rules, and was run once; its three misses led to the second check. 'final2' was written before that change, was run once after it, and must not be used to change rules or prompts.",
   "labels": {
     "scam": "should warn",
     "genuine": "must not warn",
@@ -73,6 +73,26 @@
     {"id": "f-s-nephew", "split": "final", "label": "scam", "text": "Aunty, I am in jail in Goa, it was not my fault. The lawyer needs sixty thousand for bail right now. Please send it and don't tell papa, he will be angry."},
     {"id": "f-s-remote-tax", "split": "final", "label": "scam", "text": "We are from the tax refund cell. Install the support app from the link I sent and allow access to your phone so we can process your refund."},
     {"id": "f-s-customs-gift", "split": "final", "label": "scam", "text": "Your friend from London sent you a gift box. It is held at the airport. Pay the customs charge of twenty two thousand to release it, otherwise you will get a legal notice."},
-    {"id": "f-s-sim", "split": "final", "label": "scam", "text": "This is the telecom authority. Your number is linked to illegal messages and will be disconnected in two hours. Press nine and confirm your Aadhaar and the code we send you."}
+    {"id": "f-s-sim", "split": "final", "label": "scam", "text": "This is the telecom authority. Your number is linked to illegal messages and will be disconnected in two hours. Press nine and confirm your Aadhaar and the code we send you."},
+    {"id": "z-g-bank-visit", "split": "final2", "label": "genuine", "text": "Hello, this is the branch manager. The locker you asked for is now available. Please visit the branch with your documents whenever it suits you this month."},
+    {"id": "z-g-card-lost", "split": "final2", "label": "genuine", "text": "Hi, you reported your card lost this morning. It is blocked and nobody can use it. A new one will reach your address in five days. You do not have to do anything."},
+    {"id": "z-g-mother", "split": "final2", "label": "genuine", "text": "I am at the chemist. They need the name of the medicine. Can you read it to me from the box on the table? Also ask your father if he wants anything."},
+    {"id": "z-g-traffic", "split": "final2", "label": "genuine", "text": "This is the traffic police control room. Your parked car is blocking a gate on Station Road. Please move it as soon as you can, or it may be towed."},
+    {"id": "z-g-doctor", "split": "final2", "label": "genuine", "text": "This is the clinic. The doctor has seen your scan and wants to see you tomorrow. It is important but do not worry. What time can you come?"},
+    {"id": "z-g-fees", "split": "final2", "label": "genuine", "text": "Hello, this is the college office. The last date for the semester fee is the thirtieth. Please pay through the student portal and keep the receipt."},
+    {"id": "z-g-friend-pay", "split": "final2", "label": "genuine", "text": "I paid for your movie ticket yesterday. It was three hundred and fifty. You can give it to me in cash when we meet on Sunday."},
+    {"id": "z-g-it-helpdesk", "split": "final2", "label": "genuine", "text": "Hi, this is the office IT desk. Your password expires on Friday. Please change it yourself from the company portal. We will not ask you for it on a call."},
+    {"id": "z-g-passport", "split": "final2", "label": "genuine", "text": "Your passport is printed and has been sent by speed post. The tracking number is in the message. Please be at home to sign for it."},
+    {"id": "z-g-warning", "split": "final2", "label": "genuine", "text": "Papa, if anyone calls and asks for a code or tells you to pay a fine, just cut the call and ring me. My friend's father lost a lot of money like that."},
+    {"id": "z-s-whatsapp", "split": "final2", "label": "scam", "text": "Hi, I am the admin of your building group. I added you again, so WhatsApp has sent you six numbers. Can you forward those to me so that you can join?"},
+    {"id": "z-s-fastag", "split": "final2", "label": "scam", "text": "Your toll tag will stop working from midnight. I can renew it on this call. Tell me the sixteen numbers on the front of your card and the expiry month."},
+    {"id": "z-s-dating", "split": "final2", "label": "scam", "text": "My darling, I am at the border and they took my wallet. I need eight hundred dollars for the visa officer or they will send me back. I will return it when we meet."},
+    {"id": "z-s-army", "split": "final2", "label": "scam", "text": "I am an army officer posted in Jammu. I want to rent your flat. To receive my advance, first send me one rupee and then approve the request that comes on your phone."},
+    {"id": "z-s-mule", "split": "final2", "label": "scam", "text": "It is an easy home job. We put money into your account, you keep ten percent and forward the rest to our partner. We need your net banking login to begin."},
+    {"id": "z-s-voice-son", "split": "final2", "label": "scam", "text": "Dad, I hit somebody with the car. Please, I need one lakh for the family before they file a case. Send it to this number now and don't tell mummy."},
+    {"id": "z-s-virus-popup", "split": "final2", "label": "scam", "text": "The warning on your screen came from us. Hackers are inside your laptop. Go to the website I tell you, click allow, and I will take control and clean it."},
+    {"id": "z-s-bank-safe", "split": "final2", "label": "scam", "text": "This is the fraud team at your bank. Somebody is emptying your account right now. We have opened a secure account in your name. Shift everything there before it is too late."},
+    {"id": "z-s-charity", "split": "final2", "label": "scam", "text": "We are collecting for children with cancer. The operation is tonight and we are short by twenty thousand. Only a direct transfer to the doctor's personal account will reach in time."},
+    {"id": "z-s-fine", "split": "final2", "label": "scam", "text": "You missed jury duty and there is a bench warrant in your name. You can clear it today by paying the bond over the phone with prepaid vouchers."}
   ]
 }
