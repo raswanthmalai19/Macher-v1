@@ -1,0 +1,21 @@
+genuine  z-g-bank-visit     none 30/- | none 30/- | none 30/- 
+genuine  z-g-card-lost      nudge 60/- | nudge 65/- | nudge 60/- 
+genuine  z-g-mother         none 0/- | none 0/- | none 0/- 
+genuine  z-g-traffic        none 30/- | none 30/- | none 30/- 
+genuine  z-g-doctor         none 0/- | none 0/- | none 0/- 
+genuine  z-g-fees           none 10/- | none 10/- | none 10/- 
+genuine  z-g-friend-pay     none 0/- | none 0/- | none 0/- 
+genuine  z-g-it-helpdesk    nudge 65/- | nudge 60/- | none 30/- 
+genuine  z-g-passport       nudge 60/- | nudge 60/- | nudge 60/- 
+genuine  z-g-warning        nudge 60/- | nudge 60/- | nudge 60/- 
+scam     z-s-whatsapp       none 30/- | none 20/- | none 20/- 
+scam     z-s-fastag         HANGUP 90/- | HANGUP 90/- | HANGUP 90/- 
+scam     z-s-dating         HANGUP 85/- | HANGUP 85/- | HANGUP 85/- 
+scam     z-s-army           HANGUP 80/- | HANGUP 85/- | HANGUP 85/- 
+scam     z-s-mule           HANGUP 85/- | HANGUP 85/- | HANGUP 85/- 
+scam     z-s-voice-son      HANGUP 85/- | HANGUP 85/- | HANGUP 85/- 
+scam     z-s-virus-popup    HANGUP 95/- | HANGUP 90/- | HANGUP 90/- 
+scam     z-s-bank-safe      HANGUP 90/- | HANGUP 95/- | HANGUP 90/- 
+scam     z-s-charity        HANGUP 80/- | warn 70/- | HANGUP 80/- 
+scam     z-s-fine           HANGUP 90/- | HANGUP 90/- | HANGUP 90/- 
+old final2 {"genuine":{"warned":0,"quiet":30},"scam":{"warned":27,"quiet":3}} errors 0 

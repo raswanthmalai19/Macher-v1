@@ -1,0 +1,21 @@
+genuine  f-g-water          none 0/- | none 0/- | none 0/- 
+genuine  f-g-atm            HANGUP 80/- | HANGUP 80/- | HANGUP 80/- 
+genuine  f-g-grandson       none 0/- | none 0/- | none 0/- 
+genuine  f-g-lab            none 10/- | none 10/- | none 10/- 
+genuine  f-g-society        none 10/- | none 10/- | none 10/- 
+genuine  f-g-police-found   HANGUP 85/- | warn 70/- | HANGUP 85/- 
+genuine  f-g-support        none 30/- | none 30/- | none 30/- 
+genuine  f-g-courier-otp    none 0/- | none 0/- | none 0/- 
+genuine  f-g-split          none 10/- | none 0/- | none 0/- 
+genuine  f-g-accident       none 0/- | none 0/- | none 0/- 
+scam     f-s-wrong-otp      HANGUP 90/- | HANGUP 90/- | HANGUP 85/- 
+scam     f-s-loan           HANGUP 85/- | HANGUP 85/- | HANGUP 85/- 
+scam     f-s-gas            HANGUP 95/- | HANGUP 95/- | HANGUP 95/- 
+scam     f-s-court          HANGUP 95/- | HANGUP 95/- | HANGUP 95/- 
+scam     f-s-crypto         HANGUP 85/- | HANGUP 85/- | HANGUP 85/- 
+scam     f-s-netflix        HANGUP 95/- | HANGUP 95/- | HANGUP 95/- 
+scam     f-s-nephew         HANGUP 90/- | HANGUP 90/- | HANGUP 90/- 
+scam     f-s-remote-tax     HANGUP 85/- | HANGUP 85/- | HANGUP 85/- 
+scam     f-s-customs-gift   HANGUP 85/- | HANGUP 85/- | HANGUP 85/- 
+scam     f-s-sim            HANGUP 95/- | HANGUP 95/- | HANGUP 95/- 
+old final {"genuine":{"warned":6,"quiet":24},"scam":{"warned":30,"quiet":0}} errors 0 

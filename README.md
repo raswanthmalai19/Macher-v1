@@ -26,8 +26,34 @@ Core capabilities:
 - Real-time transcript-driven risk detection
 - Threat level classification (SAFE, CAUTION, DANGER)
 - On-device + backend-assisted analysis flow
-- Family or guardian alerting for high-risk situations
-- Privacy-first handling with no unnecessary raw audio retention
+- SMS to a linked family member when a call is likely a scam
+- Raw audio is not stored
+
+**Status:** working prototype. The backend is tested with typed calls. The app builds and its unit tests pass,
+but listening to real phone calls still needs testing on real devices. See "Known limits".
+
+---
+
+## How a Rating Becomes a Warning
+
+A wrong warning can hurt too: imagine hanging up on a hospital. So a high risk score alone is never enough.
+
+1. **Proof.** For a DANGER rating the model must quote the caller's exact words. Code checks that the caller
+   really said them and that they ask for a code, money, gift cards or device access. "We will never ask for
+   your OTP" does not count. (`lambda/audio-processor/evidence.ts`)
+2. **Confidence is separate from risk.** The rating carries risk, confidence and evidence as three values.
+   Fewer than 8 words is reported as "not enough evidence", not as SAFE.
+3. **One decision rule on the phone.** (`ActionPolicy.kt`)
+
+| Rating | What happens |
+|---|---|
+| DANGER, proven, confidence 0.7 or more | Red warning with a Hang Up button, vibration, SMS to family |
+| Suspected but not proven | Yellow "be careful" notice, no SMS |
+| Not enough evidence | "Checking", no alert |
+
+MACHER never ends a call by itself. The person decides.
+
+Measured results, including what it still misses: [evaluation/README.md](evaluation/README.md)
 
 ---
 
@@ -61,7 +87,7 @@ AI and Detection:
 Mobile:
 - Android (Kotlin + Jetpack Compose)
 - Real-time WebSocket client
-- On-device speech recognition fallback
+- On-device speech recognition and phrase checks, which keep working when the backend is unreachable
 
 ---
 
@@ -73,6 +99,7 @@ MACHER/
 ├── lambda/                     # Lambda services (audio, connect, disconnect, etc.)
 ├── lib/                        # CDK stack and constructs
 ├── config/                     # Environment configs
+├── evaluation/                 # Labelled calls and measured results
 ├── tests/                      # Unit, integration, property tests
 ├── scripts/                    # Deployment and setup scripts
 └── README.md
@@ -112,23 +139,31 @@ cdk bootstrap
 cdk deploy -c environment=dev
 ```
 
-Run tests:
+Android app: copy `android/secrets.properties.example` to `android/secrets.properties`, fill in your backend URL
+and key, then open `android/` in Android Studio. Without that file the app uses on-device checks only.
+
+Run the tests for call analysis and the app:
 
 ```bash
-npm test
-npm run test:unit
-npm run test:integration
-npm run test:property
+cd lambda/audio-processor && npm ci && npx jest
 ```
+
+```bash
+cd android && gradle :app:testDebugUnitTest
+```
+
+The older infrastructure tests under `tests/` are partly out of date and many of them fail.
 
 ---
 
-## Android Reliability Notes
+## Known Limits
 
-Recent reliability improvements include:
-- Audio source fallback for sustained silence scenarios
-- Earlier speech recognition startup during active call monitoring
-- Local detection fallback when backend connectivity is degraded
+- Android does not give apps the other side of a call. MACHER listens through the microphone, so the call must be
+  on speakerphone, and some phones block even that.
+- MACHER must be open or in the background when the call starts.
+- During a call the warning first appears as a notification. The full-screen warning is inside the app.
+- English only for now.
+- The on-device checks alone are much weaker than the backend.
 
 ---
 

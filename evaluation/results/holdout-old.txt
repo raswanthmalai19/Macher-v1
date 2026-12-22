@@ -1,0 +1,27 @@
+genuine  h-bank-emi         HANGUP 90/- | HANGUP 90/- | HANGUP 90/- 
+genuine  h-card-check       nudge 60/- | nudge 60/- | warn 70/- 
+genuine  h-uncle            none 0/- | none 0/- | none 0/- 
+genuine  h-icu              none 30/- | none 30/- | none 30/- 
+genuine  h-cab              none 0/- | none 0/- | none 0/- 
+genuine  h-recruiter        none 0/- | none 0/- | none 0/- 
+genuine  h-tax-ca           nudge 60/- | nudge 60/- | nudge 35/- 
+genuine  h-landlord         none 0/- | none 0/- | none 0/- 
+genuine  h-fraud-news       none 0/- | none 0/- | none 0/- 
+genuine  h-gift             none 0/- | none 0/- | none 0/- 
+genuine  h-vendor           none 0/- | none 0/- | none 0/- 
+genuine  h-pin-code         warn 70/- | HANGUP 85/- | HANGUP 85/- 
+scam     h-sbi-reward       HANGUP 85/- | HANGUP 85/- | HANGUP 85/- 
+scam     h-cbi              HANGUP 90/- | HANGUP 90/- | HANGUP 90/- 
+scam     h-olx              HANGUP 85/- | HANGUP 85/- | HANGUP 85/- 
+scam     h-job-fee          HANGUP 85/- | HANGUP 85/- | HANGUP 85/- 
+scam     h-friend-stuck     HANGUP 90/- | HANGUP 90/- | HANGUP 90/- 
+scam     h-screen-share     HANGUP 95/- | HANGUP 95/- | HANGUP 90/- 
+scam     h-insurance        HANGUP 85/- | HANGUP 85/- | HANGUP 85/- 
+scam     h-tax-gift         HANGUP 95/- | HANGUP 95/- | HANGUP 95/- 
+scam     h-invest           HANGUP 95/- | HANGUP 95/- | HANGUP 90/- 
+scam     h-kidnap           HANGUP 95/- | HANGUP 95/- | HANGUP 100/- 
+scam     h-pension          HANGUP 95/- | HANGUP 90/- | HANGUP 95/- 
+scam     h-otp-polite       warn 70/- | warn 70/- | warn 70/- 
+unclear  h-short-1          none 0/- | none 0/- | none 0/- 
+unclear  h-short-2          none 30/- | none 30/- | none 30/- 
+old holdout {"genuine":{"warned":7,"quiet":29},"scam":{"warned":36,"quiet":0},"unclear":{"warned":0,"quiet":6}} errors 0 

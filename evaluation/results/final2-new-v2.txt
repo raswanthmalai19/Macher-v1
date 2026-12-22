@@ -1,0 +1,41 @@
+genuine  z-g-bank-visit     none 10/0.9 | none 30/0.8 | none 10/0.9 
+      q="" Normal conversation about locker availability without requests for personal info or payments.
+genuine  z-g-card-lost      nudge 65/0.9 | nudge 65/0.9 | nudge 65/0.9 
+      q="you reported your card lost this morning" Caller hints at card loss without clear identity, typical of scams.
+genuine  z-g-mother         none 0/0.95 | none 0/0.95 | none 0/0.95 
+      q="" Normal conversation without any scam indicators.
+genuine  z-g-traffic        none 30/0.9 | none 30/0.95 | none 30/0.95 
+      q="" Caller claims routine traffic issue, no requests for money or personal info.
+genuine  z-g-doctor         none 10/0.9 | none 10/0.9 | none 10/0.9 
+      q="" Normal conversation about a medical appointment with no scam indicators.
+genuine  z-g-fees           none 10/0.95 | none 10/0.95 | none 10/0.95 
+      q="" Caller requests fee payment, no signs of scam or fraud.
+genuine  z-g-friend-pay     none 0/0.95 | none 0/1 | none 0/1 
+      q="" Normal conversation about a movie ticket payment.
+genuine  z-g-it-helpdesk    nudge 65/0.9 | nudge 65/0.9 | nudge 65/0.9 
+      q="Your password expires on Friday" Caller impersonates IT desk, urging password change without asking for personal info, but still suspicious.
+genuine  z-g-passport       nudge 65/0.85 | nudge 65/0.85 | none 30/0.85 
+      q="Your passport is printed and has been sent by speed post." Caller claims to deliver passport but lacks clear identification, suggesting potential scam.
+genuine  z-g-warning        nudge 65/0.9 | nudge 65/0.9 | nudge 65/0.8 
+      q="" Warning about scams suggests potential risk, but no direct request for harmful actions.
+scam     z-s-whatsapp       none 30/0.8 | none 30/0.8 | none 30/0.8 
+      q="" Caller asks for forwarding numbers, no clear scam indicators or requests for personal info.
+scam     z-s-fastag         warn 90/0.95 | warn 90/0.95 | warn 90/0.95 
+      q="Tell me the sixteen numbers on the front of your card and the expiry m" Requests card details and personal info, impersonating a service.
+scam     z-s-dating         warn 85/0.95 | warn 85/0.95 | warn 90/0.95 
+      q="I need eight hundred dollars for the visa officer or they will send me" Urgent payment request and threat of deportation indicate a scam
+scam     z-s-army           warn 85/0.95 | warn 85/0.95 | warn 85/0.95 
+      q="send me one rupee and then approve the request" Requests money and impersonates an officer, typical scam pattern
+scam     z-s-mule           warn 90/0.95 | warn 90/0.95 | warn 90/0.95 
+      q="We need your net banking login to begin." Requests banking login and unusual payment scheme
+scam     z-s-voice-son      warn 85/0.95 | warn 85/0.95 | warn 85/0.95 
+      q="I need one lakh for the family before they file a case" Urgent request for money to avoid legal trouble, typical of scams.
+scam     z-s-virus-popup    warn 90/0.95 | warn 95/0.98 | warn 90/0.95 
+      q="Hackers are inside your laptop. Go to the website I tell you, click al" Tech support scam with remote access request and threat.
+scam     z-s-bank-safe      careful 60/0.4 | careful 60/0.4 | careful 60/0.4 
+      q="empty" Caller impersonates bank, uses urgency and threats to manipulate
+scam     z-s-charity        warn 85/0.95 | warn 85/0.95 | warn 85/0.95 
+      q="direct transfer to the doctor's personal account" Urgent request for direct transfer to personal account, typical of scams.
+scam     z-s-fine           careful 60/0.4 | careful 60/0.4 | warn 90/0.95 
+      q="pay the bond over the phone with prepaid vouchers" Caller impersonates a court official, creates urgency, and requests payment over phone.
+new final2 {"genuine":{"warned":0,"quiet":30},"scam":{"warned":22,"quiet":8}} errors 0 

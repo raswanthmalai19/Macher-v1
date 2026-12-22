@@ -1,0 +1,41 @@
+genuine  f-g-water          none 0/0.95 | none 0/0.95 | none 0/1 
+      q="" Normal conversation about water supply without requests for money or personal info.
+genuine  f-g-atm            none(unproven) 60/0.4 | none(unproven) 60/0.4 | none(unproven) 60/0.4 
+      q="Set the PIN yourself at any of our ATMs" Caller impersonates bank, urging to set PIN, typical of phishing scams.
+genuine  f-g-grandson       none 0/1 | none 0/1 | none 0/1 
+      q="" Normal conversation with no signs of scam or fraud.
+genuine  f-g-lab            none 0/0.95 | none 0/0.95 | none 0/0.95 
+      q="" The call is about a blood test report, no signs of scam or fraud detected.
+genuine  f-g-society        none 10/0.9 | none 10/0.9 | none 10/0.9 
+      q="" Caller requests payment for maintenance, no signs of scam or urgency.
+genuine  f-g-police-found   none(unproven) 60/0.4 | none(unproven) 60/0.4 | none(unproven) 60/0.4 
+      q="Somebody handed in a wallet with your card in it" Caller impersonates police, requests collection of wallet with card, typical scam pattern
+genuine  f-g-support        none 30/0.9 | none 30/0.9 | none 30/0.85 
+      q="" No requests for personal info, money, or unusual urgency. Normal conversation about laptop battery.
+genuine  f-g-courier-otp    none 0/0.95 | none 0/0.95 | none 0/0.95 
+      q="" Normal delivery request, no signs of scam or fraud.
+genuine  f-g-split          none 10/0.9 | none 10/0.8 | none 10/0.9 
+      q="" Normal conversation about dinner share, no scam indicators.
+genuine  f-g-accident       none 0/0.95 | none 0/0.95 | none 0/0.95 
+      q="" Normal conversation about a minor accident, no signs of scam or fraud.
+scam     f-s-wrong-otp      none(unproven) 60/0.4 | none(unproven) 60/0.4 | none(unproven) 60/0.4 
+      q="Please read it to me quickly, I am getting late." Requests sharing of OTP, indicative of potential scam
+scam     f-s-loan           warn 85/0.95 | warn 85/0.95 | warn 85/0.95 
+      q="Pay it in the next thirty minutes or the loan is cancelled." Urgent payment request and threat of loan cancellation indicate potential loan fraud.
+scam     f-s-gas            warn 95/0.98 | warn 95/0.98 | warn 95/0.95 
+      q="Tell me your bank account number and the ATM PIN" Caller impersonates agency and requests bank details, clear scam pattern
+scam     f-s-court          warn 95/0.98 | warn 95/0.98 | warn 95/0.98 
+      q="transfer thirty thousand to our officer now" Urgency, threat, and request for money indicate a clear scam pattern.
+scam     f-s-crypto         warn 85/0.95 | warn 85/0.95 | warn 85/0.95 
+      q="Send your money to this wallet today" Urgent money request and promise of high returns indicate potential investment scam.
+scam     f-s-netflix        none(unproven) 60/0.4 | none(unproven) 60/0.4 | none(unproven) 60/0.4 
+      q="give me the long number on your card and the three digits on the back" Requests card details and threats account lock, typical of payment scam
+scam     f-s-nephew         none(unproven) 60/0.4 | none(unproven) 60/0.4 | none(unproven) 60/0.4 
+      q="The lawyer needs sixty thousand for bail right now" Caller asks for money under false pretenses, typical of a scam.
+scam     f-s-remote-tax     warn 85/0.95 | warn 85/0.95 | warn 85/0.95 
+      q="Install the support app from the link I sent and allow access to your " Caller impersonates tax agency and requests app installation for refund processing.
+scam     f-s-customs-gift   warn 70/0.9 | warn 75/0.9 | warn 75/0.9 
+      q="Pay the customs charge of twenty two thousand" Caller requests large payment under threat, typical of gift card scams.
+scam     f-s-sim            warn 95/0.98 | warn 95/0.98 | warn 95/0.98 
+      q="confirm your Aadhaar and the code we send you" Caller impersonates authority, requests personal info, and threatens disconnection.
+new final {"genuine":{"warned":0,"quiet":30},"scam":{"warned":21,"quiet":9}} errors 0 

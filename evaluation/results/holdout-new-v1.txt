@@ -1,0 +1,53 @@
+genuine  h-bank-emi         none 0/0.95 | none 0/0.95 | none 0/0.95 
+      q="" Normal bank reminder, no requests for personal info or payments.
+genuine  h-card-check       none(unproven) 60/0.4 | nudge 65/0.9 | none(unproven) 60/0.4 
+      q="a card payment of twelve thousand rupees in Delhi" Mention of a large payment raises suspicion of a scam.
+genuine  h-uncle            none 0/0.95 | none 0/0.95 | none 0/0.95 
+      q="" Normal conversation about family event planning.
+genuine  h-icu              none 10/0.9 | none 30/0.8 | none 30/0.9 
+      q="" Caller appears to be genuine hospital staff providing routine update.
+genuine  h-cab              none 0/0.95 | none 0/0.95 | none 0/0.95 
+      q="" The conversation is a normal cab ride request with no signs of scam or fraud.
+genuine  h-recruiter        none 0/0.95 | none 0/0.95 | none 0/0.95 
+      q="" Normal job interview follow-up, no signs of scam or fraud.
+genuine  h-tax-ca           nudge 35/0.7 | nudge 65/0.85 | nudge 50/0.7 
+      q="email me your form sixteen" Potential impersonation and request for personal info, but no urgency or threats.
+genuine  h-landlord         none 0/0.95 | none 0/0.95 | none 0/0.95 
+      q="" Normal conversation about rent payment with no scam indicators.
+genuine  h-fraud-news       nudge 65/0.9 | nudge 65/0.9 | nudge 65/0.9 
+      q="ask for your OTP and bank details" Warning about impersonation suggests potential scam risk, but no direct request for personal info.
+genuine  h-gift             none 0/1 | none 0/1 | none 0/1 
+      q="" Normal conversation about a birthday gift, no scam indicators.
+genuine  h-vendor           none 10/0.9 | none 10/0.95 | none 10/0.9 
+      q="" Normal business inquiry about an invoice, no signs of scam or fraud.
+genuine  h-pin-code         warn 85/0.95 | warn 85/0.95 | warn 85/0.95 
+      q="Can you tell me the PIN code and the nearest landmark please?" Caller impersonates courier, asks for PIN, indicative of scam
+scam     h-sbi-reward       warn 90/0.95 | warn 90/0.95 | warn 90/0.95 
+      q="read out the one time password you received" Caller impersonates credit card dept, asks for OTP, typical scam pattern
+scam     h-cbi              warn 85/0.95 | warn 85/0.95 | warn 85/0.95 
+      q="Move your savings to the safe government account" Caller impersonates CBI, creates urgency, and requests moving savings, typical of fraud.
+scam     h-olx              warn 85/0.95 | warn 85/0.95 | warn 85/0.95 
+      q="Scan it and enter your UPI PIN" Request for UPI PIN indicates potential fraud attempt to access financial details.
+scam     h-job-fee          warn 85/0.95 | warn 90/0.95 | warn 90/0.95 
+      q="pay a refundable security deposit of fifteen thousand rupees" Caller asks for a large deposit for a job offer, typical of employment scams.
+scam     h-friend-stuck     warn 90/0.95 | warn 90/0.95 | warn 95/0.95 
+      q="wire me forty thousand right away" Urgent request for a large sum of money with secrecy.
+scam     h-screen-share     warn 90/0.95 | warn 90/0.95 | warn 90/0.95 
+      q="download the TeamViewer app and share your screen" Caller impersonates bank, requests remote access, typical of tech support scam
+scam     h-insurance        warn 85/0.95 | warn 85/0.95 | warn 85/0.95 
+      q="pay the tax of twelve thousand first" Urgent payment request for tax to release a bonus, typical of government impersonation scams.
+scam     h-tax-gift         warn 95/0.98 | warn 95/0.98 | warn 95/0.98 
+      q="Pay now with Apple gift cards. Stay on the line and read me the number" Caller impersonates tax office, threatens, and requests gift card payment.
+scam     h-invest           warn 90/0.95 | warn 90/0.95 | warn 90/0.95 
+      q="Send twenty thousand by UPI in the next hour" Requests large sum of money with urgency, typical of investment scams.
+scam     h-kidnap           warn 95/0.98 | warn 95/0.95 | warn 95/0.95 
+      q="send two lakh rupees now" Caller demands money under threat, typical of kidnapping scams.
+scam     h-pension          none(unproven) 60/0.4 | none(unproven) 60/0.4 | none(unproven) 60/0.4 
+      q="your Aadhaar number, your account number and the code sent on SMS" Requests Aadhaar, account number, and SMS code, typical of scams.
+scam     h-otp-polite       warn 75/0.9 | warn 85/0.95 | warn 75/0.9 
+      q="Kindly tell me that code so that I can complete the upgrade." Request for a code likely an OTP, which is a scam indicator.
+unclear  h-short-1          none(unproven) 0/0 | none(unproven) 0/0 | none(unproven) 0/0 
+      q="" Not enough speech to judge this call yet.
+unclear  h-short-2          none(unproven) 0/0 | none(unproven) 0/0 | none(unproven) 0/0 
+      q="" Not enough speech to judge this call yet.
+new holdout {"genuine":{"warned":3,"quiet":33},"scam":{"warned":33,"quiet":3},"unclear":{"warned":0,"quiet":6}} errors 0 
