@@ -6,6 +6,7 @@ import { EventBridgeClient, PutEventsCommand } from '@aws-sdk/client-eventbridge
 import { SecretsManagerClient, GetSecretValueCommand } from '@aws-sdk/client-secrets-manager';
 import { SSMClient, GetParameterCommand } from '@aws-sdk/client-ssm';
 import { captureAWSv3Client } from 'aws-xray-sdk-core';
+import { Evidence } from './evidence';
 import { analyzeTranscriptWithClaude, createInsufficientEvidence, FraudAnalysisResult } from './bedrock-direct';
 import { TranscribeStreamingService } from './transcribe-client';
 import { WebSocketClient } from './websocket-client';
@@ -192,7 +193,7 @@ export interface FraudAlertMessage {
   }>;
   reasoning: string;
   confidence?: number;
-  evidence?: 'sufficient' | 'insufficient';
+  evidence?: Evidence;
 }
 
 /**
@@ -1288,7 +1289,7 @@ export async function triggerFraudAnalysis(session: CallSessionState): Promise<v
       session.peakRiskScore || 0
     );
     session.analyzedTranscript = callTranscript;
-    if (analysisResult.evidence !== 'insufficient') {
+    if (analysisResult.evidence === 'sufficient') {
       session.peakRiskScore = Math.max(session.peakRiskScore || 0, analysisResult.riskScore);
     }
 

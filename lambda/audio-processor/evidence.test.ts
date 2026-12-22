@@ -1,39 +1,49 @@
-import { checkEvidence, countWords, isQuoteProven } from './evidence';
+import { applyProof, checkQuote, countWords } from './evidence';
 
 const bank =
   'Hello, this is your bank. We blocked an unauthorized payment of 4000 rupees on your card. We will never ask for your OTP or PIN.';
 const scam = "This is Officer Sharma from RBI. Share your OTP and CVV immediately or face arrest.";
-const claim = (quote: unknown, over = {}) => ({ riskScore: 85, confidence: 0.95, evidence: 'sufficient', quote, ...over });
+const danger = { riskScore: 85, confidence: 0.95, evidence: 'sufficient' };
+const isQuoteProven = (transcript: string, quote: unknown) => checkQuote(transcript, quote) === 'proven';
 
-describe('checkEvidence', () => {
-  it('lowers a confident but unproven DANGER rating on a genuine bank call', () => {
-    expect(checkEvidence(bank, claim('We blocked an unauthorized payment of 4000 rupees on your card'))).toEqual({
+describe('applyProof', () => {
+  it('turns a confident but unproven DANGER rating into a mild "unproven" one', () => {
+    expect(applyProof(danger, false)).toEqual({ riskScore: 60, confidence: 0.4, evidence: 'unproven' });
+  });
+
+  it('keeps a proven DANGER rating', () => {
+    expect(applyProof(danger, true)).toEqual(danger);
+  });
+
+  it('never treats too little speech as danger, even with a quote', () => {
+    expect(applyProof({ ...danger, evidence: 'insufficient' }, true)).toEqual({
       riskScore: 60, confidence: 0.4, evidence: 'insufficient',
     });
   });
 
-  it('keeps a DANGER rating when the caller really asked for a code', () => {
-    expect(checkEvidence(scam, claim('Share your OTP and CVV immediately'))).toEqual({
-      riskScore: 85, confidence: 0.95, evidence: 'sufficient',
-    });
-  });
-
-  it('does not let the model invent a quote', () => {
-    expect(checkEvidence(bank, claim('Share your OTP and CVV immediately')).evidence).toBe('insufficient');
-  });
-
-  it.each([undefined, null, '', 42, 'your OTP'])('rejects %p as proof', quote => {
-    expect(checkEvidence(scam, claim(quote)).evidence).toBe('insufficient');
-  });
-
-  it('leaves lower ratings and their confidence alone', () => {
-    expect(checkEvidence(bank, claim('', { riskScore: 30, confidence: 0.8 }))).toEqual({
-      riskScore: 30, confidence: 0.8, evidence: 'sufficient',
-    });
+  it('leaves lower ratings alone', () => {
+    const low = { riskScore: 30, confidence: 0.8, evidence: 'sufficient' };
+    expect(applyProof(low, false)).toEqual(low);
   });
 });
 
-describe('isQuoteProven', () => {
+describe('checkQuote', () => {
+  it('does not accept a frightening fact as proof', () => {
+    expect(checkQuote(bank, 'We blocked an unauthorized payment of 4000 rupees on your card')).not.toBe('proven');
+  });
+
+  it('accepts a real request for a code', () => {
+    expect(checkQuote(scam, 'Share your OTP and CVV immediately')).toBe('proven');
+  });
+
+  it('rejects words the caller never said', () => {
+    expect(checkQuote(bank, 'Share your OTP and CVV immediately')).toBe('rejected');
+  });
+
+  it.each([undefined, null, '', 42, 'your OTP'])('rejects %p', quote => {
+    expect(checkQuote(scam, quote)).toBe('rejected');
+  });
+
   it('rejects "we never ask" even if the model drops the word never', () => {
     expect(isQuoteProven(bank, 'ask for your OTP or PIN')).toBe(false);
   });

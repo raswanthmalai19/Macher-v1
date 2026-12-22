@@ -3,10 +3,16 @@
  *
  * A language model can be confidently wrong, and its own confidence number is
  * not proof. So a DANGER rating only stands if the model points at the words
- * that prove it, and code confirms two things: the caller really said them, and
- * they are a harmful request (share a code, send money, buy gift cards, install
- * remote access). A frightening fact such as "we blocked a payment" is not proof.
+ * that prove it, code confirms the caller really said them, and those words are a
+ * harmful request (share a code, send money, buy gift cards, allow remote access).
+ * A frightening fact such as "we blocked a payment" is not proof.
+ *
+ * Ratings end up as one of:
+ *   sufficient   - may trigger a warning
+ *   unproven     - the model suspects danger but the proof failed: ask for care, never alarm
+ *   insufficient - too little speech to judge: do nothing and say so
  */
+export type Evidence = 'sufficient' | 'unproven' | 'insufficient';
 
 /** Fewer words than this is too little speech to judge a call. */
 export const MIN_WORDS_TO_JUDGE = 8;
@@ -51,47 +57,57 @@ export function countWords(text: string): number {
   return normalized ? normalized.split(' ').length : 0;
 }
 
-/** True only if the quote is the caller's own words, asks for something harmful, and is not "we never ask for this". */
-export function isQuoteProven(transcript: string, quote: unknown): boolean {
-  if (typeof quote !== 'string') return false;
+/** The quote with the words spoken just before it, or null if the caller never said it. */
+export function findQuote(transcript: string, quote: unknown, wordsBefore: number): string | null {
+  if (typeof quote !== 'string') return null;
   const wanted = normalizeSpeech(quote);
-  if (wanted.split(' ').length < 3) return false;
+  if (wanted.split(' ').length < 3) return null;
 
   const spoken = ` ${normalizeSpeech(transcript)} `;
   const at = spoken.indexOf(` ${wanted} `);
-  if (at < 0) return false;
+  if (at < 0) return null;
 
-  // Look a few words back too: the model may quote "ask for your OTP" and drop the "never",
+  // The model may quote "ask for your OTP" and drop the "never",
   // or quote "your account number and the code" and drop the "I need".
-  const before = spoken.slice(0, at).trim().split(' ').slice(-4).join(' ');
-  const inContext = `${before} ${wanted}`.trim();
-  return isHarmfulRequest(inContext) && !NEGATED_REQUEST.test(inContext);
+  const before = spoken.slice(0, at).trim().split(' ').slice(-wordsBefore).join(' ');
+  return `${before} ${wanted}`.trim();
+}
+
+export type QuoteCheck = 'proven' | 'rejected' | 'unsure';
+
+/**
+ * 'unsure' means the caller said it and it is not a "we never ask" sentence,
+ * but the word rules do not recognise the request.
+ */
+export function checkQuote(transcript: string, quote: unknown): QuoteCheck {
+  const inContext = findQuote(transcript, quote, 4);
+  if (!inContext || NEGATED_REQUEST.test(inContext)) return 'rejected';
+  return isHarmfulRequest(inContext) ? 'proven' : 'unsure';
 }
 
 export interface JudgedRisk {
   riskScore: number;
   confidence: number;
-  evidence: 'sufficient' | 'insufficient';
+  evidence: Evidence;
 }
 
-export function checkEvidence(
-  transcript: string,
-  claim: { riskScore: number; confidence: number; evidence: unknown; quote: unknown }
+/** Final say on a DANGER claim. Lower ratings do not need proof. */
+export function applyProof(
+  claim: { riskScore: number; confidence: number; evidence: unknown },
+  proven: boolean
 ): JudgedRisk {
-  const saysEnough = claim.evidence !== 'insufficient';
-  if (claim.riskScore <= 66) {
+  const { riskScore, confidence } = claim;
+  if (claim.evidence === 'insufficient') {
     return {
-      riskScore: claim.riskScore,
-      confidence: claim.confidence,
-      evidence: saysEnough ? 'sufficient' : 'insufficient',
+      riskScore: Math.min(riskScore, UNPROVEN_RISK_CAP),
+      confidence: Math.min(confidence, UNPROVEN_CONFIDENCE_CAP),
+      evidence: 'insufficient',
     };
   }
-  if (saysEnough && isQuoteProven(transcript, claim.quote)) {
-    return { riskScore: claim.riskScore, confidence: claim.confidence, evidence: 'sufficient' };
-  }
+  if (riskScore <= 66 || proven) return { riskScore, confidence, evidence: 'sufficient' };
   return {
-    riskScore: Math.min(claim.riskScore, UNPROVEN_RISK_CAP),
-    confidence: Math.min(claim.confidence, UNPROVEN_CONFIDENCE_CAP),
-    evidence: 'insufficient',
+    riskScore: UNPROVEN_RISK_CAP,
+    confidence: Math.min(confidence, UNPROVEN_CONFIDENCE_CAP),
+    evidence: 'unproven',
   };
 }
