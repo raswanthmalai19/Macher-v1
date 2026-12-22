@@ -99,10 +99,15 @@ class DetectionSystemTests {
     @Test
     fun `test risk level thresholds`() {
         val analyzer = MetadataRiskAnalyzer()
+        // Fixed time: calls between 11 PM and 6 AM score higher, so the real clock would change the result
+        val noon = java.util.Calendar.getInstance().apply {
+            set(java.util.Calendar.HOUR_OF_DAY, 12)
+        }.timeInMillis
         
         // Low risk
         val lowRisk = CallMetadata(
             phoneNumber = "+91-9876543210",
+            callTime = noon,
             isInContacts = true,
             recentCallCount = 1
         )
@@ -111,6 +116,7 @@ class DetectionSystemTests {
         // Medium risk
         val mediumRisk = CallMetadata(
             phoneNumber = "+44-20-1234-5678",
+            callTime = noon,
             isInContacts = false,
             recentCallCount = 3
         )
