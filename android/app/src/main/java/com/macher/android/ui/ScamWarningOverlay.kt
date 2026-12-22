@@ -134,8 +134,8 @@ fun ScamWarningOverlay(
                     
                     // Title
                     Text(
-                        text = "SCAM DETECTED",
-                        fontSize = 28.sp,
+                        text = "LIKELY SCAM",
+                        fontSize = 26.sp,
                         fontWeight = FontWeight.Black,
                         color = DangerRed,
                         textAlign = TextAlign.Center,
@@ -280,7 +280,7 @@ fun ScamWarningOverlay(
                     
                     // Family notification text
                     Text(
-                        text = "Your family will be notified of this call",
+                        text = "MACHER can be wrong. If unsure, hang up and call back on an official number.",
                         fontSize = 11.sp,
                         color = TextTertiary,
                         textAlign = TextAlign.Center,

@@ -11,11 +11,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * Progressive Intervention Engine
- * 
- * Implements 2-level escalation system:
- * - Level 1 (Suspicion): Haptic pulse (3 sharp buzzes)
- * - Level 2 (High Threat): Screen overlay warning
+ * Shows the warnings:
+ * - Level 1 (care): vibration
+ * - Level 2 (warn): vibration and a full-screen warning in the app
  * The app never ends a call by itself; the overlay has a Hang Up button.
  */
 class InterventionEngine(private val context: Context) {
@@ -27,30 +25,17 @@ class InterventionEngine(private val context: Context) {
     val overlayVisible: StateFlow<Boolean> = _overlayVisible
     
     /**
-     * Trigger intervention based on threat level
+     * Carry out what [ActionPolicy] decided. This class makes no decisions of its own.
      */
-    fun triggerIntervention(threatLevel: ThreatLevel, confidence: Float) {
-        Logger.info("InterventionEngine", "Triggering intervention: $threatLevel (confidence: $confidence)")
-        
-        when (threatLevel) {
-            ThreatLevel.SAFE -> {
-                // No intervention needed
-                _currentLevel.value = InterventionLevel.NONE
-                dismissOverlay()
-            }
-            
-            ThreatLevel.CAUTION -> {
-                // Level 1: Haptic pulse
-                if (Config.Features.ENABLE_HAPTIC_FEEDBACK) {
-                    triggerLevel1Haptic()
-                }
-                _currentLevel.value = InterventionLevel.LEVEL_1_HAPTIC
-            }
-            
-            ThreatLevel.DANGER -> {
-                // Warn only. A rating can be wrong, so the person decides whether to hang up.
-                triggerLevel2Overlay()
-            }
+    fun act(action: CallAction, showOverlay: Boolean, vibrate: Boolean) {
+        if (action == CallAction.NONE) return
+        if (vibrate && Config.Features.ENABLE_HAPTIC_FEEDBACK) triggerLevel1Haptic()
+
+        if (action == CallAction.WARN && showOverlay) {
+            _currentLevel.value = InterventionLevel.LEVEL_2_OVERLAY
+            _overlayVisible.value = true
+        } else {
+            _currentLevel.value = InterventionLevel.LEVEL_1_HAPTIC
         }
     }
     
@@ -89,23 +74,7 @@ class InterventionEngine(private val context: Context) {
     }
     
     /**
-     * Level 2: Screen Overlay
-     * Display warning overlay over phone dialer
-     */
-    private fun triggerLevel2Overlay() {
-        Logger.info("InterventionEngine", "Level 2: Screen overlay")
-        
-        _currentLevel.value = InterventionLevel.LEVEL_2_OVERLAY
-        _overlayVisible.value = true
-        
-        // Trigger haptic as well
-        if (Config.Features.ENABLE_HAPTIC_FEEDBACK) {
-            triggerLevel1Haptic()
-        }
-    }
-    
-    /**
-     * Dismiss the overlay (user pressed "Safe Word" override)
+     * Dismiss the overlay (the person pressed "I know this caller")
      */
     fun dismissOverlay() {
         Logger.info("InterventionEngine", "Dismissing overlay")

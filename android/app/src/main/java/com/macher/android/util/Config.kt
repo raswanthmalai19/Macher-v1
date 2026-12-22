@@ -1,37 +1,24 @@
 package com.macher.android.util
 
+import com.macher.android.BuildConfig
+
 /**
  * Configuration constants for MACHER app.
- * 
- * IMPORTANT: Update these values with your actual AWS deployment URLs.
  */
 object Config {
     /**
-     * WebSocket API Gateway URL for real-time audio streaming.
-     * 
-     * CONFIGURED: Real AWS deployment
-     * Endpoint: wss://mg1nazug3m.execute-api.us-east-1.amazonaws.com/dev
-     * Stage 'dev' matches the CDK-deployed WebSocket stage name.
+     * Backend settings. They come from android/secrets.properties (not in git) at build time.
+     * See android/secrets.properties.example. Without them the app uses on-device checks only.
+     *
+     * The key is sent as ?apiKey=... and checked by lambda/connect/index.ts. Anything built into
+     * an app can be extracted from it, so this key only limits casual use of a dev backend.
      */
-    const val WEBSOCKET_URL = "wss://mg1nazug3m.execute-api.us-east-1.amazonaws.com/dev"
-    
-    /**
-     * REST API URL for mobile analytics and management.
-     * 
-     * CONFIGURED: Real AWS deployment
-     * Stage 'dev' matches the CDK-deployed API stage name.
-     */
-    const val REST_API_URL = "https://mg1nazug3m.execute-api.us-east-1.amazonaws.com/dev"
+    val WEBSOCKET_URL: String = BuildConfig.MACHER_WEBSOCKET_URL
+    val REST_API_URL: String = WEBSOCKET_URL.replaceFirst("wss://", "https://")
+    val WEBSOCKET_API_KEY: String = BuildConfig.MACHER_WEBSOCKET_API_KEY
 
-    /**
-     * WebSocket API key — passed as ?apiKey=<value> in the WSS connection URL.
-     *
-     * The Lambda connect handler (lambda/connect/index.ts) validates this from
-     * queryStringParameters?.apiKey — NOT from HTTP headers.
-     *
-     * Value retrieved from AWS Secrets Manager (macher/api-keys → websocketApiKey).
-     */
-    const val WEBSOCKET_API_KEY = "jeZDr<SRz4frUp@8%GR|^-rp]I-8l7Kw"
+    val isBackendConfigured: Boolean
+        get() = WEBSOCKET_URL.startsWith("wss://") && WEBSOCKET_API_KEY.isNotEmpty()
 
     /**
      * Authentication token for REST API access.
@@ -60,10 +47,10 @@ object Config {
      *
      * When false (DEFAULT — real mode):
      * - Auto-detects incoming calls
-     * - Captures live audio via Accessibility Service
+     * - Captures microphone audio (the call must be on speakerphone)
      * - Streams to AWS for Bedrock analysis
      * - Runs local ManipulationDetector in parallel
-     * - Auto-hangs up and notifies guardian on scam detection
+     * - Warns the person and texts the linked guardian. Never hangs up by itself
      *
      * Toggle via Settings screen at runtime.
      */

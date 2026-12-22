@@ -7,7 +7,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
 import android.os.Bundle
-import android.provider.CallLog
 import android.provider.Settings
 import android.telephony.PhoneStateListener
 import android.telephony.TelephonyCallback
@@ -54,6 +53,7 @@ import com.macher.android.detection.ScenarioProgress
 import com.macher.android.navigation.Routes
 import com.macher.android.navigation.MacherNavGraph
 import com.macher.android.service.ConnectionState
+import com.macher.android.service.Evidence
 import com.macher.android.service.MonitoringManager
 import com.macher.android.service.ThreatLevel as NetworkThreatLevel
 import com.macher.android.ui.components.DetectionModeIndicator
@@ -251,7 +251,7 @@ class MainActivity : ComponentActivity() {
                     TelephonyManager.EXTRA_STATE_OFFHOOK -> TelephonyManager.CALL_STATE_OFFHOOK
                     else -> TelephonyManager.CALL_STATE_IDLE
                 }
-                com.macher.android.util.Logger.info("MainActivity", "[BroadcastReceiver] state=$stateStr number=$phoneNumber")
+                com.macher.android.util.Logger.info("MainActivity", "[BroadcastReceiver] state=$stateStr")
                 handleTelephonyCallState(state, phoneNumber)
             }
         }
@@ -348,31 +348,24 @@ class MainActivity : ComponentActivity() {
      * Guards against double-triggering with [lastCallState] check.
      *
      * On API 31+, phoneNumber will be empty (TelephonyCallback doesn't provide it).
-     * We resolve it by reading the most recent CallLog entry.
+     * The PHONE_STATE broadcast delivers it separately, often a moment later.
+     * Until then the caller counts as unknown.
      */
     private fun handleTelephonyCallState(state: Int, phoneNumber: String) {
+        if (state != TelephonyManager.CALL_STATE_IDLE && phoneNumber.isNotEmpty() && cachedCallerNumber.isEmpty()) {
+            cachedCallerNumber = phoneNumber
+            monitoringManager.updateCallerNumber(phoneNumber)
+        }
         if (state == lastCallState) return // debounce duplicates
-
-        // If phone number is empty (API 31 TelephonyCallback path), read from CallLog
-        val resolvedNumber = if (phoneNumber.isNotEmpty()) {
-            phoneNumber
-        } else if (state == TelephonyManager.CALL_STATE_RINGING ||
-                   state == TelephonyManager.CALL_STATE_OFFHOOK) {
-            queryLatestCallLogNumber() ?: ""
-        } else ""
 
         when (state) {
             TelephonyManager.CALL_STATE_RINGING -> {
-                if (resolvedNumber.isNotEmpty()) cachedCallerNumber = resolvedNumber
                 com.macher.android.util.Logger.info("MainActivity",
-                    "[TelephonyListener] RINGING — caller: $cachedCallerNumber")
+                    "[TelephonyListener] RINGING — caller known: ${cachedCallerNumber.isNotEmpty()}")
             }
             TelephonyManager.CALL_STATE_OFFHOOK -> {
-                if (cachedCallerNumber.isEmpty() && resolvedNumber.isNotEmpty()) {
-                    cachedCallerNumber = resolvedNumber
-                }
                 com.macher.android.util.Logger.info("MainActivity",
-                    "[TelephonyListener] OFFHOOK — starting monitoring for: $cachedCallerNumber")
+                    "[TelephonyListener] OFFHOOK — starting monitoring")
                 // Auto-arm if shield wasn't pressed by the user yet
                 if (!monitoringManager.isMonitoring.value) {
                     com.macher.android.util.Logger.info("MainActivity",
@@ -397,33 +390,12 @@ class MainActivity : ComponentActivity() {
         lastCallState = state
     }
 
-    /**
-     * Query CallLog for the most recent incoming/outgoing call number.
-     * Used on API 31+ where TelephonyCallback doesn't provide the number.
-     * Requires READ_CALL_LOG permission.
-     */
-    private fun queryLatestCallLogNumber(): String? {
-        return try {
-            val cursor = contentResolver.query(
-                CallLog.Calls.CONTENT_URI,
-                arrayOf(CallLog.Calls.NUMBER),
-                null, null,
-                "${CallLog.Calls.DATE} DESC"
-            ) ?: return null
-            cursor.use { c ->
-                if (c.moveToFirst()) c.getString(0) else null
-            }
-        } catch (e: Exception) {
-            com.macher.android.util.Logger.warn("MainActivity", "CallLog query failed: ${e.message}")
-            null
-        }
-    }
-
     private fun requestPermissions() {
         val permissions = mutableListOf(
             Manifest.permission.RECORD_AUDIO,
             Manifest.permission.READ_PHONE_STATE,
             Manifest.permission.READ_CALL_LOG,
+            Manifest.permission.READ_CONTACTS,
             Manifest.permission.ANSWER_PHONE_CALLS,
             Manifest.permission.SEND_SMS
         )
@@ -443,6 +415,7 @@ fun MacherApp(monitoringManager: MonitoringManager) {
     val overlayVisible by monitoringManager.overlayVisible.collectAsState()
     val threatType by monitoringManager.threatType.collectAsState()
     val threatConfidence by monitoringManager.threatConfidence.collectAsState()
+    val evidence by monitoringManager.evidence.collectAsState()
     val audioLevel by monitoringManager.audioLevel.collectAsState()
     
     // NEW: Collect detection state flows for multi-layer detection UI (Task 8.1)
@@ -488,6 +461,7 @@ fun MacherApp(monitoringManager: MonitoringManager) {
                 isMonitoring = isMonitoring,
                 threatLevel = uiThreatLevel,
                 threatConfidence = threatConfidence,
+                evidence = evidence,
                 audioLevel = audioLevel,
                 transcription = transcription,
                 connectionState = connectionState,
@@ -519,7 +493,7 @@ fun MacherApp(monitoringManager: MonitoringManager) {
         
         ScamWarningOverlay(
             visible = overlayVisible,
-            threatType = threatType.ifEmpty { "Known Scam Tactics Detected" },
+            threatType = threatType.ifEmpty { "The caller asked for something scammers ask for" },
             onDismiss = { monitoringManager.dismissOverlay() },
             onDisconnect = { monitoringManager.disconnectCall() }
         )
@@ -689,6 +663,7 @@ fun MainContent(
     isMonitoring: Boolean,
     threatLevel: ThreatLevel,
     threatConfidence: Float = 0f,
+    evidence: Evidence = Evidence.SUFFICIENT,
     audioLevel: Float = 0f,
     transcription: String,
     connectionState: ConnectionState,
@@ -700,6 +675,8 @@ fun MainContent(
     onMonitoringToggle: () -> Unit,
     onThreatLevelChange: (ThreatLevel) -> Unit
 ) {
+    // During a call, never show a reassuring green state before there is enough speech to judge.
+    val notJudged = isActiveCall && evidence == Evidence.INSUFFICIENT
     val scrollState = rememberScrollState()
     val scope = rememberCoroutineScope()
     
@@ -784,7 +761,7 @@ fun MainContent(
                         HeroMiniStat(value = if (isMonitoring) "Active" else "Standby", label = "Status",
                             color = if (isMonitoring) SafeGreen else CautionYellow)
                         HeroMiniStat(value = when(threatLevel) {
-                            ThreatLevel.SAFE -> "Safe"
+                            ThreatLevel.SAFE -> if (!isActiveCall) "None" else if (notJudged) "Checking" else "None found"
                             ThreatLevel.CAUTION -> "Caution"
                             ThreatLevel.DANGER -> "Danger"
                         }, label = "Threat",
@@ -877,7 +854,9 @@ fun MainContent(
             threatLevel = threatLevel,
             isMonitoring = isMonitoring,
             scale = pulseScale.value,
-            threatConfidence = threatConfidence
+            threatConfidence = threatConfidence,
+            notJudged = notJudged,
+            unproven = evidence == Evidence.UNPROVEN
         )
         
         Spacer(modifier = Modifier.height(36.dp))
@@ -1128,10 +1107,12 @@ fun ThreatIndicator(
     threatLevel: ThreatLevel,
     isMonitoring: Boolean,
     scale: Float,
-    threatConfidence: Float = 0f
+    threatConfidence: Float = 0f,
+    notJudged: Boolean = false,
+    unproven: Boolean = false
 ) {
     val targetColor = when (threatLevel) {
-        ThreatLevel.SAFE -> SafeGreen
+        ThreatLevel.SAFE -> if (notJudged) MacherElectricCyan else SafeGreen
         ThreatLevel.CAUTION -> CautionYellow
         ThreatLevel.DANGER -> DangerRed
     }
@@ -1243,22 +1224,27 @@ fun ThreatIndicator(
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     text = when (threatLevel) {
-                        ThreatLevel.SAFE -> "SAFE"
+                        ThreatLevel.SAFE -> if (notJudged) "CHECKING" else "NO RISK\nFOUND"
                         ThreatLevel.CAUTION -> "CAUTION"
                         ThreatLevel.DANGER -> "DANGER"
                     },
-                    fontSize = 26.sp,
+                    fontSize = 22.sp,
                     fontWeight = FontWeight.Black,
                     color = color,
-                    letterSpacing = 3.sp
+                    textAlign = TextAlign.Center,
+                    letterSpacing = 2.sp
                 )
                 
-                // Confidence percentage
-                if (animatedConfidence > 0.01f) {
+                // How sure MACHER is. This is not the risk score.
+                if (notJudged) {
+                    RingNote("Not enough evidence yet", color)
+                } else if (unproven) {
+                    RingNote("Can't confirm this caller", color)
+                } else if (animatedConfidence > 0.01f) {
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "${(animatedConfidence * 100).toInt()}%",
-                        fontSize = 20.sp,
+                        text = "${(animatedConfidence * 100).toInt()}% sure",
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = color.copy(alpha = 0.9f)
                     )
@@ -1284,6 +1270,20 @@ fun ThreatIndicator(
             }
         }
     }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RING NOTE - Small explanation inside the threat ring
+// ═══════════════════════════════════════════════════════════════
+@Composable
+private fun RingNote(text: String, color: Color) {
+    Text(
+        text = text,
+        modifier = Modifier.padding(top = 4.dp).width(130.dp),
+        fontSize = 13.sp,
+        textAlign = TextAlign.Center,
+        color = color.copy(alpha = 0.9f)
+    )
 }
 
 // ═══════════════════════════════════════════════════════════════

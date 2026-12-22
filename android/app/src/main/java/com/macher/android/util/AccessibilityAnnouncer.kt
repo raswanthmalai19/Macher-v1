@@ -80,9 +80,9 @@ class AccessibilityAnnouncer(private val context: Context) {
      */
     fun announceThreatLevel(threatLevel: String) {
         val message = when (threatLevel.uppercase()) {
-            "HIGH", "DANGER" -> "High risk detected! Potential scam call."
-            "MEDIUM", "CAUTION" -> "Medium caution. Suspicious activity detected."
-            "LOW", "SAFE" -> "Safe. No threats detected."
+            "HIGH", "DANGER" -> "Warning. This call is likely a scam. Share nothing."
+            "MEDIUM", "CAUTION" -> "Be careful with this call."
+            "LOW", "SAFE" -> "No threats found so far."
             else -> "Threat level: $threatLevel"
         }
         
@@ -102,7 +102,7 @@ class AccessibilityAnnouncer(private val context: Context) {
     fun announceDetectionMode(mode: String) {
         val message = when (mode.uppercase()) {
             "REAL_FULL" -> "Full protection active. All detection layers operational."
-            "REAL_METADATA_ONLY" -> "Limited protection. Using call pattern analysis only."
+            "REAL_METADATA_ONLY" -> "Server not reachable. On-device checks are running."
             "DEMO" -> "Demo mode active."
             else -> "Detection mode: $mode"
         }

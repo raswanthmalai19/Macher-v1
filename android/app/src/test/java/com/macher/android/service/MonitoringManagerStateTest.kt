@@ -45,6 +45,7 @@ class MonitoringManagerStateTest {
     
     @After
     fun tearDown() {
+        monitoringManager.cleanup() // otherwise its background work outlives the test
         Dispatchers.resetMain()
         unmockkObject(MacherDatabase.Companion)
     }

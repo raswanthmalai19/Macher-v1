@@ -20,7 +20,7 @@ import kotlinx.coroutines.launch
 class MacherCallScreeningService : CallScreeningService() {
     
     override fun onScreenCall(callDetails: Call.Details) {
-        Logger.info("CallScreening", "Incoming call detected: ${callDetails.handle}")
+        Logger.info("CallScreening", "Incoming call detected")
         
         val phoneNumber = callDetails.handle?.schemeSpecificPart
 
@@ -100,7 +100,7 @@ class MacherCallScreeningService : CallScreeningService() {
     private fun startCallMonitoring(callDetails: Call.Details) {
         Logger.info("CallScreening", "Starting call monitoring")
         
-        val phoneNumber = callDetails.handle?.schemeSpecificPart ?: "unknown"
+        val phoneNumber = callDetails.handle?.schemeSpecificPart ?: ""
 
         // MonitoringManager is initialized by MainActivity and persists via the Application lifecycle.
         // The CallScreeningService can signal that a call started via a broadcast or shared state.
@@ -112,7 +112,7 @@ class MacherCallScreeningService : CallScreeningService() {
                 setPackage(packageName)
             }
             sendBroadcast(intent)
-            Logger.info("CallScreening", "Broadcast sent to start monitoring for $phoneNumber")
+            Logger.info("CallScreening", "Broadcast sent to start monitoring")
         } catch (e: Exception) {
             Logger.error("CallScreening", "Failed to send monitoring broadcast", e)
         }

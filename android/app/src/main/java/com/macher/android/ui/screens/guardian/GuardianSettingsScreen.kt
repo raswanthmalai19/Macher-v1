@@ -35,9 +35,7 @@ fun GuardianSettingsScreen(
     var sensitivity by remember(savedSensitivity) { mutableStateOf(savedSensitivity) }
     val enableHaptic by appPreferences.enableHaptic.collectAsState(initial = true)
     val enableOverlay by appPreferences.enableOverlay.collectAsState(initial = true)
-    val enableAutoDisconnect by appPreferences.autoDisconnect.collectAsState(initial = false)
     val enableAlerts by appPreferences.alertGuardian.collectAsState(initial = true)
-    var showAutoDisconnectConfirm by remember { mutableStateOf(false) }
     
     Scaffold(
         topBar = {
@@ -127,56 +125,11 @@ fun GuardianSettingsScreen(
                         
                         SettingsToggle(
                             title = "Screen Overlay",
-                            description = "Show warning overlay on screen",
+                            description = "Show the full-screen warning inside MACHER",
                             checked = enableOverlay,
                             onCheckedChange = { scope.launch { try { appPreferences.setEnableOverlay(it) } catch (_: Exception) {} } }
                         )
                         
-                        SettingsToggle(
-                            title = "Autonomous Disconnect",
-                            description = "Automatically hang up on high threats",
-                            checked = enableAutoDisconnect,
-                            onCheckedChange = { newValue ->
-                                if (newValue) {
-                                    showAutoDisconnectConfirm = true
-                                } else {
-                                    scope.launch { try { appPreferences.setAutoDisconnect(false) } catch (_: Exception) {} }
-                                }
-                            },
-                            dangerous = true
-                        )
-                        
-                        if (showAutoDisconnectConfirm) {
-                            AlertDialog(
-                                onDismissRequest = { showAutoDisconnectConfirm = false },
-                                title = { Text("Enable Autonomous Disconnect?") },
-                                text = {
-                                    Text(
-                                        "MACHER will automatically hang up calls detected as high-threat scams. " +
-                                        "This may occasionally disconnect legitimate calls. Continue?"
-                                    )
-                                },
-                                confirmButton = {
-                                    Button(
-                                        onClick = {
-                                            scope.launch { try { appPreferences.setAutoDisconnect(true) } catch (_: Exception) {} }
-                                            showAutoDisconnectConfirm = false
-                                        },
-                                        colors = ButtonDefaults.buttonColors(containerColor = DangerRed)
-                                    ) {
-                                        Text("Enable")
-                                    }
-                                },
-                                dismissButton = {
-                                    OutlinedButton(onClick = { showAutoDisconnectConfirm = false }) {
-                                        Text("Cancel")
-                                    }
-                                },
-                                containerColor = MaterialTheme.colorScheme.surface,
-                                titleContentColor = MaterialTheme.colorScheme.onSurface,
-                                textContentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
                     }
                 }
                 
@@ -187,8 +140,8 @@ fun GuardianSettingsScreen(
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         SettingsToggle(
-                            title = "Send Me Alerts",
-                            description = "Notify me when threats are detected",
+                            title = "Text Family",
+                            description = "Send an SMS to the linked guardian on a likely scam",
                             checked = enableAlerts,
                             onCheckedChange = { scope.launch { try { appPreferences.setAlertGuardian(it) } catch (_: Exception) {} } }
                         )

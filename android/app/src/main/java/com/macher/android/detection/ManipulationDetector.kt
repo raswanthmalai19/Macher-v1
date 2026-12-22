@@ -60,18 +60,66 @@ class ManipulationDetector {
             "personal details", "bank details", "card details",
             "social security", "aadhar", "pan card", "date of birth"
         )
+
+        // ---- Requests. A keyword is only a hint; asking for something is what makes a scam. ----
+
+        private const val SECRET =
+            "(?:otp|one time password|password|passcode|pin(?! code)|cvv|codes?|card number|" +
+                "account number|bank details|aadhaar|aadhar|login)"
+        private const val ASK_VERB = "(?:share|tell|give|read|provide|send|confirm|enter|forward|need)"
+        private const val GAP = "(?:\\s+\\w+){0,6}?\\s+"
+
+        private val HARMFUL_REQUESTS = listOf(
+            // hand over a secret
+            Regex("\\b$ASK_VERB$GAP$SECRET\\b"),
+            // send money
+            Regex("\\b(?:send|transfer|wire|pay|deposit|move)$GAP(?:money|savings|rupees|dollars|hundred|thousand|lakhs?|fees?|charge|fine|tax)\\b"),
+            // vouchers
+            Regex("\\b(?:buy|get|purchase|pay)$GAP(?:gift cards?|vouchers?)\\b"),
+            // control of the device
+            Regex("\\b(?:install|download|open|click|share)$GAP(?:anydesk|teamviewer|support app|link|screen)\\b")
+        )
+
+        /** Keeping the person alone and on the line is pressure too. */
+        private val ISOLATION = Regex(
+            "\\b(?:dont|do not) (?:tell|call|inform)\\b|\\bbetween us\\b|\\bstay on the\\b|" +
+                "\\b(?:dont|do not) (?:cut|hang up|disconnect)\\b"
+        )
+
+        /** "We never ask for your OTP or PIN" is a genuine warning, so it is removed before matching. */
+        private val NEGATED_REQUEST = Regex(
+            "\\b(?:never|not|dont|wont|nobody|no one)\\b(?:\\s+(?!worry|hang|cut|panic|and|just|but|or)\\w+){0,2}\\s+" +
+                "(?:ask|asks|asking|share|tell|give|disclose|reveal|need|request|send|read|call)\\b(?:\\s+\\w+){0,5}?\\s+" +
+                "$SECRET(?:\\s+(?:or|and|your|the|any)\\b|\\s+$SECRET\\b)*"
+        )
+        private val CALM = Regex("\\b(?:no|not|isnt|without any) (?:hurry|urgent|rush|emergency)\\b")
+
+        /** Speech recognition returns no punctuation, so rules must not depend on it. */
+        internal fun normalize(text: String): String = text.lowercase()
+            .replace(Regex("['’]"), "")
+            .replace(Regex("[^\\p{L}\\p{N}]+"), " ")
+            .trim()
+
+        private fun wholeWord(phrase: String) =
+            Regex("\\b${Regex.escape(normalize(phrase))}(?:s|d|ed|es)?\\b" + if (phrase == "pin") "(?! code)" else "")
+
+        private val MATCHERS = (URGENCY_PATTERNS + AUTHORITY_PATTERNS + EMOTIONAL_PATTERNS +
+            FINANCIAL_PATTERNS + INFORMATION_PATTERNS).associateWith(::wholeWord)
+
+        fun countWords(text: String): Int = normalize(text).split(" ").count { it.isNotEmpty() }
     }
     
     /**
      * Analyze conversation text for manipulation patterns
      */
     fun analyzeConversation(text: String): ManipulationResult {
-        val lowerText = text.lowercase()
+        val speech = normalize(text).replace(CALM, " ").replace(NEGATED_REQUEST, " ")
+        fun List<String>.found() = filter { MATCHERS.getValue(it).containsMatchIn(speech) }
         var totalScore = 0
         val detectedPatterns = mutableListOf<ManipulationPattern>()
         
         // Check urgency patterns — cap score per category to prevent inflation
-        val urgencyMatches = URGENCY_PATTERNS.filter { lowerText.contains(it) }
+        val urgencyMatches = URGENCY_PATTERNS.found()
         if (urgencyMatches.isNotEmpty()) {
             val categoryScore = URGENCY_SCORE * urgencyMatches.size.coerceAtMost(3)
             totalScore += categoryScore
@@ -86,7 +134,7 @@ class ManipulationDetector {
         }
         
         // Check authority patterns
-        val authorityMatches = AUTHORITY_PATTERNS.filter { lowerText.contains(it) }
+        val authorityMatches = AUTHORITY_PATTERNS.found()
         if (authorityMatches.isNotEmpty()) {
             val categoryScore = AUTHORITY_SCORE * authorityMatches.size.coerceAtMost(3)
             totalScore += categoryScore
@@ -101,7 +149,7 @@ class ManipulationDetector {
         }
         
         // Check emotional patterns
-        val emotionalMatches = EMOTIONAL_PATTERNS.filter { lowerText.contains(it) }
+        val emotionalMatches = EMOTIONAL_PATTERNS.found()
         if (emotionalMatches.isNotEmpty()) {
             val categoryScore = EMOTIONAL_SCORE * emotionalMatches.size.coerceAtMost(3)
             totalScore += categoryScore
@@ -116,7 +164,7 @@ class ManipulationDetector {
         }
         
         // Check financial patterns
-        val financialMatches = FINANCIAL_PATTERNS.filter { lowerText.contains(it) }
+        val financialMatches = FINANCIAL_PATTERNS.found()
         if (financialMatches.isNotEmpty()) {
             val categoryScore = FINANCIAL_SCORE * financialMatches.size.coerceAtMost(3)
             totalScore += categoryScore
@@ -131,7 +179,7 @@ class ManipulationDetector {
         }
         
         // Check information extraction patterns
-        val infoMatches = INFORMATION_PATTERNS.filter { lowerText.contains(it) }
+        val infoMatches = INFORMATION_PATTERNS.found()
         if (infoMatches.isNotEmpty()) {
             val categoryScore = INFORMATION_SCORE * infoMatches.size.coerceAtMost(3)
             totalScore += categoryScore
@@ -145,6 +193,10 @@ class ManipulationDetector {
             )
         }
         
+        val asksForHarm = HARMFUL_REQUESTS.any { it.containsMatchIn(speech) }
+        val pressured = urgencyMatches.isNotEmpty() || authorityMatches.isNotEmpty() ||
+            ISOLATION.containsMatchIn(speech)
+
         val riskLevel = when {
             totalScore >= 8 -> RiskLevel.HIGH
             totalScore >= 4 -> RiskLevel.MEDIUM
@@ -160,7 +212,13 @@ class ManipulationDetector {
             riskLevel = riskLevel,
             patterns = detectedPatterns,
             confidence = confidence,
-            summary = generateSummary(detectedPatterns)
+            summary = generateSummary(detectedPatterns),
+            request = when {
+                asksForHarm && pressured -> RequestType.PRESSURED
+                asksForHarm -> RequestType.PLAIN
+                else -> RequestType.NONE
+            },
+            wordCount = countWords(text)
         )
     }
     
@@ -208,6 +266,19 @@ enum class ManipulationCategory(val displayName: String) {
 }
 
 /**
+ * Whether the caller asked for a secret, money, vouchers or control of the device
+ */
+enum class RequestType {
+    NONE,
+
+    /** Asked, without pressure. Cab drivers and couriers ask for codes too. */
+    PLAIN,
+
+    /** Asked while using urgency, authority or isolation. This is the scam pattern. */
+    PRESSURED
+}
+
+/**
  * Manipulation analysis result
  */
 data class ManipulationResult(
@@ -215,5 +286,7 @@ data class ManipulationResult(
     val riskLevel: RiskLevel,
     val patterns: List<ManipulationPattern>,
     val confidence: Float,
-    val summary: String
+    val summary: String,
+    val request: RequestType = RequestType.NONE,
+    val wordCount: Int = 0
 )

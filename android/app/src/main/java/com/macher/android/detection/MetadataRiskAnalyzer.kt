@@ -17,7 +17,10 @@ import java.util.Calendar
  * - Midnight call anomalies
  * - Contact list mismatches
  */
-class MetadataRiskAnalyzer {
+class MetadataRiskAnalyzer(
+    /** Calling code of the user's own country, e.g. "+91". Unknown means no number is called international. */
+    private val homeCallingCode: () -> String? = { "+91" }
+) {
     
     companion object {
         // Risk score thresholds
@@ -100,8 +103,8 @@ class MetadataRiskAnalyzer {
         // Remove formatting
         val cleaned = phoneNumber.replace(Regex("[^0-9+]"), "")
         
-        // Check for international prefix
-        return cleaned.startsWith("+") && !cleaned.startsWith("+1") // Not US/Canada
+        val home = homeCallingCode() ?: return false
+        return cleaned.startsWith("+") && !cleaned.startsWith(home)
     }
     
     /**

@@ -23,6 +23,12 @@ class RiskFusionEngine {
         // Risk thresholds
         private const val SAFE_THRESHOLD = 3f
         private const val CAUTION_THRESHOLD = 7f
+
+        // Only a harmful request made under pressure is proof enough for a warning (0.7).
+        // Scary words, odd timing or past ratings alone stay below it, however many there are.
+        private const val PRESSURED_REQUEST_CONFIDENCE = 0.8f
+        private const val PLAIN_REQUEST_CONFIDENCE = 0.55f
+        private const val MAX_CONFIDENCE_WITHOUT_REQUEST = 0.6f
     }
     
     /**
@@ -42,7 +48,10 @@ class RiskFusionEngine {
         val totalScore = metadataScore + manipulationScore + historicalScore
         
         // Determine final risk level
+        val request = manipulationRisk?.request ?: RequestType.NONE
         val finalRiskLevel = when {
+            request == RequestType.PRESSURED -> RiskLevel.HIGH
+            request == RequestType.PLAIN && totalScore < SAFE_THRESHOLD -> RiskLevel.MEDIUM
             totalScore >= CAUTION_THRESHOLD -> RiskLevel.HIGH
             totalScore >= SAFE_THRESHOLD -> RiskLevel.MEDIUM
             else -> RiskLevel.LOW
@@ -54,7 +63,7 @@ class RiskFusionEngine {
             manipulationRisk?.confidence,
             historicalRisk?.confidence
         )
-        val averageConfidence = if (layersAvailable.isNotEmpty()) {
+        val signalConfidence = if (layersAvailable.isNotEmpty()) {
             // Scale down confidence if not all layers contributed
             val rawAvg = layersAvailable.average().toFloat()
             val completeness = layersAvailable.size / 3f  // 3 possible layers
@@ -63,6 +72,12 @@ class RiskFusionEngine {
             0f
         }
         
+        val confidence = when (request) {
+            RequestType.PRESSURED -> maxOf(signalConfidence, PRESSURED_REQUEST_CONFIDENCE)
+            RequestType.PLAIN -> PLAIN_REQUEST_CONFIDENCE
+            RequestType.NONE -> minOf(signalConfidence, MAX_CONFIDENCE_WITHOUT_REQUEST)
+        }
+
         // Collect all triggers
         val allTriggers = mutableListOf<String>()
         metadataRisk?.triggers?.let { allTriggers.addAll(it) }
@@ -76,12 +91,12 @@ class RiskFusionEngine {
             totalScore
         )
         
-        Logger.info("RiskFusionEngine", "Fused risk: $finalRiskLevel (score: $totalScore, confidence: $averageConfidence)")
+        Logger.info("RiskFusionEngine", "Fused risk: $finalRiskLevel (score: $totalScore, confidence: $confidence)")
         
         return FusedRiskResult(
             riskScore = totalScore,
             riskLevel = finalRiskLevel,
-            confidence = averageConfidence,
+            confidence = confidence,
             triggers = allTriggers,
             explanation = explanation,
             metadataContribution = metadataScore,
@@ -113,7 +128,7 @@ class RiskFusionEngine {
                     parts.add("Suspicious call metadata: ${metadataRisk.triggers.joinToString(", ")}")
                 }
                 
-                parts.add("Recommendation: End call immediately and verify through official channels")
+                parts.add("Recommendation: Share nothing. Hang up and call back on an official number")
             }
             
             RiskLevel.MEDIUM -> {

@@ -15,6 +15,7 @@ import com.macher.android.util.Config
 import com.macher.android.util.ErrorSeverity
 import com.macher.android.util.ErrorType
 import com.macher.android.util.Logger
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -41,7 +42,12 @@ import java.util.UUID
  */
 class MonitoringManager(private val context: Context) {
     
-    private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
+    // A failure in one background task (for example reading settings) must not crash the app mid-call.
+    private val scope = CoroutineScope(
+        Dispatchers.Main + SupervisorJob() + CoroutineExceptionHandler { _, e ->
+            Logger.error("MonitoringManager", "Background task failed: ${e.javaClass.simpleName}")
+        }
+    )
     private val interventionEngine = InterventionEngine(context)
     val webSocketClient = RealWebSocketClient()
     private val audioCaptureService = AudioCaptureService()
@@ -63,7 +69,9 @@ class MonitoringManager(private val context: Context) {
     private val guardianLinkDao = database.guardianProtectedLinkDao()
     
     // Enhanced detection engines
-    private val metadataAnalyzer = MetadataRiskAnalyzer()
+    private val callerInfo = CallerInfo(context, database.trustedContactDao())
+    private val homeCallingCode by lazy { callerInfo.homeCallingCode() }
+    private val metadataAnalyzer = MetadataRiskAnalyzer { homeCallingCode }
     private val manipulationDetector = ManipulationDetector()
     private val riskFusionEngine = RiskFusionEngine()
     
@@ -127,11 +135,10 @@ class MonitoringManager(private val context: Context) {
     private var pendingBreakdownUpdate: RiskBreakdown? = null
     private var emissionJob: Job? = null
     
-    // Performance optimization: Database write batching (Task 10.2)
-    private val pendingDatabaseWrites = mutableListOf<Pair<CallMetadata, FusedRiskResult>>()
-    private var databaseBatchJob: Job? = null
-    private val batchInterval = 30000L // Batch writes every 30 seconds
-    
+    // How well the rating on screen is backed up. INSUFFICIENT until there is enough speech.
+    private val _evidence = MutableStateFlow(Evidence.INSUFFICIENT)
+    val evidence: StateFlow<Evidence> = _evidence
+
     // Performance monitoring (Task 10.4)
     private val _performanceMetrics = MutableStateFlow<PerformanceMetrics?>(null)
     val performanceMetrics: StateFlow<PerformanceMetrics?> = _performanceMetrics
@@ -147,7 +154,6 @@ class MonitoringManager(private val context: Context) {
     // Cached user settings (observed from AppPreferences DataStore)
     private var settingHapticEnabled = true
     private var settingOverlayEnabled = true
-    private var settingAutoDisconnect = true
     private var settingAlertGuardian = true
     private var settingNotificationsEnabled = true
     
@@ -155,6 +161,18 @@ class MonitoringManager(private val context: Context) {
     private var currentCallPhoneNumber: String = ""
     private var currentCallStartTime: Long = System.currentTimeMillis()
     private var currentCallSessionId: String = ""
+    private var currentCaller: CallMetadata? = null
+    private var callTranscript: String = ""
+
+    // Ratings of the current call. Both go through ActionPolicy; nothing else triggers a warning.
+    private var phoneRating: CallRating? = null
+    private var backendRating: CallRating? = null
+    private var strongestRating: CallRating? = null
+    private var strongestAction = CallAction.NONE
+    private var lastPhoneAnalysis: FusedRiskResult? = null
+    private var userTrustsCaller = false
+    private var endedFromWarning = false
+
     private var lowAudioSinceMs: Long? = null
     private var noAudioHintShown: Boolean = false
     
@@ -177,7 +195,6 @@ class MonitoringManager(private val context: Context) {
         // Observe user settings so services respect toggles
         scope.launch { appPreferences.enableHaptic.collect { settingHapticEnabled = it } }
         scope.launch { appPreferences.enableOverlay.collect { settingOverlayEnabled = it } }
-        scope.launch { appPreferences.autoDisconnect.collect { settingAutoDisconnect = it } }
         scope.launch { appPreferences.alertGuardian.collect { settingAlertGuardian = it } }
         scope.launch { appPreferences.enableNotifications.collect { settingNotificationsEnabled = it } }
         
@@ -223,77 +240,25 @@ class MonitoringManager(private val context: Context) {
             }
         }
         
-        // Observe transcription from WebSocket and trigger local detection
+        // Transcript from the backend. Only used when the phone's own speech recognition has nothing.
         scope.launch {
             webSocketClient.transcriptionFlow.collect { transcript ->
-                _transcription.value = transcript
-                
-                // In REAL mode, run local ManipulationDetector on live transcription text
-                // so detection works even before the AWS Bedrock analysis returns.
-                if (_isMonitoring.value && !Config.DEMO_MODE && transcript.isNotEmpty()) {
-                    try {
-                        val metadata = CallMetadata(
-                            phoneNumber = currentCallPhoneNumber,
-                            callTime = currentCallStartTime,
-                            isInContacts = false,
-                            recentCallCount = 0,
-                            averageCallDuration = 0
-                        )
-                        performDetection(metadata, transcript)
-                    } catch (e: Exception) {
-                        Logger.error("MonitoringManager", "Local detection failed: ${e.message}", e)
-                    }
+                if (_isActiveCall.value && transcript.isNotEmpty() && callTranscript.isEmpty()) {
+                    _transcription.value = transcript
+                    analyzeOnPhone(transcript)
                 }
             }
         }
         
-        // Observe threat level from WebSocket (AWS Bedrock remote analysis)
+        // Ratings from the backend. Level, confidence and evidence arrive together.
         scope.launch {
-            webSocketClient.threatLevelFlow.collect { level ->
-                // Only update from WebSocket if the remote analysis gives a higher threat
-                // This merges remote Bedrock analysis with local detection
-                if (level.ordinal > _threatLevel.value.ordinal) {
-                    _threatLevel.value = level
+            webSocketClient.ratings.collect { rating ->
+                if (!_isActiveCall.value) return@collect
+                // A later "could not judge" (e.g. the model was down) must not erase a real rating.
+                if (rating.evidence != Evidence.INSUFFICIENT || backendRating == null) {
+                    backendRating = rating
                 }
-                
-                // Trigger intervention based on threat level
-                if (level != ThreatLevel.SAFE) {
-                    val confidence = _threatConfidence.value
-                    val threatType = _threatType.value
-                    
-                    interventionEngine.triggerIntervention(level, confidence)
-                    
-                    // Haptic feedback — different patterns for CAUTION vs DANGER
-                    triggerHapticFeedback(level)
-                    
-                    // Send Family Loop alert for high threats
-                    if (level == ThreatLevel.DANGER && confidence >= 0.7f) {
-                        if (settingAlertGuardian && settingNotificationsEnabled) {
-                            scope.launch(Dispatchers.IO) {
-                                val guardianPhone = getGuardianPhoneNumber()
-                                familyLoopService.sendAlert(level, threatType, confidence, guardianPhone)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        
-        // Observe threat confidence
-        scope.launch {
-            webSocketClient.threatConfidenceFlow.collect { confidence ->
-                if (confidence > _threatConfidence.value) {
-                    _threatConfidence.value = confidence
-                }
-            }
-        }
-        
-        // Observe threat type
-        scope.launch {
-            webSocketClient.threatTypeFlow.collect { type ->
-                if (type.isNotEmpty()) {
-                    _threatType.value = type
-                }
+                actOnRatings()
             }
         }
         
@@ -356,8 +321,41 @@ class MonitoringManager(private val context: Context) {
         currentCallStartTime = System.currentTimeMillis()
         currentCallSessionId = java.util.UUID.randomUUID().toString()
         webSocketClient.setCallSessionId(currentCallSessionId)
+        resetCallRatings()
         _isActiveCall.value = true
+        lookUpCaller()
         startRealMonitoring()
+    }
+
+    /**
+     * Android often reports the number a moment after the call state, so it can arrive late.
+     */
+    fun updateCallerNumber(phoneNumber: String) {
+        if (!_isActiveCall.value || phoneNumber.isBlank() || currentCallPhoneNumber.isNotBlank()) return
+        currentCallPhoneNumber = phoneNumber
+        lookUpCaller()
+    }
+
+    private fun lookUpCaller() {
+        val sessionId = currentCallSessionId
+        scope.launch {
+            val caller = callerInfo.lookup(currentCallPhoneNumber, currentCallStartTime)
+            if (sessionId == currentCallSessionId) currentCaller = caller
+        }
+    }
+
+    private fun resetCallRatings() {
+        currentCaller = null
+        callTranscript = ""
+        phoneRating = null
+        backendRating = null
+        strongestRating = null
+        strongestAction = CallAction.NONE
+        lastPhoneAnalysis = null
+        userTrustsCaller = false
+        endedFromWarning = false
+        _evidence.value = Evidence.INSUFFICIENT
+        interventionEngine.reset()
     }
 
     /**
@@ -411,7 +409,7 @@ class MonitoringManager(private val context: Context) {
      * Only called when an actual phone call is in progress.
      */
     private fun startRealMonitoring() {
-        Logger.info("MonitoringManager", "Starting real call monitoring for: $currentCallPhoneNumber")
+        Logger.info("MonitoringManager", "Starting real call monitoring")
         
         _isMonitoring.value = true
 
@@ -423,24 +421,15 @@ class MonitoringManager(private val context: Context) {
             Logger.error("MonitoringManager", "Failed to start foreground service: ${e.message}", e)
         }
         
-        // Validate backend config first
-        if (Config.WEBSOCKET_URL.contains("YOUR_API_ID")) {
-            Logger.error("MonitoringManager", "Backend not configured — URL still has placeholder")
-            _connectionState.value = ConnectionState.ERROR
-            _transcription.value = "⚠️ Backend not configured. Open Config.kt and replace YOUR_API_ID with your AWS API Gateway URL."
-            _isMonitoring.value = false
-            return
+        if (Config.isBackendConfigured) {
+            _detectionMode.value = DetectionMode.REAL_FULL
+            _connectionState.value = ConnectionState.CONNECTING
+            fallbackManager.startHealthChecks()
+            webSocketClient.connect()
+        } else {
+            Logger.warn("MonitoringManager", "Backend not configured — using on-device checks only")
+            _detectionMode.value = DetectionMode.REAL_METADATA_ONLY
         }
-
-        Logger.info("MonitoringManager", "Running in REAL mode — connecting to AWS")
-        _detectionMode.value = DetectionMode.REAL_FULL
-        _connectionState.value = ConnectionState.CONNECTING
-        
-        // Start fallback manager health checks
-        fallbackManager.startHealthChecks()
-        
-        // Connect to WebSocket
-        webSocketClient.connect()
 
         scope.launch {
             // ── STEP 1: Start audio capture IMMEDIATELY ───────────────────────────────
@@ -463,6 +452,11 @@ class MonitoringManager(private val context: Context) {
                 // Start on-device speech recognition immediately so local transcription
                 // and local detection keep working even if backend connection/transcribe is delayed.
                 startSpeechRecognitionPipeline()
+
+                if (!Config.isBackendConfigured) {
+                    _transcription.value = "🎙️ Listening. On-device checks only."
+                    return@launch
+                }
 
                 // ── STEP 2: Wait for WebSocket ────────────────────────────────────────────
                 withTimeoutOrNull(20_000L) {
@@ -511,17 +505,15 @@ class MonitoringManager(private val context: Context) {
                     Logger.info("MonitoringManager", "On-device speech recognition running ✅")
                     _transcription.value = "🎙️ Listening for call audio..."
                 } else {
-                    // WS failed — keep audio running for local analysis, but stop sending
-                    if (!_isMonitoring.value) return@launch
-                    Logger.warn("MonitoringManager", "WS failed — audio captured but server unavailable")
-                    webSocketClient.disconnect()
-                    webSocketClient.reset()
-                    _isActiveCall.value = false
-                    _connectionState.value = ConnectionState.DISCONNECTED
+                    // Keep the call active so on-device checks continue and the microphone is
+                    // released when the call ends. The client keeps retrying by itself.
+                    if (!_isActiveCall.value) return@launch
+                    Logger.warn("MonitoringManager", "Backend unavailable — continuing with on-device checks")
                     _detectionMode.value = DetectionMode.REAL_METADATA_ONLY
                     val errDetail = webSocketClient.lastConnectionError.value ?: "timeout"
-                    _transcription.value = "⚠️ Server unreachable ($errDetail). Local AI active — call is being monitored."
-                    fallbackManager.stopHealthChecks()
+                    if (callTranscript.isEmpty()) {
+                        _transcription.value = "⚠️ Server unreachable ($errDetail). On-device checks are still running."
+                    }
                 }
             }
         }
@@ -540,39 +532,60 @@ class MonitoringManager(private val context: Context) {
 
     private fun startSpeechRecognitionPipeline() {
         speechHelper.onResult = { text, isFinal ->
-            if (text.isNotBlank()) {
-                // Always show live transcription locally.
-                if (isFinal) {
-                    _transcription.value = _transcription.value.let {
-                        if (it.startsWith("🎙️") || it.startsWith("⚠️") || it.isEmpty()) text else "$it $text"
-                    }
+            // Only finished sentences are analysed. The phone always checks them itself, so
+            // protection does not depend on the backend being reachable.
+            if (isFinal && text.isNotBlank() && _isActiveCall.value) {
+                callTranscript = "$callTranscript $text".trim()
+                _transcription.value = callTranscript
+                if (_connectionState.value == ConnectionState.CONNECTED) {
+                    webSocketClient.sendTranscript(text, isFinal = true)
                 }
-
-                val wsConnected = _connectionState.value == ConnectionState.CONNECTED
-                if (wsConnected) {
-                    webSocketClient.sendTranscript(text, isFinal)
-                } else if (isFinal && _isActiveCall.value) {
-                    // Fallback: run local detection from on-device transcript when backend is unavailable.
-                    scope.launch {
-                        try {
-                            val metadata = CallMetadata(
-                                phoneNumber = currentCallPhoneNumber,
-                                callTime = currentCallStartTime,
-                                isInContacts = false,
-                                recentCallCount = 0,
-                                averageCallDuration = 0
-                            )
-                            performDetection(metadata, _transcription.value)
-                        } catch (e: Exception) {
-                            Logger.error("MonitoringManager", "Local speech detection fallback failed: ${e.message}", e)
-                        }
-                    }
-                }
+                scope.launch { analyzeOnPhone(callTranscript) }
             }
         }
 
         speechHelper.start()
         Logger.info("MonitoringManager", "On-device speech recognition started")
+    }
+    
+    private suspend fun analyzeOnPhone(transcript: String) {
+        performDetection(
+            currentCaller ?: CallMetadata(currentCallPhoneNumber, currentCallStartTime),
+            transcript
+        )
+    }
+
+    /**
+     * Decide what to do about the current ratings. Each step (care, then warn) happens at
+     * most once per call, so the person is not buzzed again for every sentence.
+     */
+    private fun actOnRatings() {
+        val rating = ActionPolicy.combine(phoneRating, backendRating) ?: return
+        val action = ActionPolicy.decide(rating)
+
+        _threatLevel.value = ActionPolicy.shownLevel(rating)
+        _threatConfidence.value = rating.confidence
+        _threatType.value = rating.threatType
+        _evidence.value = rating.evidence
+
+        if (strongestRating == null || action > strongestAction ||
+            (action == strongestAction && rating.confidence >= strongestRating!!.confidence)
+        ) {
+            strongestRating = rating
+        }
+        if (action <= strongestAction) return
+        strongestAction = action
+        if (userTrustsCaller) return
+
+        Logger.info("MonitoringManager", "Action: $action (${rating.evidence}, confidence ${rating.confidence})")
+        interventionEngine.act(action, showOverlay = settingOverlayEnabled, vibrate = settingHapticEnabled)
+
+        // A demo must never alert anyone.
+        if (_detectionMode.value == DetectionMode.DEMO) return
+        if (settingNotificationsEnabled) familyLoopService.notifyUser(action)
+        if (action == CallAction.WARN && settingAlertGuardian) {
+            scope.launch(Dispatchers.IO) { familyLoopService.textGuardian(getGuardianPhoneNumber()) }
+        }
     }
     
     /**
@@ -596,18 +609,7 @@ class MonitoringManager(private val context: Context) {
         pendingBreakdownUpdate = null
         lastEmissionTime = 0L
         
-        // Flush pending database writes before stopping (Task 10.2)
-        scope.launch(Dispatchers.IO) {
-            try {
-                flushDatabaseWrites()
-            } catch (e: Exception) {
-                Logger.error("MonitoringManager", "Failed to flush database writes on stop: ${e.message}")
-            }
-        }
-        
-        // Cancel batch job (Task 10.2)
-        databaseBatchJob?.cancel()
-        databaseBatchJob = null
+        if (_isActiveCall.value) saveCall()
         
         // Stop fallback manager health checks (Task 4.4)
         fallbackManager.stopHealthChecks()
@@ -646,6 +648,7 @@ class MonitoringManager(private val context: Context) {
         _detectionMode.value = DetectionMode.REAL_FULL
         
         // Reset call context
+        resetCallRatings()
         currentCallPhoneNumber = ""
         currentCallStartTime = System.currentTimeMillis()
         currentCallSessionId = ""
@@ -670,14 +673,7 @@ class MonitoringManager(private val context: Context) {
             Logger.error("MonitoringManager", "Failed to stop foreground service: ${e.message}", e)
         }
         
-        // Flush pending database writes
-        scope.launch(Dispatchers.IO) {
-            try {
-                flushDatabaseWrites()
-            } catch (e: Exception) {
-                Logger.error("MonitoringManager", "Failed to flush database writes: ${e.message}")
-            }
-        }
+        saveCall()
         
         // Stop fallback health checks
         fallbackManager.stopHealthChecks()
@@ -708,48 +704,11 @@ class MonitoringManager(private val context: Context) {
         _riskBreakdown.value = null
         
         // Reset call context
+        resetCallRatings()
         currentCallPhoneNumber = ""
         currentCallSessionId = ""
         
         Logger.info("MonitoringManager", "Returned to armed mode — listening for next call")
-    }
-    
-    /**
-     * Trigger haptic feedback based on threat level.
-     * CAUTION: two short pulses. DANGER: three strong pulses.
-     */
-    private fun triggerHapticFeedback(level: ThreatLevel) {
-        if (!settingHapticEnabled) return
-        try {
-            val vibrator: Vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                val vm = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
-                vm.defaultVibrator
-            } else {
-                @Suppress("DEPRECATION")
-                context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
-            }
-            
-            if (!vibrator.hasVibrator()) return
-            
-            val effect = if (level == ThreatLevel.DANGER) {
-                // Three strong 200ms pulses for DANGER
-                VibrationEffect.createWaveform(
-                    longArrayOf(0, 200, 100, 200, 100, 300),
-                    intArrayOf(0, VibrationEffect.DEFAULT_AMPLITUDE, 0, VibrationEffect.DEFAULT_AMPLITUDE, 0, VibrationEffect.DEFAULT_AMPLITUDE),
-                    -1
-                )
-            } else {
-                // Two gentle 100ms pulses for CAUTION
-                VibrationEffect.createWaveform(
-                    longArrayOf(0, 100, 100, 100),
-                    intArrayOf(0, 80, 0, 80),
-                    -1
-                )
-            }
-            vibrator.vibrate(effect)
-        } catch (e: Exception) {
-            Logger.warn("MonitoringManager", "Haptic feedback failed: ${e.message}")
-        }
     }
     
     /**
@@ -765,6 +724,7 @@ class MonitoringManager(private val context: Context) {
             
             // Set detection mode to DEMO
             _detectionMode.value = DetectionMode.DEMO
+            resetCallRatings()
             
             // Analyze metadata first (Layer 1)
             val metadata = CallMetadata(
@@ -844,27 +804,12 @@ class MonitoringManager(private val context: Context) {
             metadataAnalysisTime = System.currentTimeMillis() - metadataStartTime
             Logger.info("MonitoringManager", "Metadata risk: ${metadataRisk.riskLevel} (${metadataRisk.riskScore}) [${metadataAnalysisTime}ms]")
             
-            // Layer 2: Manipulation detection (skip in metadata-only mode)
+            // Layer 2: Manipulation detection. Runs on the phone, so it works offline too.
             val manipulationStartTime = System.currentTimeMillis()
-            val manipulationRisk = if (_detectionMode.value != DetectionMode.REAL_METADATA_ONLY) {
-                try {
-                    manipulationDetector.analyzeConversation(transcriptionText)
-                } catch (e: Exception) {
-                    Logger.error("MonitoringManager", "Manipulation detection failed: ${e.message}", e)
-                    
-                    // Check if this is an AWS connection error
-                    if (isAWSConnectionError(e)) {
-                        Logger.warn("MonitoringManager", "AWS connection error detected - switching to metadata-only mode")
-                        // Trigger fallback mode asynchronously
-                        scope.launch {
-                            fallbackManager.switchToMetadataOnly()
-                        }
-                    }
-                    
-                    // Return null to indicate layer unavailable
-                    null
-                }
-            } else {
+            val manipulationRisk = try {
+                manipulationDetector.analyzeConversation(transcriptionText)
+            } catch (e: Exception) {
+                Logger.error("MonitoringManager", "Manipulation detection failed: ${e.message}", e)
                 null
             }
             manipulationAnalysisTime = if (manipulationRisk != null) {
@@ -957,15 +902,9 @@ class MonitoringManager(private val context: Context) {
                 Logger.warn("MonitoringManager", "⚠️ Detection latency exceeded 500ms target: ${totalLatency}ms")
             }
             
-            // Map fusedRisk.riskLevel to ThreatLevel and emit
-            _threatLevel.value = when (fusedRisk.riskLevel) {
-                RiskLevel.HIGH -> ThreatLevel.DANGER
-                RiskLevel.MEDIUM -> ThreatLevel.CAUTION
-                RiskLevel.LOW -> ThreatLevel.SAFE
-            }
-            
-            _threatConfidence.value = fusedRisk.confidence
-            _threatType.value = fusedRisk.getPrimaryThreat()
+            lastPhoneAnalysis = fusedRisk
+            phoneRating = ActionPolicy.ratePhoneAnalysis(manipulationRisk, fusedRisk)
+            actOnRatings()
             
             // Update demo controller risk level (Task 3.4)
             if (_detectionMode.value == DetectionMode.DEMO) {
@@ -977,33 +916,6 @@ class MonitoringManager(private val context: Context) {
                 }
             }
             
-            // Persist to database (Task 6.6, 9.2, 10.2)
-            // Use batching to reduce database I/O and improve performance
-            queueDatabaseWrite(metadata, fusedRisk)
-            
-            // Trigger interventions based on risk level
-            try {
-                if (fusedRisk.riskLevel == RiskLevel.HIGH && fusedRisk.confidence >= 0.7f) {
-                    interventionEngine.triggerIntervention(ThreatLevel.DANGER, fusedRisk.confidence)
-                    if (settingAlertGuardian && settingNotificationsEnabled) {
-                        scope.launch(Dispatchers.IO) {
-                            val guardianPhone = getGuardianPhoneNumber()
-                            familyLoopService.sendAlert(
-                                ThreatLevel.DANGER,
-                                fusedRisk.getPrimaryThreat(),
-                                fusedRisk.confidence,
-                                guardianPhone
-                            )
-                        }
-                    }
-                } else if (fusedRisk.riskLevel == RiskLevel.MEDIUM && fusedRisk.confidence >= 0.5f) {
-                    interventionEngine.triggerIntervention(ThreatLevel.CAUTION, fusedRisk.confidence)
-                }
-            } catch (e: Exception) {
-                Logger.error("MonitoringManager", "Failed to trigger intervention: ${e.message}", e)
-                // Non-critical - user may miss alert but detection continues
-            }
-            
             Logger.info("MonitoringManager", "Detection complete: ${fusedRisk.riskLevel} (${fusedRisk.getRiskPercentage()}%)")
             
         } catch (e: Exception) {
@@ -1011,27 +923,6 @@ class MonitoringManager(private val context: Context) {
             Logger.error("MonitoringManager", "Unexpected error in performDetection: ${e.message}", e)
             // Don't rethrow - monitoring must continue
         }
-    }
-    
-    /**
-     * Check if an exception is an AWS connection error (Task 9.1)
-     * 
-     * Identifies network and connection errors that indicate AWS backend unavailability.
-     * Used to trigger automatic fallback to metadata-only mode.
-     * 
-     * @param e Exception to check
-     * @return true if this is an AWS connection error
-     */
-    private fun isAWSConnectionError(e: Exception): Boolean {
-        val message = e.message?.lowercase() ?: ""
-        return message.contains("connection") ||
-               message.contains("network") ||
-               message.contains("timeout") ||
-               message.contains("unreachable") ||
-               message.contains("websocket") ||
-               e is java.net.UnknownHostException ||
-               e is java.net.SocketTimeoutException ||
-               e is java.io.IOException
     }
     
     /**
@@ -1220,34 +1111,33 @@ class MonitoringManager(private val context: Context) {
                 ThreatLevel.CAUTION -> {
                     _threatLevel.value = ThreatLevel.CAUTION
                     _threatConfidence.value = 0.62f
+                    _evidence.value = Evidence.SUFFICIENT
                     _threatType.value = "Urgency Pattern Detected"
                     _transcription.value = "We've detected unusual activity on your account..."
-                    interventionEngine.triggerIntervention(ThreatLevel.CAUTION, 0.62f)
+                    interventionEngine.act(CallAction.CARE, settingOverlayEnabled, settingHapticEnabled)
                 }
                 ThreatLevel.DANGER -> {
                     _threatLevel.value = ThreatLevel.DANGER
                     _threatConfidence.value = 0.88f
+                    _evidence.value = Evidence.SUFFICIENT
                     _threatType.value = "OTP/Password Request"
                     _transcription.value = "Please provide your online banking password and the OTP sent to your phone..."
-                    interventionEngine.triggerIntervention(ThreatLevel.DANGER, 0.88f)
-                    scope.launch(Dispatchers.IO) {
-                        val guardianPhone = getGuardianPhoneNumber()
-                        familyLoopService.sendAlert(ThreatLevel.DANGER, "OTP/Password Request", 0.88f, guardianPhone)
-                    }
+                    interventionEngine.act(CallAction.WARN, settingOverlayEnabled, settingHapticEnabled)
                 }
             }
         }
     }
 
     /**
-     * Dismiss the scam warning overlay
+     * The person pressed "I know this caller": no more warnings during this call.
      */
     fun dismissOverlay() {
+        userTrustsCaller = true
         interventionEngine.dismissOverlay()
     }
     
     /**
-     * Disconnect the call (Level 3 intervention)
+     * End the call. Only runs when the person presses Hang Up.
      */
     fun disconnectCall() {
         Logger.info("MonitoringManager", "User requested call disconnect")
@@ -1262,7 +1152,7 @@ class MonitoringManager(private val context: Context) {
                 if (hasPermission) {
                     try {
                         @Suppress("DEPRECATION")
-                        telecomManager.endCall()
+                        endedFromWarning = telecomManager.endCall()
                         Logger.info("MonitoringManager", "Call disconnected via TelecomManager")
                     } catch (e: Exception) {
                         Logger.error("MonitoringManager", "Failed to disconnect call: ${e.message}")
@@ -1272,37 +1162,8 @@ class MonitoringManager(private val context: Context) {
         }
         
         interventionEngine.dismissOverlay()
-        stopMonitoring()
-    }
-    
-    /**
-     * Trigger haptic feedback for alerts
-     */
-    private fun triggerHapticFeedback() {
-        try {
-            val vibrator = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-                val vibratorManager = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) 
-                    as android.os.VibratorManager
-                vibratorManager.defaultVibrator
-            } else {
-                @Suppress("DEPRECATION")
-                context.getSystemService(Context.VIBRATOR_SERVICE) as android.os.Vibrator
-            }
-            
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                val effect = android.os.VibrationEffect.createWaveform(
-                    longArrayOf(0, 200, 100, 200),
-                    intArrayOf(0, 255, 0, 255),
-                    -1
-                )
-                vibrator.vibrate(effect)
-            } else {
-                @Suppress("DEPRECATION")
-                vibrator.vibrate(longArrayOf(0, 200, 100, 200), -1)
-            }
-        } catch (e: Exception) {
-            Logger.error("MonitoringManager", "Failed to trigger haptic feedback", e)
-        }
+        // Stay armed for the next call.
+        if (_isActiveCall.value) stopCallMonitoring() else stopMonitoring()
     }
     
     /**
@@ -1538,85 +1399,41 @@ class MonitoringManager(private val context: Context) {
     // ========== Database Persistence (Task 6) ==========
     
     /**
-     * Queue database write for batching (Task 10.2)
-     * 
-     * Adds the call record to a batch queue that will be flushed every 30 seconds.
-     * This reduces database I/O and improves battery efficiency.
-     * 
-     * @param metadata Call metadata
-     * @param fusedRisk Risk assessment result
+     * Save one history record for the call that just ended, with the strongest rating it got.
      */
-    private fun queueDatabaseWrite(metadata: CallMetadata, fusedRisk: FusedRiskResult) {
-        synchronized(pendingDatabaseWrites) {
-            pendingDatabaseWrites.add(metadata to fusedRisk)
-        }
-        
-        // Start batch job if not already running
-        if (databaseBatchJob?.isActive != true) {
-            databaseBatchJob = scope.launch(Dispatchers.IO) {
-                while (isActive && _isMonitoring.value) {
-                    delay(batchInterval)
-                    flushDatabaseWrites()
-                }
-            }
-        }
-    }
-    
-    /**
-     * Flush pending database writes (Task 10.2)
-     * 
-     * Writes all queued call records to the database individually.
-     * Uses suspend functions to avoid runBlocking deadlocks inside transactions.
-     */
-    private suspend fun flushDatabaseWrites() = withContext(Dispatchers.IO) {
-        val writes = synchronized(pendingDatabaseWrites) {
-            val copy = pendingDatabaseWrites.toList()
-            pendingDatabaseWrites.clear()
-            copy
-        }
-        
-        if (writes.isEmpty()) {
-            return@withContext
-        }
-        
-        Logger.info("MonitoringManager", "Flushing ${writes.size} database writes")
-        
-        val failed = mutableListOf<Pair<CallMetadata, FusedRiskResult>>()
-        
-        for ((metadata, fusedRisk) in writes) {
-            try {
-                persistCallRecordSuspend(metadata, fusedRisk)
-            } catch (e: Exception) {
-                Logger.error("MonitoringManager", "Failed to persist call in batch: ${e.message}")
-                failed.add(metadata to fusedRisk)
-            }
-        }
-        
-        if (failed.isNotEmpty()) {
-            synchronized(pendingDatabaseWrites) {
-                pendingDatabaseWrites.addAll(0, failed)
-            }
-            Logger.warn("MonitoringManager", "${failed.size} database writes failed, re-queued")
-        } else {
-            Logger.info("MonitoringManager", "Successfully flushed ${writes.size} database writes")
+    private fun saveCall() {
+        val caller = (currentCaller ?: CallMetadata(currentCallPhoneNumber, currentCallStartTime))
+            .copy(callDuration = ((System.currentTimeMillis() - currentCallStartTime) / 1000).toInt())
+        val rating = strongestRating
+        val analysis = lastPhoneAnalysis
+            ?: riskFusionEngine.fuseRiskSignals(metadataAnalyzer.analyzeMetadata(caller), null)
+        val result = ActionPolicy.callOutcome(rating, analysis)
+        val triggers = _riskBreakdown.value?.triggers.orEmpty()
+        val hungUp = endedFromWarning
+        scope.launch(Dispatchers.IO) {
+            persistCallRecordSuspend(caller, result, rating?.threatType.orEmpty(), triggers, hungUp)
         }
     }
     
     /**
      * Suspend version of persistCallRecord — safe to call from coroutines
      */
-    private suspend fun persistCallRecordSuspend(metadata: CallMetadata, fusedRisk: FusedRiskResult): String? {
+    private suspend fun persistCallRecordSuspend(
+        metadata: CallMetadata,
+        fusedRisk: FusedRiskResult,
+        threatType: String,
+        triggers: List<TriggerInfo>,
+        endedFromWarning: Boolean
+    ): String? {
         try {
             val callId = UUID.randomUUID().toString()
-            val wasBlocked = fusedRisk.riskLevel == RiskLevel.HIGH && fusedRisk.confidence >= 0.7f
-            
             val callRecord = CallRecordEntity(
                 id = callId,
                 phoneNumber = metadata.phoneNumber,
                 callerName = null,
                 timestamp = metadata.callTime,
-                duration = 0,
-                wasBlocked = wasBlocked,
+                duration = metadata.callDuration,
+                wasBlocked = endedFromWarning,
                 userReported = false
             )
             
@@ -1633,16 +1450,15 @@ class MonitoringManager(private val context: Context) {
                 metadataScore = fusedRisk.metadataContribution,
                 manipulationScore = fusedRisk.manipulationContribution,
                 historicalScore = fusedRisk.historicalContribution,
-                primaryThreat = fusedRisk.getPrimaryThreat(),
+                primaryThreat = threatType.ifEmpty { fusedRisk.getPrimaryThreat() },
                 explanation = fusedRisk.explanation,
                 timestamp = System.currentTimeMillis()
             )
             riskAssessmentDao.insertRisk(riskAssessment)
             
             // Persist triggers
-            val riskBreakdown = _riskBreakdown.value
-            if (riskBreakdown != null && riskBreakdown.triggers.isNotEmpty()) {
-                val triggerEntities = riskBreakdown.triggers.mapNotNull { trigger ->
+            if (triggers.isNotEmpty()) {
+                val triggerEntities = triggers.mapNotNull { trigger ->
                     try {
                         RiskTriggerEntity(
                             id = 0,
@@ -1680,7 +1496,8 @@ class MonitoringManager(private val context: Context) {
         
         try {
             val existing = historicalRiskDao.getHistoricalRisk(phoneNumber)
-            val isScamCall = fusedRisk.riskLevel == RiskLevel.HIGH
+            val isScamCall = fusedRisk.riskLevel == RiskLevel.HIGH &&
+                fusedRisk.confidence >= ActionPolicy.WARN_CONFIDENCE
             
             val updated = if (existing != null) {
                 val newTotalCalls = existing.totalCalls + 1
@@ -1718,384 +1535,6 @@ class MonitoringManager(private val context: Context) {
         } catch (e: Exception) {
             Logger.error("MonitoringManager", "Failed to update historical risk: ${e.message}")
         }
-    }
-    
-    /**
-     * Persist call record to database with risk assessment and triggers (Task 6.1, 9.2, 9.5)
-     * 
-     * Creates a complete call record including metadata, risk assessment, and all
-     * detected triggers. Updates historical risk data for the phone number.
-     * 
-     * Implements retry logic for failed writes (max 3 attempts with exponential backoff).
-     * Errors are logged with structured logging and PII hashing.
-     * 
-     * @param metadata Call metadata (phone number, time, etc.)
-     * @param fusedRisk Complete risk assessment from fusion engine
-     * @return Call ID for reference, or null if persistence failed
-     */
-    private suspend fun persistCallRecord(
-        metadata: CallMetadata,
-        fusedRisk: FusedRiskResult
-    ): String? = withContext(Dispatchers.IO) {
-        var attempts = 0
-        val maxAttempts = 3
-        var lastError: Exception? = null
-        
-        while (attempts < maxAttempts) {
-            try {
-                // Generate unique call ID
-                val callId = UUID.randomUUID().toString()
-                
-                // Determine if call should be blocked based on risk level and confidence
-                val wasBlocked = fusedRisk.riskLevel == RiskLevel.HIGH && fusedRisk.confidence >= 0.7f
-                
-                // Create call record entity
-                val callRecord = CallRecordEntity(
-                    id = callId,
-                    phoneNumber = metadata.phoneNumber,
-                    callerName = null, // Not available in metadata
-                    timestamp = metadata.callTime,
-                    duration = 0, // Duration not tracked yet (would need call end time)
-                    wasBlocked = wasBlocked,
-                    userReported = false
-                )
-                
-                // Insert call record
-                callHistoryDao.insertCall(callRecord)
-                
-                // Log with hashed phone number for privacy
-                val phoneHash = Logger.hashPhoneNumber(metadata.phoneNumber)
-                Logger.info("MonitoringManager", "Persisted call record: $callId for phone hash: ${phoneHash.take(8)}...")
-                
-                // Persist risk assessment with triggers
-                persistRiskAssessment(callId, fusedRisk)
-                
-                // Update historical risk for this phone number
-                updateHistoricalRisk(metadata.phoneNumber, fusedRisk)
-                
-                return@withContext callId
-                
-            } catch (e: Exception) {
-                lastError = e
-                attempts++
-                
-                // Structured error logging with PII hashing
-                val phoneHash = Logger.hashPhoneNumber(metadata.phoneNumber)
-                Logger.logStructuredError(
-                    component = "MonitoringManager",
-                    errorType = ErrorType.DATABASE_ERROR,
-                    message = "Database write failed (attempt $attempts/$maxAttempts)",
-                    exception = e,
-                    severity = if (attempts >= maxAttempts) ErrorSeverity.HIGH else ErrorSeverity.MEDIUM,
-                    context = mapOf(
-                        "phoneHash" to phoneHash.take(16),
-                        "attempt" to attempts.toString(),
-                        "riskLevel" to fusedRisk.riskLevel.name
-                    )
-                )
-                
-                if (attempts < maxAttempts) {
-                    // Exponential backoff: 1s, 2s, 4s
-                    val delayMs = (1000L * (1 shl (attempts - 1)))
-                    delay(delayMs)
-                }
-            }
-        }
-        
-        // All attempts failed
-        val phoneHash = Logger.hashPhoneNumber(metadata.phoneNumber)
-        Logger.error("MonitoringManager", "Failed to persist call record after $maxAttempts attempts for phone hash: ${phoneHash.take(8)}...", lastError)
-        return@withContext null
-    }
-    
-    /**
-     * Persist risk assessment with all triggers (Task 6.2, 9.2)
-     * 
-     * Creates a risk assessment entity from the fused risk result and persists
-     * all detected triggers. Uses a single transaction for atomicity.
-     * 
-     * Enhanced with retry logic and error handling:
-     * - Retries up to 3 times with exponential backoff
-     * - Validates data before persistence
-     * - Logs errors with context
-     * 
-     * @param callId Foreign key to call record
-     * @param fusedRisk Complete risk assessment from fusion engine
-     */
-    private suspend fun persistRiskAssessment(
-        callId: String,
-        fusedRisk: FusedRiskResult
-    ) = withContext(Dispatchers.IO) {
-        var attempts = 0
-        val maxAttempts = 3
-        var lastError: Exception? = null
-        
-        while (attempts < maxAttempts) {
-            try {
-                // Validate input data
-                if (callId.isBlank()) {
-                    Logger.error("MonitoringManager", "Invalid callId for risk assessment")
-                    return@withContext
-                }
-                
-                // Generate unique risk assessment ID
-                val riskId = UUID.randomUUID().toString()
-                
-                // Create risk assessment entity
-                val riskAssessment = RiskAssessmentEntity(
-                    id = riskId,
-                    callId = callId,
-                    totalScore = fusedRisk.riskScore,
-                    riskLevel = fusedRisk.riskLevel.name,
-                    confidence = fusedRisk.confidence,
-                    metadataScore = fusedRisk.metadataContribution,
-                    manipulationScore = fusedRisk.manipulationContribution,
-                    historicalScore = fusedRisk.historicalContribution,
-                    primaryThreat = fusedRisk.getPrimaryThreat(),
-                    explanation = fusedRisk.explanation,
-                    timestamp = System.currentTimeMillis()
-                )
-                
-                // Insert risk assessment
-                riskAssessmentDao.insertRisk(riskAssessment)
-                Logger.info("MonitoringManager", "Persisted risk assessment: $riskId")
-                
-                // Persist all triggers
-                val riskBreakdown = _riskBreakdown.value
-                if (riskBreakdown != null && riskBreakdown.triggers.isNotEmpty()) {
-                    persistTriggers(riskId, riskBreakdown.triggers)
-                }
-                
-                return@withContext // Success
-                
-            } catch (e: Exception) {
-                lastError = e
-                attempts++
-                Logger.error("MonitoringManager", "Failed to persist risk assessment (attempt $attempts/$maxAttempts): ${e.message}")
-                
-                if (attempts < maxAttempts) {
-                    // Exponential backoff: 1s, 2s, 4s
-                    val delayMs = (1000L * (1 shl (attempts - 1)))
-                    delay(delayMs)
-                }
-            }
-        }
-        
-        // All attempts failed - log and rethrow
-        Logger.error("MonitoringManager", "Failed to persist risk assessment after $maxAttempts attempts", lastError)
-        throw lastError ?: Exception("Unknown error persisting risk assessment")
-    }
-    
-    /**
-     * Persist all triggers for a risk assessment (Task 6.3, 9.2)
-     * 
-     * Converts TriggerInfo objects to RiskTriggerEntity and batch inserts them.
-     * Uses a single database transaction for efficiency.
-     * 
-     * Enhanced with retry logic and validation:
-     * - Retries up to 3 times with exponential backoff
-     * - Validates trigger data before persistence
-     * - Logs errors with context
-     * 
-     * @param riskAssessmentId Foreign key to risk assessment
-     * @param triggers List of detected triggers
-     */
-    private suspend fun persistTriggers(
-        riskAssessmentId: String,
-        triggers: List<TriggerInfo>
-    ) = withContext(Dispatchers.IO) {
-        var attempts = 0
-        val maxAttempts = 3
-        var lastError: Exception? = null
-        
-        while (attempts < maxAttempts) {
-            try {
-                // Validate input data
-                if (riskAssessmentId.isBlank()) {
-                    Logger.error("MonitoringManager", "Invalid riskAssessmentId for triggers")
-                    return@withContext
-                }
-                
-                if (triggers.isEmpty()) {
-                    Logger.info("MonitoringManager", "No triggers to persist")
-                    return@withContext
-                }
-                
-                // Convert TriggerInfo to RiskTriggerEntity
-                val triggerEntities = triggers.mapNotNull { trigger ->
-                    try {
-                        RiskTriggerEntity(
-                            id = 0, // Auto-generated
-                            riskAssessmentId = riskAssessmentId,
-                            category = trigger.category.name,
-                            description = trigger.description,
-                            score = trigger.score,
-                            severity = trigger.severity.name,
-                            timestamp = trigger.timestamp
-                        )
-                    } catch (e: Exception) {
-                        Logger.warn("MonitoringManager", "Failed to convert trigger: ${e.message}")
-                        null // Skip invalid trigger
-                    }
-                }
-                
-                if (triggerEntities.isEmpty()) {
-                    Logger.warn("MonitoringManager", "No valid triggers to persist")
-                    return@withContext
-                }
-                
-                // Batch insert all triggers
-                riskTriggerDao.insertTriggers(triggerEntities)
-                Logger.info("MonitoringManager", "Persisted ${triggerEntities.size} triggers")
-                
-                return@withContext // Success
-                
-            } catch (e: Exception) {
-                lastError = e
-                attempts++
-                Logger.error("MonitoringManager", "Failed to persist triggers (attempt $attempts/$maxAttempts): ${e.message}")
-                
-                if (attempts < maxAttempts) {
-                    // Exponential backoff: 1s, 2s, 4s
-                    val delayMs = (1000L * (1 shl (attempts - 1)))
-                    delay(delayMs)
-                }
-            }
-        }
-        
-        // All attempts failed - log and rethrow
-        Logger.error("MonitoringManager", "Failed to persist triggers after $maxAttempts attempts", lastError)
-        throw lastError ?: Exception("Unknown error persisting triggers")
-    }
-    
-    /**
-     * Update historical risk data for a phone number (Task 6.4, 9.2)
-     * 
-     * Calculates running statistics for the phone number including:
-     * - Total calls and scam calls
-     * - Average risk score
-     * - Blacklist status (scam rate >= 50% or high confidence scammer)
-     * 
-     * Updates the historicalRisks StateFlow for UI display.
-     * 
-     * Enhanced with retry logic and validation:
-     * - Retries up to 3 times with exponential backoff
-     * - Validates phone number format
-     * - Handles edge cases (division by zero, negative values)
-     * 
-     * @param phoneNumber Phone number to update
-     * @param fusedRisk Latest risk assessment for this number
-     */
-    private suspend fun updateHistoricalRisk(
-        phoneNumber: String,
-        fusedRisk: FusedRiskResult
-    ) = withContext(Dispatchers.IO) {
-        var attempts = 0
-        val maxAttempts = 3
-        var lastError: Exception? = null
-        
-        while (attempts < maxAttempts) {
-            try {
-                // Validate phone number
-                if (phoneNumber.isBlank()) {
-                    Logger.error("MonitoringManager", "Invalid phone number for historical risk")
-                    return@withContext
-                }
-                
-                // Query existing historical risk
-                val existing = historicalRiskDao.getHistoricalRisk(phoneNumber)
-                
-                // Determine if this call is a scam (HIGH risk)
-                val isScamCall = fusedRisk.riskLevel == RiskLevel.HIGH
-                
-                val updated = if (existing != null) {
-                    // Update existing record with new statistics
-                    val newTotalCalls = existing.totalCalls + 1
-                    val newScamCalls = existing.scamCalls + if (isScamCall) 1 else 0
-                    
-                    // Calculate new average risk score (prevent division by zero)
-                    val newAverageRiskScore = if (newTotalCalls > 0) {
-                        ((existing.averageRiskScore * existing.totalCalls) + fusedRisk.riskScore) / newTotalCalls
-                    } else {
-                        fusedRisk.riskScore
-                    }
-                    
-                    // Determine blacklist status
-                    // Blacklist if: scam rate >= 50% OR (scam rate >= 33% AND high confidence)
-                    val scamRate = if (newTotalCalls > 0) {
-                        newScamCalls.toFloat() / newTotalCalls.toFloat()
-                    } else {
-                        0f
-                    }
-                    val isBlacklisted = scamRate >= 0.5f || 
-                        (scamRate >= 0.33f && fusedRisk.confidence >= 0.8f)
-                    
-                    HistoricalRiskEntity(
-                        phoneNumber = phoneNumber,
-                        totalCalls = newTotalCalls,
-                        scamCalls = newScamCalls,
-                        averageRiskScore = newAverageRiskScore.coerceAtLeast(0f), // Ensure non-negative
-                        lastCallTime = System.currentTimeMillis(),
-                        lastRiskLevel = fusedRisk.riskLevel.name,
-                        isBlacklisted = isBlacklisted
-                    )
-                } else {
-                    // Create new record for first call from this number
-                    HistoricalRiskEntity(
-                        phoneNumber = phoneNumber,
-                        totalCalls = 1,
-                        scamCalls = if (isScamCall) 1 else 0,
-                        averageRiskScore = fusedRisk.riskScore.coerceAtLeast(0f),
-                        lastCallTime = System.currentTimeMillis(),
-                        lastRiskLevel = fusedRisk.riskLevel.name,
-                        isBlacklisted = isScamCall && fusedRisk.confidence >= 0.8f
-                    )
-                }
-                
-                // Insert or update historical risk
-                historicalRiskDao.insertOrUpdateHistoricalRisk(updated)
-                val phoneHash = Logger.hashPhoneNumber(phoneNumber).take(8)
-                Logger.info("MonitoringManager", "Updated historical risk for hash=$phoneHash... (scam rate: ${updated.scamCalls}/${updated.totalCalls})")
-                
-                // Update StateFlow for UI
-                withContext(Dispatchers.Main) {
-                    try {
-                        val allHistoricalRisks = historicalRiskDao.getBlacklistedNumbers()
-                            .map { entity ->
-                                HistoricalRiskData(
-                                    phoneNumber = entity.phoneNumber,
-                                    totalCalls = entity.totalCalls,
-                                    scamCalls = entity.scamCalls,
-                                    averageRiskScore = entity.averageRiskScore,
-                                    lastCallTime = entity.lastCallTime,
-                                    riskScore = entity.averageRiskScore.toInt(),
-                                    confidence = if (entity.isBlacklisted) 0.9f else 0.5f
-                                )
-                            }
-                        _historicalRisks.value = allHistoricalRisks
-                    } catch (e: Exception) {
-                        Logger.error("MonitoringManager", "Failed to update historical risks StateFlow: ${e.message}")
-                        // Non-critical - UI will use previous value
-                    }
-                }
-                
-                return@withContext // Success
-                
-            } catch (e: Exception) {
-                lastError = e
-                attempts++
-                Logger.error("MonitoringManager", "Failed to update historical risk (attempt $attempts/$maxAttempts): ${e.message}")
-                
-                if (attempts < maxAttempts) {
-                    // Exponential backoff: 1s, 2s, 4s
-                    val delayMs = (1000L * (1 shl (attempts - 1)))
-                    delay(delayMs)
-                }
-            }
-        }
-        
-        // All attempts failed - log but don't rethrow (non-critical)
-        Logger.error("MonitoringManager", "Failed to update historical risk after $maxAttempts attempts", lastError)
     }
     
     /**

@@ -1,13 +1,15 @@
 package com.macher.android.network
 
-import com.macher.android.service.ThreatLevel
+import com.macher.android.service.CallRating
 import com.macher.android.util.Config
 import com.macher.android.util.Logger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -19,7 +21,6 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
-import kotlinx.serialization.json.doubleOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -44,14 +45,9 @@ class RealWebSocketClient {
     private val _transcriptionFlow = MutableStateFlow("")
     val transcriptionFlow: StateFlow<String> = _transcriptionFlow
     
-    private val _threatLevelFlow = MutableStateFlow(ThreatLevel.SAFE)
-    val threatLevelFlow: StateFlow<ThreatLevel> = _threatLevelFlow
-    
-    private val _threatConfidenceFlow = MutableStateFlow(0f)
-    val threatConfidenceFlow: StateFlow<Float> = _threatConfidenceFlow
-    
-    private val _threatTypeFlow = MutableStateFlow("")
-    val threatTypeFlow: StateFlow<String> = _threatTypeFlow
+    private val _ratings = MutableSharedFlow<CallRating>(extraBufferCapacity = 16)
+    /** One event per backend rating, with level, confidence and evidence together. */
+    val ratings: SharedFlow<CallRating> = _ratings
 
     private val _lastConnectionError = MutableStateFlow<String?>(null)
     val lastConnectionError: StateFlow<String?> = _lastConnectionError
@@ -59,6 +55,10 @@ class RealWebSocketClient {
     // True while a reconnect attempt is pending/in-progress (retries not yet exhausted)
     private val _isReconnecting = MutableStateFlow(false)
     val isReconnecting: StateFlow<Boolean> = _isReconnecting
+
+    // Increases on every connect and disconnect, so late events from an old socket are ignored.
+    // Without it, hanging up closed the socket and the close event opened a new one.
+    private val generation = AtomicInteger(0)
 
     private var reconnectAttempts = 0
     private var reconnectJob: Job? = null
@@ -157,8 +157,11 @@ class RealWebSocketClient {
             .url(urlWithKey)
             .build()
         
+        val current = generation.incrementAndGet()
+        fun isStale() = current != generation.get()
         webSocket = client.newWebSocket(request, object : WebSocketListener() {
             override fun onOpen(webSocket: WebSocket, response: Response) {
+                if (isStale()) return
                 Logger.info("WebSocketClient", "Connected successfully")
                 _isReconnecting.value = false
                 _connectionState.value = ConnectionState.CONNECTED
@@ -166,7 +169,8 @@ class RealWebSocketClient {
             }
             
             override fun onMessage(webSocket: WebSocket, text: String) {
-                Logger.debug("WebSocketClient", "Message received: ${text.take(100)}")
+                if (isStale()) return
+                Logger.debug("WebSocketClient", "Message received (${text.length} chars)")
                 handleTextMessage(text)
             }
             
@@ -175,17 +179,20 @@ class RealWebSocketClient {
             }
             
             override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
+                if (isStale()) return
                 Logger.info("WebSocketClient", "Closing: $code - $reason")
                 _connectionState.value = ConnectionState.DISCONNECTING
             }
             
             override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
+                if (isStale()) return
                 Logger.info("WebSocketClient", "Closed: $code - $reason")
                 _connectionState.value = ConnectionState.DISCONNECTED
                 attemptReconnect()
             }
             
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
+                if (isStale()) return
                 Logger.error("WebSocketClient", "Connection failed: ${t.message}", t)
                 _lastConnectionError.value = if (response?.code != null) "HTTP ${response.code}" else t.javaClass.simpleName
                 val isPermanent = t is java.net.UnknownHostException
@@ -211,6 +218,7 @@ class RealWebSocketClient {
      */
     fun disconnect() {
         Logger.info("WebSocketClient", "Disconnecting")
+        generation.incrementAndGet()
         reconnectJob?.cancel()
         reconnectJob = null
         reconnectAttempts = 0
@@ -307,7 +315,7 @@ class RealWebSocketClient {
      * Supports both the legacy ServerMessage format (type + data map)
      * and the flat Lambda format (type + top-level fields).
      */
-    private fun handleTextMessage(text: String) {
+    internal fun handleTextMessage(text: String) {
         try {
             val jsonElement = json.parseToJsonElement(text)
             val jsonObj = jsonElement.jsonObject
@@ -350,48 +358,17 @@ class RealWebSocketClient {
     }
     
     /**
-     * Handle threat/fraud analysis from flat JSON.
-     * Handles both Lambda 'fraud_analysis' format (flat, riskScore 0-100)
-     * and the legacy 'threat_analysis' format (nested data, confidence 0-1).
+     * Handle a rating from the backend. Ratings for an earlier call are dropped.
      */
     private fun handleThreatAnalysisFlat(jsonObj: kotlinx.serialization.json.JsonObject) {
-        val dataObj = jsonObj["data"]?.jsonObject
-        val source = dataObj ?: jsonObj
-        
-        val levelStr = source["threatLevel"]?.jsonPrimitive?.content ?: "safe"
-        // riskScore is 0-100 from Lambda, confidence is 0-1 from legacy
-        val riskScore = source["riskScore"]?.jsonPrimitive?.doubleOrNull
-        val legacyConfidence = source["confidence"]?.jsonPrimitive?.doubleOrNull
-        val confidence = when {
-            riskScore != null -> (riskScore / 100.0).toFloat()
-            legacyConfidence != null -> legacyConfidence.toFloat()
-            else -> 0f
+        val sessionId = jsonObj["callSessionId"]?.jsonPrimitive?.content
+        if (sessionId != null && sessionId != currentCallSessionId) {
+            Logger.warn("WebSocketClient", "Ignoring a rating for another call")
+            return
         }
-        // Try threatType, then first fraudIndicator type
-        val threatType = source["threatType"]?.jsonPrimitive?.content
-            ?: source["fraudIndicators"]?.let { indicators ->
-                try {
-                    val arr = indicators as? kotlinx.serialization.json.JsonArray
-                    arr?.firstOrNull()?.jsonObject?.get("type")?.jsonPrimitive?.content
-                } catch (_: Exception) { null }
-            } ?: ""
-        val reason = source["reasoning"]?.jsonPrimitive?.content
-            ?: source["reason"]?.jsonPrimitive?.content ?: ""
-        
-        val threatLevel = when (levelStr.lowercase()) {
-            "danger", "high" -> ThreatLevel.DANGER
-            "caution", "medium", "warning" -> ThreatLevel.CAUTION
-            else -> ThreatLevel.SAFE
-        }
-        
-        _threatLevelFlow.value = threatLevel
-        _threatConfidenceFlow.value = confidence
-        _threatTypeFlow.value = threatType
-        
-        Logger.info("WebSocketClient", "Threat: $threatLevel (${(confidence * 100).toInt()}%) - $threatType")
-        if (reason.isNotEmpty()) {
-            Logger.info("WebSocketClient", "Reason: $reason")
-        }
+        val rating = BackendRatingParser.parse(jsonObj)
+        _ratings.tryEmit(rating)
+        Logger.info("WebSocketClient", "Rating: ${rating.level} (confidence ${rating.confidence}, ${rating.evidence})")
     }
     
     /**
@@ -478,9 +455,6 @@ class RealWebSocketClient {
      */
     fun reset() {
         _transcriptionFlow.value = ""
-        _threatLevelFlow.value = ThreatLevel.SAFE
-        _threatConfidenceFlow.value = 0f
-        _threatTypeFlow.value = ""
     }
 }
 

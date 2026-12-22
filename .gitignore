@@ -16,6 +16,9 @@ gradlew.bat
 android/.gradle/
 android/build/
 android/local.properties
+android/secrets.properties
+*.keystore
+*.jks
 android/.DS_Store
 
 # AWS CDK

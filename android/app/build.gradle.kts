@@ -1,3 +1,14 @@
+import java.util.Properties
+
+// Private values live in android/secrets.properties, which is not in git.
+// Without the file the app still builds: no backend, and release builds are unsigned.
+val secrets = Properties().apply {
+    val file = rootProject.file("secrets.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+fun secret(name: String): String = secrets.getProperty(name, "")
+fun quoted(value: String): String = "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -17,24 +28,29 @@ android {
         versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "MACHER_WEBSOCKET_URL", quoted(secret("WEBSOCKET_URL")))
+        buildConfigField("String", "MACHER_WEBSOCKET_API_KEY", quoted(secret("WEBSOCKET_API_KEY")))
+
         vectorDrawables {
             useSupportLibrary = true
         }
     }
 
     signingConfigs {
-        create("release") {
-            storeFile = file("../macher-release.keystore")
-            storePassword = "macher2024"
-            keyAlias = "macher"
-            keyPassword = "macher2024"
+        if (secret("RELEASE_STORE_FILE").isNotEmpty()) {
+            create("release") {
+                storeFile = rootProject.file(secret("RELEASE_STORE_FILE"))
+                storePassword = secret("RELEASE_STORE_PASSWORD")
+                keyAlias = secret("RELEASE_KEY_ALIAS")
+                keyPassword = secret("RELEASE_KEY_PASSWORD")
+            }
         }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.findByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

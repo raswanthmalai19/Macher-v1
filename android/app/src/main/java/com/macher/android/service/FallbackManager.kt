@@ -19,7 +19,7 @@ import kotlinx.coroutines.withTimeout
  * Manages graceful degradation when AWS services become unavailable.
  * 
  * FallbackManager monitors AWS backend availability and automatically switches
- * between full detection mode (with AWS) and metadata-only mode (without AWS).
+ * between full detection mode (with AWS) and on-device mode (without AWS).
  * This ensures MACHER continues protecting users even when cloud services
  * are unavailable.
  * 
@@ -90,8 +90,8 @@ class FallbackManager(
      * current mode to REAL_METADATA_ONLY and shows a user notification explaining
      * the degraded service level.
      * 
-     * In metadata-only mode, MACHER continues to analyze call patterns using
-     * MetadataRiskAnalyzer without AWS dependencies (Layer 1 only).
+     * In this mode the phone keeps checking call details and speech itself
+     * (MetadataRiskAnalyzer and ManipulationDetector). Only the AI model is missing.
      * 
      * Requirements: 5.1, 5.2, 5.4, 6.2, 6.3, 6.4
      */
@@ -197,7 +197,7 @@ class FallbackManager(
      * Requirements: 5.4, 6.2, 6.3, 6.4
      */
     private fun showFallbackNotification() {
-        val notification = "⚠️ AWS backend unavailable. Using metadata-only detection."
+        val notification = "⚠️ Server unavailable. Using on-device checks."
         Logger.info("FallbackManager", "Notification: $notification")
 
         try {

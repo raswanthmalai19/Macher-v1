@@ -15,10 +15,13 @@
     <!-- Screen overlay for scam warnings -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     
-    <!-- Call management for autonomous disconnect -->
+    <!-- Hang Up button on the scam warning, and caller number / recent calls -->
     <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-permission android:name="android.permission.READ_CALL_LOG" />
+
+    <!-- Check whether the caller is already a contact. Contacts never leave the phone -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
     
     <!-- Foreground service type for audio capture (Android 14+) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
