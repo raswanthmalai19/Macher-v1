@@ -6,7 +6,7 @@ import { EventBridgeClient, PutEventsCommand } from '@aws-sdk/client-eventbridge
 import { SecretsManagerClient, GetSecretValueCommand } from '@aws-sdk/client-secrets-manager';
 import { SSMClient, GetParameterCommand } from '@aws-sdk/client-ssm';
 import { captureAWSv3Client } from 'aws-xray-sdk-core';
-import { analyzeTranscriptWithClaude, FraudAnalysisResult } from './bedrock-direct';
+import { analyzeTranscriptWithClaude, createInsufficientEvidence, FraudAnalysisResult } from './bedrock-direct';
 import { TranscribeStreamingService } from './transcribe-client';
 import { WebSocketClient } from './websocket-client';
 
@@ -47,6 +47,10 @@ export interface CallSessionState {
   analysisCount: number;
   currentRiskScore: number;
   currentThreatLevel: 'SAFE' | 'CAUTION' | 'DANGER';
+  /** Speech already analysed in this call, so later analyses keep the context. */
+  analyzedTranscript?: string;
+  /** Highest risk score backed by enough evidence in this call. */
+  peakRiskScore?: number;
 }
 
 /**
@@ -187,6 +191,8 @@ export interface FraudAlertMessage {
     description: string;
   }>;
   reasoning: string;
+  confidence?: number;
+  evidence?: 'sufficient' | 'insufficient';
 }
 
 /**
@@ -594,6 +600,8 @@ export function formatFraudAlertMessage(
     threatLevel,
     fraudIndicators,
     reasoning,
+    ...(analysisResult.confidence !== undefined && { confidence: analysisResult.confidence }),
+    ...(analysisResult.evidence !== undefined && { evidence: analysisResult.evidence }),
   };
 
   log({
@@ -851,6 +859,8 @@ async function getOrCreateCallSession(callSessionId: string, connectionId: strin
         analysisCount: result.Item.analysisCount || 0,
         currentRiskScore: result.Item.currentRiskScore || 0,
         currentThreatLevel: result.Item.currentThreatLevel || 'SAFE',
+        analyzedTranscript: result.Item.analyzedTranscript || '',
+        peakRiskScore: result.Item.peakRiskScore || 0,
       };
       callSessions.set(callSessionId, session);
 
@@ -923,6 +933,8 @@ async function saveSessionToDynamoDB(session: CallSessionState): Promise<void> {
           analysisCount: session.analysisCount,
           currentRiskScore: session.currentRiskScore,
           currentThreatLevel: session.currentThreatLevel,
+          analyzedTranscript: session.analyzedTranscript || '',
+          peakRiskScore: session.peakRiskScore || 0,
           ttl,
         },
       })
@@ -1210,6 +1222,22 @@ export function checkAnalysisThreshold(session: CallSessionState): boolean {
   return wordThresholdReached || durationThresholdReached;
 }
 
+const MAX_CALL_CONTEXT_CHARS = 6000;
+
+/**
+ * A call that already reached DANGER never drops back to SAFE because the
+ * caller turned polite. It can ease to CAUTION if the whole call looks better.
+ */
+export function applyCallMemory(result: FraudAnalysisResult, peakRiskScore: number): FraudAnalysisResult {
+  if (peakRiskScore < 67 || result.riskScore >= 34) return result;
+  return {
+    ...result,
+    riskScore: 34,
+    threatLevel: 'CAUTION',
+    reasoning: 'Earlier in this call the caller showed strong scam signs.',
+  };
+}
+
 /**
  * Trigger fraud analysis for accumulated transcription
  * 
@@ -1253,10 +1281,16 @@ export async function triggerFraudAnalysis(session: CallSessionState): Promise<v
     });
 
     // Invoke Claude directly via Bedrock InvokeModel for fraud analysis
-    const analysisResult: FraudAnalysisResult = await analyzeTranscriptWithClaude(
-      transcription,
-      session.callSessionId
+    const callTranscript = [session.analyzedTranscript, transcription]
+      .filter(Boolean).join(' ').slice(-MAX_CALL_CONTEXT_CHARS);
+    const analysisResult: FraudAnalysisResult = applyCallMemory(
+      await analyzeTranscriptWithClaude(callTranscript, session.callSessionId),
+      session.peakRiskScore || 0
     );
+    session.analyzedTranscript = callTranscript;
+    if (analysisResult.evidence !== 'insufficient') {
+      session.peakRiskScore = Math.max(session.peakRiskScore || 0, analysisResult.riskScore);
+    }
 
     // Update session state with analysis results
     session.currentRiskScore = analysisResult.riskScore;
@@ -1732,7 +1766,11 @@ export async function handler(
       await getOrCreateCallSession(transcriptMsg.callSessionId, connectionId);
       const session = callSessions.get(transcriptMsg.callSessionId);
 
-      if (session) {
+      // Partial results repeat the same words, so only final text counts as speech.
+      if (session && transcriptMsg.isFinal) {
+        // A reconnect during a call gets a new connection; replies must go to it.
+        session.connectionId = connectionId;
+
         // Accumulate transcription text
         session.transcriptionBuffer.push(transcriptMsg.text);
         const words = transcriptMsg.text.trim().split(/\s+/).filter((w: string) => w.length > 0);
@@ -1760,7 +1798,7 @@ export async function handler(
         }
 
         // Check if we have enough text for fraud analysis
-        if (transcriptMsg.isFinal && checkAnalysisThreshold(session)) {
+        if (checkAnalysisThreshold(session)) {
           await triggerFraudAnalysis(session).catch(error => {
             log({
               level: 'ERROR',
@@ -1769,6 +1807,13 @@ export async function handler(
               error: { name: (error as Error).name, message: (error as Error).message },
             });
           });
+        } else if (session.analysisCount === 0) {
+          // Say so plainly instead of leaving the app showing SAFE.
+          await getWebSocketClient().sendFraudAlert(
+            session.connectionId,
+            formatFraudAlertMessage(createInsufficientEvidence(), session.callSessionId),
+            session.callSessionId
+          );
         }
 
         await saveSessionToDynamoDB(session);
