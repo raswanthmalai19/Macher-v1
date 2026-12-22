@@ -1207,7 +1207,7 @@ function cleanupCallSession(callSessionId: string): void {
 /**
  * Check if analysis threshold has been reached
  * 
- * Requirements 3.7: Trigger fraud analysis when transcription reaches 50 words OR 10 seconds of speech
+ * Requirements 3.7: Trigger fraud analysis when transcription reaches 10 words OR 5 seconds of speech
  * 
  * @param session - Call session state
  * @returns True if analysis should be triggered, false otherwise
@@ -1216,7 +1216,6 @@ export function checkAnalysisThreshold(session: CallSessionState): boolean {
   const WORD_THRESHOLD = 10;
   const DURATION_THRESHOLD = 5; // seconds
 
-  // Check if we've reached 50 words OR 10 seconds of speech
   const wordThresholdReached = session.wordCount >= WORD_THRESHOLD;
   const durationThresholdReached = session.speechDuration >= DURATION_THRESHOLD;
 

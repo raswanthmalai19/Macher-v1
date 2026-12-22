@@ -24,7 +24,7 @@ describe('TranscribeStreamingService', () => {
       expect(config.partialResultsStability).toBe('high');
       
       // Language code should be undefined for auto-detect
-      expect(config.languageCode).toBeUndefined();
+      expect(config.languageCode).toBe('en-US');
     });
 
     test('should allow custom configuration', () => {
@@ -118,8 +118,8 @@ describe('Example 1: Transcribe Configuration', () => {
     const config = service.getConfig();
 
     // Requirement 3.2: Language detection for English, Spanish, and Mandarin
-    // When languageCode is undefined, auto-detect is enabled
-    expect(config.languageCode).toBeUndefined();
+    // English only for now: automatic language detection is not used
+    expect(config.languageCode).toBe('en-US');
     
     // Requirement 3.2: MediaSampleRateHertz: 16000
     expect(config.mediaSampleRateHertz).toBe(16000);

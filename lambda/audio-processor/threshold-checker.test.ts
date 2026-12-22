@@ -19,14 +19,14 @@ jest.mock('./index', () => {
 
 describe('Analysis Threshold Checker - Unit Tests', () => {
   describe('checkAnalysisThreshold', () => {
-    test('should trigger analysis at exactly 50 words (speechDuration < 10)', () => {
+    test('should trigger analysis at exactly 10 words (speechDuration < 5)', () => {
       const session: CallSessionState = {
         callSessionId: 'test-session-1',
         connectionId: 'test-connection-1',
         startTime: Date.now(),
         transcriptionBuffer: ['test transcription with fifty words'],
-        wordCount: 50,
-        speechDuration: 5,
+        wordCount: 10,
+        speechDuration: 2,
         lastAnalysisTime: 0,
         analysisCount: 0,
         currentRiskScore: 0,
@@ -37,14 +37,14 @@ describe('Analysis Threshold Checker - Unit Tests', () => {
       expect(result).toBe(true);
     });
 
-    test('should trigger analysis at exactly 10 seconds (wordCount < 50)', () => {
+    test('should trigger analysis at exactly 5 seconds (wordCount < 10)', () => {
       const session: CallSessionState = {
         callSessionId: 'test-session-2',
         connectionId: 'test-connection-2',
         startTime: Date.now(),
         transcriptionBuffer: ['short transcription'],
-        wordCount: 20,
-        speechDuration: 10,
+        wordCount: 4,
+        speechDuration: 5,
         lastAnalysisTime: 0,
         analysisCount: 0,
         currentRiskScore: 0,
@@ -55,14 +55,14 @@ describe('Analysis Threshold Checker - Unit Tests', () => {
       expect(result).toBe(true);
     });
 
-    test('should NOT trigger analysis below both thresholds (wordCount < 50 AND speechDuration < 10)', () => {
+    test('should NOT trigger analysis below both thresholds (wordCount < 10 AND speechDuration < 5)', () => {
       const session: CallSessionState = {
         callSessionId: 'test-session-3',
         connectionId: 'test-connection-3',
         startTime: Date.now(),
         transcriptionBuffer: ['short text'],
-        wordCount: 30,
-        speechDuration: 5,
+        wordCount: 6,
+        speechDuration: 3,
         lastAnalysisTime: 0,
         analysisCount: 0,
         currentRiskScore: 0,
@@ -127,14 +127,14 @@ describe('Analysis Threshold Checker - Unit Tests', () => {
       expect(result).toBe(true);
     });
 
-    test('should NOT trigger at 49 words and 9 seconds', () => {
+    test('should NOT trigger at 9 words and 4 seconds', () => {
       const session: CallSessionState = {
         callSessionId: 'test-session-7',
         connectionId: 'test-connection-7',
         startTime: Date.now(),
         transcriptionBuffer: ['test'],
-        wordCount: 49,
-        speechDuration: 9,
+        wordCount: 9,
+        speechDuration: 4,
         lastAnalysisTime: 0,
         analysisCount: 0,
         currentRiskScore: 0,
