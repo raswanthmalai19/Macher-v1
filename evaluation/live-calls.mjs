@@ -40,5 +40,10 @@ function run(name, lines) {
   });
 }
 
-const jobs = Object.entries(calls).flatMap(([name, lines]) => [run(name, lines), run(name, lines)]);
-for (const [name, ratings] of await Promise.all(jobs)) console.log(name.padEnd(18), ratings.join('  ->  ') || 'no rating');
+// One at a time in small groups: a dev account may allow only a few parallel requests.
+const queue = Object.entries(calls).flatMap(call => [call, call]);
+const results = [];
+await Promise.all([0, 1, 2, 3].map(async () => {
+  while (queue.length) results.push(await run(...queue.shift()));
+}));
+for (const [name, ratings] of results) console.log(name.padEnd(18), ratings.join('  ->  ') || 'no rating');

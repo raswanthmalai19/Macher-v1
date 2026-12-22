@@ -8,7 +8,7 @@ import { getConfig } from '../../lib/config';
  * 
  * Validates Requirements 7.5:
  * - Connection Manager role has only DynamoDB PutItem on Connection Store
- * - Disconnect Handler role has only DynamoDB UpdateItem/DeleteItem on Connection Store
+ * - Disconnect Handler role has only DynamoDB Query/UpdateItem/DeleteItem on Connection Store
  * - Audio Processor role has specific permissions (no wildcards except CloudWatch Logs and Transcribe)
  * - No wildcard permissions except where AWS services don't support resource-level permissions
  */
@@ -81,18 +81,18 @@ describe('IAM Least Privilege', () => {
   });
 
   describe('Disconnect Handler IAM Role', () => {
-    test('has only DynamoDB UpdateItem and DeleteItem permissions on Connection Store', () => {
+    test('has only DynamoDB Query, UpdateItem and DeleteItem permissions on Connection Store', () => {
       // Find the Disconnect Handler Lambda function
       template.hasResourceProperties('AWS::Lambda::Function', {
         FunctionName: Match.stringLikeRegexp('MACHER-DisconnectHandler-dev'),
       });
 
-      // Verify the IAM policy has only DynamoDB UpdateItem and DeleteItem
+      // Verify the IAM policy has only DynamoDB Query, UpdateItem and DeleteItem
       template.hasResourceProperties('AWS::IAM::Policy', {
         PolicyDocument: {
           Statement: Match.arrayWith([
             Match.objectLike({
-              Action: ['dynamodb:UpdateItem', 'dynamodb:DeleteItem'],
+              Action: ['dynamodb:Query', 'dynamodb:UpdateItem', 'dynamodb:DeleteItem'],
               Effect: 'Allow',
               Resource: Match.objectLike({
                 'Fn::GetAtt': Match.arrayWith([

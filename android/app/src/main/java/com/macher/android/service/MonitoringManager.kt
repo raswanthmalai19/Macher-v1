@@ -902,6 +902,8 @@ class MonitoringManager(private val context: Context) {
                 Logger.warn("MonitoringManager", "⚠️ Detection latency exceeded 500ms target: ${totalLatency}ms")
             }
             
+            // The call may have ended while this was running.
+            if (!_isActiveCall.value && _detectionMode.value != DetectionMode.DEMO) return
             lastPhoneAnalysis = fusedRisk
             phoneRating = ActionPolicy.ratePhoneAnalysis(manipulationRisk, fusedRisk)
             actOnRatings()
@@ -1404,7 +1406,8 @@ class MonitoringManager(private val context: Context) {
     private fun saveCall() {
         val caller = (currentCaller ?: CallMetadata(currentCallPhoneNumber, currentCallStartTime))
             .copy(callDuration = ((System.currentTimeMillis() - currentCallStartTime) / 1000).toInt())
-        val rating = strongestRating
+        // If the person said they know the caller, do not count this number as a scammer.
+        val rating = if (userTrustsCaller) strongestRating?.copy(evidence = Evidence.UNPROVEN) else strongestRating
         val analysis = lastPhoneAnalysis
             ?: riskFusionEngine.fuseRiskSignals(metadataAnalyzer.analyzeMetadata(caller), null)
         val result = ActionPolicy.callOutcome(rating, analysis)

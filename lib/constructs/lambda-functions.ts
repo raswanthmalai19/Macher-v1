@@ -92,7 +92,7 @@ export class LambdaFunctionsConstruct extends Construct {
       functionName: `MACHER-DisconnectHandler-${config.tags.Environment}`,
       runtime: lambda.Runtime.NODEJS_20_X,
       architecture: lambda.Architecture.ARM_64,
-      handler: 'index.handler',
+      handler: 'dist/index.handler',
       code: lambda.Code.fromAsset('lambda/disconnect'),
       memorySize: 512,
       timeout: cdk.Duration.seconds(10),
@@ -106,13 +106,14 @@ export class LambdaFunctionsConstruct extends Construct {
       description: 'Handles WebSocket $disconnect route - updates connection status to disconnected',
     });
 
-    // Grant DynamoDB UpdateItem and DeleteItem permissions on Connections Table only (Requirement 7.5)
+    // Grant DynamoDB Query, UpdateItem and DeleteItem on Connections Table only (Requirement 7.5)
+    // Query is needed because the table key also has connectedAt, which $disconnect does not know
     // Disconnect Handler needs UpdateItem to mark connections as disconnected
     // and DeleteItem to remove connection records
     this.disconnectHandler.addToRolePolicy(
       new iam.PolicyStatement({
         effect: iam.Effect.ALLOW,
-        actions: ['dynamodb:UpdateItem', 'dynamodb:DeleteItem'],
+        actions: ['dynamodb:Query', 'dynamodb:UpdateItem', 'dynamodb:DeleteItem'],
         resources: [connectionsTableArn],
       })
     );

@@ -27,3 +27,11 @@ After a set was looked at, its misses led to changes, so only its first run coun
 Raw output is in `results/`. Run it yourself with `run.ts` (model only) or `live-calls.mjs` (deployed backend).
 The phone's own checks run on the same file in `LabelledCallsTest.kt`. They are a simple phrase-based
 backup: no false warnings on these scripts, but they catch only 14 of the 42 scams alone.
+
+## Deployed backend, 22 December 2026
+
+`live-calls.mjs` sends 7 typed calls, twice each, through the real WebSocket. After the fix, 28 of 28 runs in two rounds
+gave the intended result: both scams rated DANGER with proof, the genuine bank and hospital calls CAUTION without a
+warning, the friend call SAFE, the four-word call "insufficient", and a scam followed by polite talk stayed DANGER.
+These calls were known while the rules were written. An earlier round sent all 14 at once and 4 got no rating:
+the AWS account allows 10 parallel function runs.

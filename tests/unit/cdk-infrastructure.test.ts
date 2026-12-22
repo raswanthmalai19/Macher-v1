@@ -132,7 +132,7 @@ describe('CDK Infrastructure Snapshot Tests', () => {
         Architectures: ['arm64'],
         MemorySize: 1024,
         Timeout: 30,
-        Handler: 'index.handler',
+        Handler: 'dist/index.handler',
         TracingConfig: {
           Mode: 'Active'
         }
