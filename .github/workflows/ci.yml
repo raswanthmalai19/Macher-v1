@@ -31,7 +31,9 @@ jobs:
         run: npm run test:unit
       
       - name: Run property tests
-        run: npm run test:property
+        run: |
+          npm run test:property
+          npm run test:properties
       
       - name: Generate coverage report
         run: npm run test:coverage
@@ -63,7 +65,7 @@ jobs:
         run: pytest lambda/fraud-detection/tests/unit --cov
       
       - name: Run property tests
-        run: pytest lambda/fraud-detection/tests/property
+        run: pytest lambda/fraud-detection/tests/properties
       
       - name: Upload coverage
         uses: codecov/codecov-action@v3
