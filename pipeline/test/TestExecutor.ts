@@ -73,29 +73,15 @@ export class TestExecutor {
         { testPath }
       );
 
-      // Parse error output if available
-      if (error instanceof Error && 'stdout' in error) {
-        const output = (error as any).stdout;
-        const result = this.parseJestOutput(output, 'unit');
-        result.duration = duration;
-        return result;
+      // Jest exits with an error when tests fail, and still prints its results.
+      // Without results the run itself broke, which must not look like "0 failed".
+      const output = (error as { stdout?: unknown }).stdout;
+      if (typeof output !== 'string' || output.trim().length === 0) {
+        throw error;
       }
-
-      return {
-        testSuite: 'unit',
-        totalTests: 0,
-        passed: 0,
-        failed: 0,
-        skipped: 0,
-        duration,
-        coverage: {
-          lines: 0,
-          branches: 0,
-          functions: 0,
-          statements: 0,
-        },
-        failures: [],
-      };
+      const result = this.parseJestOutput(output, 'unit');
+      result.duration = duration;
+      return result;
     }
   }
 
@@ -142,29 +128,15 @@ export class TestExecutor {
         { testPath, iterations }
       );
 
-      // Parse error output if available
-      if (error instanceof Error && 'stdout' in error) {
-        const output = (error as any).stdout;
-        const result = this.parseJestOutput(output, 'property');
-        result.duration = duration;
-        return result;
+      // Jest exits with an error when tests fail, and still prints its results.
+      // Without results the run itself broke, which must not look like "0 failed".
+      const output = (error as { stdout?: unknown }).stdout;
+      if (typeof output !== 'string' || output.trim().length === 0) {
+        throw error;
       }
-
-      return {
-        testSuite: 'property',
-        totalTests: 0,
-        passed: 0,
-        failed: 0,
-        skipped: 0,
-        duration,
-        coverage: {
-          lines: 0,
-          branches: 0,
-          functions: 0,
-          statements: 0,
-        },
-        failures: [],
-      };
+      const result = this.parseJestOutput(output, 'property');
+      result.duration = duration;
+      return result;
     }
   }
 
@@ -209,29 +181,15 @@ export class TestExecutor {
         { environment }
       );
 
-      // Parse error output if available
-      if (error instanceof Error && 'stdout' in error) {
-        const output = (error as any).stdout;
-        const result = this.parseJestOutput(output, 'integration');
-        result.duration = duration;
-        return result;
+      // Jest exits with an error when tests fail, and still prints its results.
+      // Without results the run itself broke, which must not look like "0 failed".
+      const output = (error as { stdout?: unknown }).stdout;
+      if (typeof output !== 'string' || output.trim().length === 0) {
+        throw error;
       }
-
-      return {
-        testSuite: 'integration',
-        totalTests: 0,
-        passed: 0,
-        failed: 0,
-        skipped: 0,
-        duration,
-        coverage: {
-          lines: 0,
-          branches: 0,
-          functions: 0,
-          statements: 0,
-        },
-        failures: [],
-      };
+      const result = this.parseJestOutput(output, 'integration');
+      result.duration = duration;
+      return result;
     }
   }
 
@@ -276,29 +234,15 @@ export class TestExecutor {
         { endpoint }
       );
 
-      // Parse error output if available
-      if (error instanceof Error && 'stdout' in error) {
-        const output = (error as any).stdout;
-        const result = this.parseJestOutput(output, 'smoke');
-        result.duration = duration;
-        return result;
+      // Jest exits with an error when tests fail, and still prints its results.
+      // Without results the run itself broke, which must not look like "0 failed".
+      const output = (error as { stdout?: unknown }).stdout;
+      if (typeof output !== 'string' || output.trim().length === 0) {
+        throw error;
       }
-
-      return {
-        testSuite: 'smoke',
-        totalTests: 0,
-        passed: 0,
-        failed: 0,
-        skipped: 0,
-        duration,
-        coverage: {
-          lines: 0,
-          branches: 0,
-          functions: 0,
-          statements: 0,
-        },
-        failures: [],
-      };
+      const result = this.parseJestOutput(output, 'smoke');
+      result.duration = duration;
+      return result;
     }
   }
 
@@ -371,7 +315,8 @@ export class TestExecutor {
    */
   private parseJestOutput(output: string, testSuite: string): TestResult {
     try {
-      const data = JSON.parse(output);
+      // `npm test` prints its own lines before the JSON that Jest writes
+      const data = JSON.parse(output.slice(Math.max(output.search(/^\{/m), 0)));
 
       const totalTests = data.numTotalTests || 0;
       const passed = data.numPassedTests || 0;
@@ -455,21 +400,7 @@ export class TestExecutor {
         { testSuite }
       );
 
-      return {
-        testSuite,
-        totalTests: 0,
-        passed: 0,
-        failed: 0,
-        skipped: 0,
-        duration: 0,
-        coverage: {
-          lines: 0,
-          branches: 0,
-          functions: 0,
-          statements: 0,
-        },
-        failures: [],
-      };
+      throw new Error(`Could not read the ${testSuite} test results`);
     }
   }
 }

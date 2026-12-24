@@ -9,7 +9,6 @@
 
 import { TestResult, TestFailure } from '../types';
 import { logger } from '../logger';
-import axios, { AxiosError } from 'axios';
 
 /**
  * Smoke test definition
@@ -55,13 +54,14 @@ export class SmokeTestRunner {
 
     for (let attempt = 1; attempt <= test.retries; attempt++) {
       try {
-        const response = await axios({
+        const response = await fetch(test.endpoint, {
           method: test.method,
-          url: test.endpoint,
-          data: test.body,
-          headers: test.headers,
-          timeout: test.timeout,
-          validateStatus: () => true, // Don't throw on any status
+          headers: {
+            ...(test.body ? { 'Content-Type': 'application/json' } : {}),
+            ...test.headers,
+          },
+          body: test.body ? JSON.stringify(test.body) : undefined,
+          signal: AbortSignal.timeout(test.timeout),
         });
 
         if (response.status === test.expectedStatus) {
@@ -81,8 +81,7 @@ export class SmokeTestRunner {
           });
         }
       } catch (error) {
-        const axiosError = error as AxiosError;
-        lastError = axiosError.message || 'Unknown error';
+        lastError = (error as { message?: string } | undefined)?.message || 'Unknown error';
         
         logger.warn('Smoke test error, retrying', {
           name: test.name,

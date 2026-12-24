@@ -80,7 +80,7 @@ export class NotificationManager {
 
       logger.info('Slack notification sent successfully');
     } catch (error) {
-      logger.error('Failed to send Slack notification', { error });
+      logger.error('Failed to send Slack notification', error instanceof Error ? error : new Error(String(error)));
       throw error;
     }
   }
@@ -119,7 +119,7 @@ export class NotificationManager {
 
       logger.info('Email notification sent successfully');
     } catch (error) {
-      logger.error('Failed to send email notification', { error });
+      logger.error('Failed to send email notification', error instanceof Error ? error : new Error(String(error)));
       throw error;
     }
   }

@@ -72,6 +72,7 @@ export class DriftDetector {
 
       // Poll for drift detection completion
       let detectionStatus = 'DETECTION_IN_PROGRESS';
+      let stackDriftStatus: string | undefined;
       let attempts = 0;
       const maxAttempts = 60; // 5 minutes with 5-second intervals
 
@@ -84,6 +85,7 @@ export class DriftDetector {
         });
         const statusResponse = await this.cfnClient.send(statusCommand);
         detectionStatus = statusResponse.DetectionStatus || 'DETECTION_IN_PROGRESS';
+        stackDriftStatus = statusResponse.StackDriftStatus;
 
         logger.debug('Drift detection status', { stackName, status: detectionStatus, attempts });
       }
@@ -134,9 +136,7 @@ export class DriftDetector {
       }
 
       // Determine overall drift status
-      const driftStatus = this.mapStackDriftStatus(
-        driftsResponse.StackResourceDrifts?.[0]?.StackDriftStatus || StackDriftStatus.IN_SYNC
-      );
+      const driftStatus = this.mapStackDriftStatus(stackDriftStatus);
 
       const result: DriftResult = {
         stackName,
@@ -161,7 +161,11 @@ export class DriftDetector {
 
       return result;
     } catch (error) {
-      logger.error('Drift detection failed', { stackName, error });
+      logger.error(
+        'Drift detection failed',
+        error instanceof Error ? error : new Error(String(error)),
+        { stackName }
+      );
       throw error;
     }
   }
@@ -338,7 +342,7 @@ export class DriftDetector {
    * @param status - CloudFormation stack drift status
    * @returns DriftStatus
    */
-  private mapStackDriftStatus(status: StackDriftStatus | string): DriftStatus {
+  private mapStackDriftStatus(status: StackDriftStatus | string | undefined): DriftStatus {
     switch (status) {
       case StackDriftStatus.DRIFTED:
         return 'DRIFTED';

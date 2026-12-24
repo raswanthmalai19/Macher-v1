@@ -128,7 +128,11 @@ export class AndroidBuilder {
       logger.info('Loading keystore', { alias });
 
       // Decode base64 keystore
-      const keystoreBuffer = Buffer.from(keystoreBase64, 'base64');
+      const encoded = keystoreBase64.replace(/\s/g, '');
+      if (encoded.length === 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded)) {
+        throw new Error('Keystore is empty or is not valid base64');
+      }
+      const keystoreBuffer = Buffer.from(encoded, 'base64');
 
       // Write to temporary file
       const keystorePath = path.join(this.androidProjectPath, 'app', 'keystore.jks');
@@ -338,7 +342,9 @@ export class AndroidBuilder {
         stdio: ['pipe', 'pipe', 'pipe'],
       });
 
-      const isValid = output.includes('jar verified');
+      // jarsigner also prints "jar verified, with signer errors." for an APK
+      // whose signer can't be trusted, so that line must not count as valid.
+      const isValid = output.includes('jar verified') && !output.includes('with signer errors');
 
       logger.info('APK signature verification complete', {
         apkPath: apk.path,

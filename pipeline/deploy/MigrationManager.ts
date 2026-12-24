@@ -355,7 +355,7 @@ export class MigrationManager {
     try {
       logger.info('Updating migration history', { migrationId: migration.id });
 
-      const item = {
+      const item: Record<string, { S: string } | { N: string } | { BOOL: boolean }> = {
         migrationId: { S: migration.id },
         version: { N: migration.version.toString() },
         description: { S: migration.description },
@@ -366,7 +366,7 @@ export class MigrationManager {
       };
 
       if (result.error) {
-        item['error'] = { S: result.error };
+        item.error = { S: result.error };
       }
 
       const command = `aws dynamodb put-item \

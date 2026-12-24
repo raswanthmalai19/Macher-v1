@@ -130,7 +130,7 @@ export class DocumentationGenerator {
         outputPath,
       };
     } catch (error) {
-      logger.error('Failed to generate API documentation', { error });
+      logger.error('Failed to generate API documentation', error instanceof Error ? error : new Error(String(error)));
       return {
         success: false,
         outputPath: '',
@@ -173,7 +173,7 @@ export class DocumentationGenerator {
         outputPath,
       };
     } catch (error) {
-      logger.error('Failed to generate architecture diagrams', { error });
+      logger.error('Failed to generate architecture diagrams', error instanceof Error ? error : new Error(String(error)));
       return {
         success: false,
         outputPath: '',
@@ -215,7 +215,7 @@ export class DocumentationGenerator {
         outputPath: changelogPath,
       };
     } catch (error) {
-      logger.error('Failed to generate changelog', { error });
+      logger.error('Failed to generate changelog', error instanceof Error ? error : new Error(String(error)));
       return {
         success: false,
         outputPath: '',
@@ -268,7 +268,7 @@ export class DocumentationGenerator {
         totalLinks,
       };
     } catch (error) {
-      logger.error('Failed to validate documentation links', { error });
+      logger.error('Failed to validate documentation links', error instanceof Error ? error : new Error(String(error)));
       return {
         valid: false,
         brokenLinks: [],
@@ -310,7 +310,7 @@ export class DocumentationGenerator {
         outputPath: versionedPath,
       };
     } catch (error) {
-      logger.error('Failed to publish documentation', { error });
+      logger.error('Failed to publish documentation', error instanceof Error ? error : new Error(String(error)));
       return {
         success: false,
         outputPath: '',
@@ -681,23 +681,18 @@ ${mermaidDiagram}
    * @returns True if valid
    */
   private isValidLink(link: string, sourceFile: string): boolean {
-    // Skip external links (would need HTTP check in production)
-    if (link.startsWith('http://') || link.startsWith('https://')) {
+    // Skip external links such as https: and mailto: (would need a request to check)
+    if (/^[a-z][a-z0-9+.-]*:/i.test(link)) {
       return true;
     }
 
-    // Check relative file links
-    if (link.startsWith('./') || link.startsWith('../')) {
-      const linkPath = join(sourceFile, '..', link);
-      return existsSync(linkPath);
-    }
-
-    // Check anchor links
+    // Skip links within the same page (would need to check that the anchor exists)
     if (link.startsWith('#')) {
-      return true; // Would need to validate anchor exists in production
+      return true;
     }
 
-    return true;
+    // Everything else is a file, with or without a leading ./
+    return existsSync(join(sourceFile, '..', link.split('#')[0]));
   }
 
   /**
