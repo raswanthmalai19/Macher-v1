@@ -100,26 +100,19 @@ export class CanarySuccessTracker {
     const endTime = sortedResults[sortedResults.length - 1].timestamp;
     const totalTime = endTime.getTime() - startTime.getTime();
 
-    // Calculate downtime (time between failure and next success)
+    // Downtime runs from each failure to the next check, so failures in a row
+    // are counted once and the total can never exceed the period
     let downtime = 0;
     for (let i = 0; i < sortedResults.length - 1; i++) {
       if (!sortedResults[i].success) {
-        const nextSuccess = sortedResults
-          .slice(i + 1)
-          .find((r) => r.success);
-        
-        if (nextSuccess) {
-          downtime += nextSuccess.timestamp.getTime() - sortedResults[i].timestamp.getTime();
-        } else {
-          // If no next success, count until end
-          downtime += endTime.getTime() - sortedResults[i].timestamp.getTime();
-        }
+        downtime += sortedResults[i + 1].timestamp.getTime() - sortedResults[i].timestamp.getTime();
       }
     }
 
+    // With no time between checks, the share of successful checks is all we know
     const availabilityPercentage = totalTime > 0
       ? ((totalTime - downtime) / totalTime) * 100
-      : 0;
+      : successRate;
 
     return {
       canaryName,

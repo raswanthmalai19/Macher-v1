@@ -87,6 +87,7 @@ export class LogInsightsQueryManager {
   private readonly queryTimeout: number;
   private readonly pollInterval: number;
   private readonly savedQueries: Map<string, SavedQuery>;
+  private readonly builtInQueryNames: Set<string>;
 
   constructor(config: LogInsightsQueryManagerConfig = {}) {
     this.client = new CloudWatchLogsClient({
@@ -98,6 +99,7 @@ export class LogInsightsQueryManager {
     
     // Initialize pre-defined queries
     this.initializeSavedQueries();
+    this.builtInQueryNames = new Set(this.savedQueries.keys());
   }
 
   /**
@@ -264,7 +266,7 @@ export class LogInsightsQueryManager {
       }
 
       if (status === QueryStatus.Failed || status === QueryStatus.Cancelled) {
-        throw new Error(`Query ${status.toLowerCase()}: ${queryId}`);
+        throw new Error(`Query failed with status: ${status} (${queryId})`);
       }
 
       // Wait before polling again
@@ -281,8 +283,8 @@ export class LogInsightsQueryManager {
       
       for (const field of fields) {
         if (field.field && field.value !== undefined) {
-          // Try to parse numeric values
-          const numValue = Number(field.value);
+          // Try to parse numeric values (Number() reads blank text as 0)
+          const numValue = field.value.trim() === '' ? NaN : Number(field.value);
           record[field.field] = isNaN(numValue) ? field.value : numValue;
         }
       }
@@ -300,9 +302,22 @@ export class LogInsightsQueryManager {
     logGroupNames: string[],
     description: string = ''
   ): void {
+    if (!name.trim()) {
+      throw new Error('Query name cannot be empty');
+    }
+    if (!queryString.trim()) {
+      throw new Error('Query string cannot be empty');
+    }
+    if (logGroupNames.length === 0) {
+      throw new Error('At least one log group must be specified');
+    }
+    if (this.builtInQueryNames.has(name)) {
+      throw new Error(`Cannot override built-in query: ${name}`);
+    }
+
     this.savedQueries.set(name, {
       name,
-      queryString,
+      queryString: queryString.trim(),
       logGroupNames,
       description,
     });

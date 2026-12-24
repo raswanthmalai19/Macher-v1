@@ -79,19 +79,19 @@ export class CostManagementConstruct extends Construct {
       description: 'All MACHER infrastructure resources',
       resourceQuery: {
         type: 'TAG_FILTERS_1_0',
-        query: JSON.stringify({
-          ResourceTypeFilters: ['AWS::AllSupported'],
-          TagFilters: [
+        query: {
+          resourceTypeFilters: ['AWS::AllSupported'],
+          tagFilters: [
             {
-              Key: 'Project',
-              Values: [config.tags.Project],
+              key: 'Project',
+              values: [config.tags.Project],
             },
             {
-              Key: 'Environment',
-              Values: [config.tags.Environment],
+              key: 'Environment',
+              values: [config.tags.Environment],
             },
           ],
-        }),
+        },
       },
       tags: [
         {

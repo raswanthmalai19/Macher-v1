@@ -9,6 +9,8 @@ import { EnvironmentConfig } from '../config';
 export interface SyntheticsCanaryConstructProps {
   config: EnvironmentConfig;
   websocketApiEndpoint: string;
+  /** Folder with the compiled canary, laid out as nodejs/node_modules/websocket-health-check.js */
+  codePath?: string;
 }
 
 /**
@@ -48,12 +50,12 @@ export class SyntheticsCanaryConstruct extends Construct {
       canaryName: `macher-websocket-health-${config.tags.Environment}`,
       runtime: synthetics.Runtime.SYNTHETICS_NODEJS_PUPPETEER_6_2,
       test: synthetics.Test.custom({
-        code: synthetics.Code.fromAsset('canaries'),
+        code: synthetics.Code.fromAsset(props.codePath ?? 'canaries'),
         handler: 'websocket-health-check.handler',
       }),
       schedule: synthetics.Schedule.rate(cdk.Duration.minutes(5)),
       environmentVariables: {
-        WEBSOCKET_URL: websocketApiEndpoint,
+        WS_ENDPOINT: websocketApiEndpoint,
       },
       artifactsBucketLocation: {
         bucket: this.artifactsBucket,
@@ -61,7 +63,7 @@ export class SyntheticsCanaryConstruct extends Construct {
     });
 
     // Grant canary permissions to write to S3
-    this.artifactsBucket.grantWrite(this.canary);
+    this.artifactsBucket.grantWrite(this.canary.role);
 
     // Create CloudWatch alarm for canary failures
     this.canaryAlarm = new cloudwatch.Alarm(this, 'CanaryFailureAlarm', {

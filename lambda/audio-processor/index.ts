@@ -2055,7 +2055,7 @@ export async function handler(
         err.message.includes('Message must be')) {
       errorCode = 'VALIDATION_ERROR';
       statusCode = 400;
-    } else if (err.message.includes('audio format') || err.message.includes('Audio')) {
+    } else if (err.message.includes('audio format') || err.message.includes('audio data') || err.message.includes('Audio')) {
       errorCode = 'VALIDATION_ERROR';
       statusCode = 400;
     } else if (err.message.includes('Transcribe') || err.message.includes('transcription')) {
