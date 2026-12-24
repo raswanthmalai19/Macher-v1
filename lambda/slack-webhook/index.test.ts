@@ -8,49 +8,47 @@
  * - Error handling
  * - Retry logic
  * 
- * NOTE: These tests have complex mocking requirements for the https module.
- * The core formatting logic is thoroughly tested in index.simple.test.ts.
- * These integration-style tests verify end-to-end behavior but may have
- * intermittent issues due to async event emitter mocking complexity.
- * 
- * For reliable unit testing of the core logic (color coding, message structure),
- * see index.simple.test.ts which tests the pure functions without mocking.
+ * Secrets Manager and the request to Slack are replaced, so nothing here
+ * reaches the network.
  */
 
 import { SNSEvent } from 'aws-lambda';
 
-// Mock AWS SDK clients
-jest.mock('@aws-sdk/client-secrets-manager');
+// The function creates its client when it loads, so one shared send is replaced
+const mockSecretsManagerSend = jest.fn();
+jest.mock('@aws-sdk/client-secrets-manager', () => ({
+  SecretsManagerClient: jest.fn(() => ({ send: mockSecretsManagerSend })),
+  GetSecretValueCommand: jest.fn((input) => ({ input })),
+}));
 jest.mock('aws-xray-sdk-core', () => ({
   captureAWSv3Client: jest.fn((client) => client),
 }));
 
 // Mock https module
-jest.mock('https');
-
-import { SecretsManagerClient } from '@aws-sdk/client-secrets-manager';
-import https from 'https';
-import { handler } from './index';
+const mockHttpsRequest = jest.fn();
+jest.mock('https', () => ({
+  __esModule: true,
+  default: { request: (...args: unknown[]) => mockHttpsRequest(...args) },
+}));
 
 describe('SlackWebhookLambda', () => {
-  let mockSecretsManagerSend: jest.Mock;
-  let mockHttpsRequest: jest.Mock;
+  let handler: (event: SNSEvent) => Promise<void>;
 
   beforeEach(() => {
-    // Reset mocks
-    jest.clearAllMocks();
+    // The function remembers the webhook address, so each test loads it afresh
+    jest.isolateModules(() => {
+      handler = require('./index').handler;
+    });
+    // Skip the waits between retries
+    jest.spyOn(global, 'setTimeout').mockImplementation(((run: () => void) => setImmediate(run)) as any);
 
     // Mock Secrets Manager
-    mockSecretsManagerSend = jest.fn().mockResolvedValue({
+    mockSecretsManagerSend.mockReset().mockResolvedValue({
       SecretString: 'https://hooks.slack.com/services/TEST/WEBHOOK/URL',
     });
 
-    (SecretsManagerClient as jest.Mock).mockImplementation(() => ({
-      send: mockSecretsManagerSend,
-    }));
-
     // Mock https.request with proper event emitter behavior
-    mockHttpsRequest = jest.fn().mockImplementation((_options, callback) => {
+    mockHttpsRequest.mockReset().mockImplementation((_options, callback) => {
       const mockRequest = {
         on: jest.fn(),
         write: jest.fn(),
@@ -60,12 +58,12 @@ describe('SlackWebhookLambda', () => {
       // Simulate successful response when end() is called
       mockRequest.end.mockImplementation(() => {
         // Create response object with event emitter behavior
-        const dataHandlers: Function[] = [];
-        const endHandlers: Function[] = [];
+        const dataHandlers: Array<(data?: string) => void> = [];
+        const endHandlers: Array<(data?: string) => void> = [];
         
         const mockResponse: any = {
           statusCode: 200,
-          on: jest.fn((event: string, handler: Function) => {
+          on: jest.fn((event: string, handler: (data?: string) => void) => {
             if (event === 'data') {
               dataHandlers.push(handler);
             } else if (event === 'end') {
@@ -87,8 +85,6 @@ describe('SlackWebhookLambda', () => {
 
       return mockRequest;
     });
-
-    (https.request as unknown as jest.Mock) = mockHttpsRequest;
 
     // Suppress console.log during tests
     jest.spyOn(console, 'log').mockImplementation();
@@ -329,12 +325,12 @@ describe('SlackWebhookLambda', () => {
 
         mockRequest.end.mockImplementation(() => {
           const statusCode = attemptCount < 3 ? 500 : 200;
-          const dataHandlers: Function[] = [];
-          const endHandlers: Function[] = [];
+          const dataHandlers: Array<(data?: string) => void> = [];
+          const endHandlers: Array<(data?: string) => void> = [];
           
           const mockResponse: any = {
             statusCode,
-            on: jest.fn((event: string, handler: Function) => {
+            on: jest.fn((event: string, handler: (data?: string) => void) => {
               if (event === 'data') {
                 dataHandlers.push(handler);
               } else if (event === 'end') {
@@ -383,12 +379,12 @@ describe('SlackWebhookLambda', () => {
         };
 
         mockRequest.end.mockImplementation(() => {
-          const dataHandlers: Function[] = [];
-          const endHandlers: Function[] = [];
+          const dataHandlers: Array<(data?: string) => void> = [];
+          const endHandlers: Array<(data?: string) => void> = [];
           
           const mockResponse: any = {
             statusCode: 500,
-            on: jest.fn((event: string, handler: Function) => {
+            on: jest.fn((event: string, handler: (data?: string) => void) => {
               if (event === 'data') {
                 dataHandlers.push(handler);
               } else if (event === 'end') {

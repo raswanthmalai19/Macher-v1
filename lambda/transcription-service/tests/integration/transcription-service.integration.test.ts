@@ -2,9 +2,11 @@
  * Integration Tests for Real-Time Audio Transcription Service
  * 
  * Tests the full flow: start session → send audio → receive results → end session
- * Uses mock Amazon Transcribe WebSocket server
+ * Amazon Transcribe and CloudWatch are replaced, so nothing here reaches AWS
  */
 
+import { TranscribeStreamingClient } from '@aws-sdk/client-transcribe-streaming';
+import { CloudWatchClient } from '@aws-sdk/client-cloudwatch';
 import { TranscriptionServiceManager } from '../../src/transcription-service-manager';
 import { 
   StartTranscriptionRequest, 
@@ -16,13 +18,48 @@ import {
 
 describe('Transcription Service Integration Tests', () => {
   let serviceManager: TranscriptionServiceManager;
-  
+  let sendToTranscribe: jest.Mock;
+
+  /** What Amazon Transcribe answers: one partial and one final result */
+  async function* transcriptStream() {
+    for (const IsPartial of [true, false]) {
+      yield {
+        TranscriptEvent: {
+          Transcript: {
+            Results: [
+              {
+                ResultId: 'result-1',
+                IsPartial,
+                Alternatives: [
+                  {
+                    Transcript: 'hello there',
+                    Confidence: '0.95',
+                    Items: [
+                      { Content: 'hello', StartTime: '0.0', EndTime: '0.4', Type: 'pronunciation', Confidence: '0.95' },
+                      { Content: 'there', StartTime: '0.4', EndTime: '0.9', Type: 'pronunciation', Confidence: '0.95' },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        },
+      };
+    }
+  }
+
   beforeEach(() => {
-    serviceManager = new TranscriptionServiceManager();
+    jest.spyOn(console, 'log').mockImplementation();
+    jest.spyOn(CloudWatchClient.prototype, 'send').mockImplementation(async () => ({}));
+    sendToTranscribe = jest.fn(async () => ({ TranscriptResultStream: transcriptStream() }));
+    serviceManager = new TranscriptionServiceManager({
+      send: sendToTranscribe,
+    } as unknown as TranscribeStreamingClient);
   });
 
   afterEach(async () => {
     await serviceManager.shutdown();
+    jest.restoreAllMocks();
   });
 
   describe('Happy Path - Successful Transcription', () => {
@@ -85,7 +122,8 @@ describe('Transcription Service Integration Tests', () => {
 
       const endResponse = await serviceManager.endSession(endRequest);
       expect(endResponse.sessionId).toBe('test-session-1');
-      expect(endResponse.transcript).toBeDefined();
+      expect(endResponse.transcript.fullText).toBe('hello there');
+      expect(endResponse.transcript.segments).toHaveLength(1);
       expect(endResponse.metrics).toBeDefined();
       expect(endResponse.metrics.totalAudioChunks).toBe(5);
     }, 30000); // 30 second timeout for integration test
@@ -125,10 +163,33 @@ describe('Transcription Service Integration Tests', () => {
       };
 
       const sendResponse = await serviceManager.processAudioChunk(sendRequest);
-      // Should either convert or reject
-      expect(['accepted', 'error']).toContain(sendResponse.status);
+      // A wrong format is converted, so the session carries on
+      expect(sendResponse.status).toBe('accepted');
+
+      // Empty audio in the right format can't be converted, so it is refused
+      const emptyResponse = await serviceManager.processAudioChunk({
+        sessionId: 'test-session-2',
+        audioChunk: { ...invalidAudioChunk, format: startRequest.audioFormat },
+      });
+      expect(emptyResponse.status).toBe('error');
+      expect(emptyResponse.message).toContain('Audio data is empty');
 
       await serviceManager.endSession({ sessionId: 'test-session-2' });
+    });
+
+    it('should report a session that Transcribe refuses to start', async () => {
+      sendToTranscribe.mockRejectedValue(Object.assign(new Error('not allowed'), { name: 'AccessDeniedException' }));
+
+      const response = await serviceManager.startSession({
+        sessionId: 'test-session-refused',
+        callId: 'call-refused',
+        audioFormat: { sampleRate: 16000, bitDepth: 16, channels: 1, encoding: 'pcm' },
+      });
+
+      expect(response.status).toBe('error');
+      expect(response.message).toContain('not allowed');
+      expect(sendToTranscribe).toHaveBeenCalledTimes(1);
+      expect(() => serviceManager.getSessionStatus('test-session-refused')).toThrow('not found');
     });
 
     it('should handle session not found', async () => {

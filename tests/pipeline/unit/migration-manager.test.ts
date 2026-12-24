@@ -100,4 +100,34 @@ describe('MigrationManager Unit Tests', () => {
       error: 'table is locked',
     });
   });
+
+  test('should read the newest version from the history, and 0 when there is none', async () => {
+    run.mockReturnValueOnce(JSON.stringify({ Items: [{ version: { N: '2' } }, { version: { N: '10' } }] }));
+    expect(await manager.getCurrentVersion()).toBe(10);
+    run.mockReturnValueOnce(JSON.stringify({ Items: [] }));
+    expect(await manager.getCurrentVersion()).toBe(0);
+  });
+
+  test('should write each run to the history, with the reason when it failed', async () => {
+    const failed = { success: false, migrationId: 'migration-1', duration: 3, error: 'table is locked' };
+    await manager.updateMigrationHistory(migration(1), failed);
+    const item = JSON.parse(run.mock.calls[0][0].match(/--item '(.*)'/)[1]);
+    expect(item).toMatchObject({ migrationId: { S: 'migration-1' }, success: { BOOL: false }, error: { S: 'table is locked' } });
+  });
+
+  test('should fail loudly when a backup or the history cannot be written', async () => {
+    run.mockImplementation(() => {
+      throw new Error('no access');
+    });
+    await expect(manager.createBackup('sessions')).rejects.toThrow('no access');
+    await expect(manager.updateMigrationHistory(migration(1), { success: true, migrationId: 'm', duration: 1 })).rejects.toThrow('no access');
+    expect((await manager.rollbackMigration(migration(1))).success).toBe(false);
+  });
+
+  test('should name every empty script', async () => {
+    const result = await manager.validateMigrationScripts([{ ...migration(1), upScript: ' ', downScript: '' }]);
+    expect(result.errors).toEqual(expect.arrayContaining([
+      'Migration migration-1: Up script is empty', 'Migration migration-1: Down script is empty',
+    ]));
+  });
 });

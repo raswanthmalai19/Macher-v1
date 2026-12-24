@@ -387,7 +387,7 @@ describe('Property 22: Transcription Retry with Exponential Backoff', () => {
           const allRetriesFailed = true;
           
           // Session should continue (not terminated)
-          let sessionActive = true;
+          const sessionActive = true;
           
           // Process subsequent sequences
           testData.subsequentSequences.forEach(seqNum => {

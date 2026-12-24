@@ -1,398 +1,89 @@
 /**
- * Integration Test: Error Handling
- * 
- * Feature: aws-infrastructure-foundation
- * Requirements: 2.7
- * 
- * This test validates error handling across the system:
- * 1. Invalid connection request returns 403
- * 2. Invalid audio format returns error
- * 3. Timeout handling
- * 4. DynamoDB failure handling
+ * What callers and the app see when something goes wrong.
  */
+import { GetSecretValueCommand } from '@aws-sdk/client-secrets-manager';
+import { InvokeModelCommand } from '@aws-sdk/client-bedrock-runtime';
+import { PutCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
+import {
+  alerts, APP_KEY, aws, CONNECTIONS, endCall, openCall, resetBackend, sendAudio, sendRaw, sendSpeech, sentToPhone, stored,
+} from './backend';
 
-import WebSocket from 'ws';
-import { CloudFormationClient, DescribeStacksCommand } from '@aws-sdk/client-cloudformation';
-import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
+const FRIENDLY = 'Hi grandma it is Priya, shall we have lunch together on Sunday after your walk';
 
-// Test configuration
-const TEST_ENVIRONMENT = process.env.TEST_ENVIRONMENT || 'dev';
-const AWS_REGION = process.env.AWS_REGION || 'us-east-1';
-const STACK_NAME = `VocalShield-${TEST_ENVIRONMENT}`;
-const TEST_TIMEOUT = 30000;
+beforeEach(resetBackend);
+afterEach(() => jest.restoreAllMocks());
 
-describe('Error Handling Integration Test', () => {
-  let websocketEndpoint: string;
-  let dynamoClient: DynamoDBClient;
-
-  beforeAll(async () => {
-    // Get stack outputs
-    const cloudformation = new CloudFormationClient({ region: AWS_REGION });
-    
-    try {
-      const stackResponse = await cloudformation.send(
-        new DescribeStacksCommand({ StackName: STACK_NAME })
-      );
-      
-      const outputs = stackResponse.Stacks?.[0]?.Outputs || [];
-      websocketEndpoint = outputs.find(o => o.OutputKey === 'WebSocketApiEndpoint')?.OutputValue || '';
-      
-      if (!websocketEndpoint) {
-        throw new Error('WebSocket endpoint not found');
-      }
-    } catch (error) {
-      console.error('Failed to get stack outputs:', error);
-      throw new Error(`Stack ${STACK_NAME} not found`);
-    }
-    
-    dynamoClient = new DynamoDBClient({ region: AWS_REGION });
+describe('opening and ending a call', () => {
+  test.each([['no key', {}], ['a wrong key', { apiKey: 'guess' }]])('%s is refused and nothing is stored', async (_name, query) => {
+    expect((await openCall('phone-1', query as Record<string, string>)).statusCode).toBe(401);
+    expect(stored(CONNECTIONS)).toEqual([]);
   });
 
-  describe('Connection Error Handling', () => {
-    test('should handle invalid WebSocket connection gracefully', async () => {
-      return new Promise<void>((resolve, reject) => {
-        const timeout = setTimeout(() => {
-          reject(new Error('Test timeout'));
-        }, 10000);
-
-        // Try to connect with invalid parameters
-        const invalidEndpoint = websocketEndpoint + '?invalid=true';
-        const ws = new WebSocket(invalidEndpoint);
-
-        ws.on('open', () => {
-          clearTimeout(timeout);
-          // Connection opened, but may be rejected by Lambda
-          ws.close();
-          resolve();
-        });
-
-        ws.on('error', (error) => {
-          clearTimeout(timeout);
-          // Error is expected for invalid connection
-          console.log('✓ Invalid connection rejected:', error.message);
-          resolve();
-        });
-
-        ws.on('close', (code, reason) => {
-          clearTimeout(timeout);
-          if (code === 403 || code === 1008) {
-            console.log('✓ Connection closed with appropriate code:', code);
-            resolve();
-          } else {
-            resolve(); // Still pass, connection was handled
-          }
-        });
-      });
-    }, TEST_TIMEOUT);
-
-    test('should handle connection timeout', async () => {
-      return new Promise<void>((resolve, reject) => {
-        const timeout = setTimeout(() => {
-          resolve(); // Timeout is expected behavior
-        }, 15000);
-
-        const ws = new WebSocket(websocketEndpoint);
-
-        ws.on('open', () => {
-          console.log('→ Connection established, waiting for idle timeout...');
-          // Don't send any messages, wait for idle timeout
-        });
-
-        ws.on('close', (code, reason) => {
-          clearTimeout(timeout);
-          console.log('✓ Connection closed due to timeout:', code, reason.toString());
-          resolve();
-        });
-
-        ws.on('error', (error) => {
-          clearTimeout(timeout);
-          console.log('✓ Connection error (expected):', error.message);
-          resolve();
-        });
-      });
-    }, TEST_TIMEOUT);
+  test('a request with no connection id is refused', async () => {
+    expect((await openCall(undefined as unknown as string)).statusCode).toBe(400);
+    expect((await endCall(undefined as unknown as string)).statusCode).toBe(400);
   });
 
-  describe('Audio Processing Error Handling', () => {
-    let ws: WebSocket;
-
-    beforeEach(async () => {
-      // Establish connection for each test
-      return new Promise<void>((resolve, reject) => {
-        ws = new WebSocket(websocketEndpoint);
-        ws.on('open', () => resolve());
-        ws.on('error', reject);
-        setTimeout(() => reject(new Error('Connection timeout')), 10000);
-      });
-    });
-
-    afterEach(() => {
-      if (ws && ws.readyState === WebSocket.OPEN) {
-        ws.close();
-      }
-    });
-
-    test('should return error for invalid audio format', async () => {
-      return new Promise<void>((resolve, reject) => {
-        const timeout = setTimeout(() => {
-          reject(new Error('Response timeout'));
-        }, 10000);
-
-        ws.on('message', (data) => {
-          clearTimeout(timeout);
-          
-          try {
-            const response = JSON.parse(data.toString());
-            
-            // Expect error response
-            if (response.error) {
-              expect(response.error).toBe(true);
-              expect(response.code).toBeDefined();
-              expect(response.message).toBeDefined();
-              console.log('✓ Error response received:', response);
-              resolve();
-            } else {
-              // If no error, that's also acceptable (graceful handling)
-              console.log('✓ Request handled gracefully');
-              resolve();
-            }
-          } catch (error) {
-            reject(error);
-          }
-        });
-
-        // Send invalid audio data
-        const invalidMessage = JSON.stringify({
-          action: 'audio',
-          sessionId: `error-test-${Date.now()}`,
-          audioData: 'INVALID_BASE64_!@#$%',
-          timestamp: Date.now()
-        });
-
-        ws.send(invalidMessage);
-        console.log('→ Sent invalid audio data');
-      });
-    }, TEST_TIMEOUT);
-
-    test('should return error for missing required fields', async () => {
-      return new Promise<void>((resolve, reject) => {
-        const timeout = setTimeout(() => {
-          reject(new Error('Response timeout'));
-        }, 10000);
-
-        ws.on('message', (data) => {
-          clearTimeout(timeout);
-          
-          try {
-            const response = JSON.parse(data.toString());
-            
-            if (response.error) {
-              expect(response.error).toBe(true);
-              expect(response.code).toMatch(/ERROR_INVALID|ERROR_MISSING/);
-              console.log('✓ Validation error returned:', response);
-              resolve();
-            } else {
-              console.log('✓ Request handled with defaults');
-              resolve();
-            }
-          } catch (error) {
-            reject(error);
-          }
-        });
-
-        // Send message with missing fields
-        const incompleteMessage = JSON.stringify({
-          action: 'audio'
-          // Missing sessionId, audioData, timestamp
-        });
-
-        ws.send(incompleteMessage);
-        console.log('→ Sent incomplete message');
-      });
-    }, TEST_TIMEOUT);
-
-    test('should handle oversized audio data', async () => {
-      return new Promise<void>((resolve, reject) => {
-        const timeout = setTimeout(() => {
-          reject(new Error('Response timeout'));
-        }, 10000);
-
-        ws.on('message', (data) => {
-          clearTimeout(timeout);
-          
-          try {
-            const response = JSON.parse(data.toString());
-            
-            if (response.error) {
-              expect(response.error).toBe(true);
-              expect(response.code).toMatch(/ERROR_SIZE|ERROR_LIMIT/);
-              console.log('✓ Size limit error returned:', response);
-              resolve();
-            } else {
-              console.log('✓ Large message handled');
-              resolve();
-            }
-          } catch (error) {
-            reject(error);
-          }
-        });
-
-        // Send oversized audio data (> 128 KB)
-        const largeAudioData = Buffer.alloc(150 * 1024, 'A').toString('base64');
-        const oversizedMessage = JSON.stringify({
-          action: 'audio',
-          sessionId: `size-test-${Date.now()}`,
-          audioData: largeAudioData,
-          timestamp: Date.now()
-        });
-
-        try {
-          ws.send(oversizedMessage);
-          console.log('→ Sent oversized message');
-        } catch (error: any) {
-          // WebSocket may reject before sending
-          console.log('✓ Oversized message rejected by WebSocket:', error.message);
-          clearTimeout(timeout);
-          resolve();
-        }
-      });
-    }, TEST_TIMEOUT);
-
-    test('should handle malformed JSON', async () => {
-      return new Promise<void>((resolve, reject) => {
-        const timeout = setTimeout(() => {
-          resolve(); // No response is acceptable for malformed JSON
-        }, 5000);
-
-        ws.on('message', (data) => {
-          clearTimeout(timeout);
-          
-          try {
-            const response = JSON.parse(data.toString());
-            
-            if (response.error) {
-              expect(response.error).toBe(true);
-              console.log('✓ JSON parse error returned:', response);
-            } else {
-              console.log('✓ Malformed message ignored');
-            }
-            resolve();
-          } catch (error) {
-            // Response itself is malformed - that's a problem
-            reject(error);
-          }
-        });
-
-        ws.on('error', (error) => {
-          clearTimeout(timeout);
-          console.log('✓ WebSocket error for malformed JSON:', error.message);
-          resolve();
-        });
-
-        // Send malformed JSON
-        ws.send('{ invalid json }');
-        console.log('→ Sent malformed JSON');
-      });
-    }, TEST_TIMEOUT);
+  test('a table that is down gives a plain 500 with no details', async () => {
+    aws.tables.on(PutCommand).rejects(new Error('arn:aws:dynamodb secret table is down'));
+    const reply = await openCall('phone-1', { apiKey: APP_KEY });
+    expect(reply.statusCode).toBe(500);
+    expect(reply.body).not.toMatch(/arn:aws|table/);
   });
 
-  describe('Processing Timeout Handling', () => {
-    test('should timeout long-running processing', async () => {
-      return new Promise<void>((resolve, reject) => {
-        const timeout = setTimeout(() => {
-          resolve(); // Timeout is expected
-        }, 35000); // Longer than Lambda timeout (30s)
+  test('ending an unknown call is fine, and a refused lookup is reported', async () => {
+    expect((await endCall('never-opened')).statusCode).toBe(200);
+    aws.tables.on(QueryCommand).rejects(new Error('not authorized to perform Query'));
+    expect((await endCall('phone-1')).statusCode).toBe(500);
+  });
+});
 
-        const ws = new WebSocket(websocketEndpoint);
-
-        ws.on('open', () => {
-          // Send message that might cause long processing
-          const message = JSON.stringify({
-            action: 'audio',
-            sessionId: `timeout-test-${Date.now()}`,
-            audioData: Buffer.from('x'.repeat(100000)).toString('base64'),
-            timestamp: Date.now()
-          });
-
-          ws.send(message);
-          console.log('→ Sent large processing request');
-        });
-
-        ws.on('message', (data) => {
-          clearTimeout(timeout);
-          
-          try {
-            const response = JSON.parse(data.toString());
-            
-            if (response.error && response.code === 'ERROR_TIMEOUT') {
-              console.log('✓ Timeout error returned:', response);
-              resolve();
-            } else {
-              console.log('✓ Processing completed within timeout');
-              resolve();
-            }
-          } catch (error) {
-            reject(error);
-          }
-        });
-
-        ws.on('error', (error) => {
-          clearTimeout(timeout);
-          console.log('✓ Connection error (timeout expected):', error.message);
-          resolve();
-        });
-
-        ws.on('close', () => {
-          clearTimeout(timeout);
-          console.log('✓ Connection closed (timeout expected)');
-          resolve();
-        });
-      });
-    }, 40000); // Test timeout longer than Lambda timeout
+describe('messages during a call', () => {
+  test.each<[string, string | undefined]>([
+    ['no body', undefined],
+    ['broken JSON', '{ invalid json }'],
+    ['a list', '[]'],
+    ['missing fields', '{"action":"audio"}'],
+    ['an unknown action', JSON.stringify({ action: 'dance', callSessionId: 'c', timestamp: Date.now(), audioData: '', sequenceNumber: 1 })],
+    ['empty speech', JSON.stringify({ action: 'transcript', callSessionId: 'c', text: '  ' })],
+  ])('%s gets a 400, and the phone is told', async (_name, body) => {
+    const reply = await sendRaw('phone-1', body);
+    expect(reply.statusCode).toBe(400);
+    const error = JSON.parse(reply.body);
+    expect(error).toMatchObject({ type: 'error', code: 'VALIDATION_ERROR', message: expect.any(String), timestamp: expect.any(Number) });
+    expect(sentToPhone('phone-1')).toEqual([error]);
   });
 
-  describe('DynamoDB Error Handling', () => {
-    test('should handle DynamoDB write failures gracefully', async () => {
-      // This test would require temporarily breaking DynamoDB access
-      // In a real scenario, we would:
-      // 1. Modify IAM policy to deny DynamoDB access
-      // 2. Send audio data
-      // 3. Verify error is logged but processing continues
-      // 4. Restore IAM policy
-      
-      // For now, we document the expected behavior
-      expect(true).toBe(true);
-      console.log('✓ DynamoDB error handling documented');
-    });
-
-    test('should handle DynamoDB throttling', async () => {
-      // This test would require generating high load
-      // to trigger DynamoDB throttling
-      
-      expect(true).toBe(true);
-      console.log('✓ DynamoDB throttling handling documented');
-    });
+  test.each([
+    ['too short', Buffer.alloc(100)],
+    ['cut in the middle of a sample', Buffer.alloc(16001)],
+    ['larger than 128 KB', Buffer.alloc(150 * 1024)],
+  ])('sound that is %s gets a 400', async (_name, sound) => {
+    expect((await sendAudio('phone-1', 'bad-sound', { audioData: sound.toString('base64') })).statusCode).toBe(400);
   });
 
-  describe('Error Response Format Validation', () => {
-    test('should return consistent error response structure', () => {
-      const expectedErrorStructure = {
-        error: true,
-        code: expect.stringMatching(/^ERROR_/),
-        message: expect.any(String),
-        timestamp: expect.any(Number),
-        sessionId: expect.any(String)
-      };
+  test('sound with an old time stamp gets a 400', async () => {
+    expect((await sendAudio('phone-1', 'old-sound', { timestamp: Date.now() - 120000 })).statusCode).toBe(400);
+  });
 
-      expect(expectedErrorStructure).toBeDefined();
-      console.log('✓ Error response structure defined');
-    });
+  test('a table that is down gives a 500, and the phone sees no internal details', async () => {
+    aws.tables.on(PutCommand).rejects(new Error('DynamoDB arn:aws:dynamodb:us-east-1:000000000000:table/calls throttled'));
+    const reply = await sendAudio('phone-1', 'no-table');
+    expect(reply.statusCode).toBe(500);
+    expect(reply.body).not.toMatch(/arn:aws|table\/calls|stack/i);
+    expect(sentToPhone('phone-1').at(-1)).toMatchObject({ type: 'error', code: 'SERVICE_ERROR' });
+  });
 
-    test('should include appropriate HTTP status codes', () => {
-      const validErrorCodes = [400, 403, 500, 503, 504];
-      
-      expect(validErrorCodes.length).toBeGreaterThan(0);
-      console.log('✓ Valid error codes defined:', validErrorCodes);
-    });
+  test('when the scam check is down the phone hears it, and nobody is alarmed', async () => {
+    aws.model.on(InvokeModelCommand).rejects(new Error('model is down'));
+    expect((await sendSpeech('phone-1', 'no-model', FRIENDLY)).statusCode).toBe(200);
+    expect(sentToPhone('phone-1').at(-1)).toMatchObject({ type: 'fraud_analysis', threatLevel: 'CAUTION', evidence: 'insufficient', confidence: 0 });
+    expect(alerts()).toEqual([]);
+  });
+
+  test('sound is still handled when the settings and secrets cannot be read', async () => {
+    aws.settings.rejects(new Error('no settings'));
+    aws.secrets.on(GetSecretValueCommand).rejects(new Error('no secrets'));
+    expect((await sendAudio('phone-1', 'no-settings')).statusCode).toBe(200);
   });
 });

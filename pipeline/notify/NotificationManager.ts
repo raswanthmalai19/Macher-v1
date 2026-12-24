@@ -284,7 +284,7 @@ export class NotificationManager {
   private formatEmailBody(payload: NotificationPayload): string {
     const color = this.getColorForType(payload.type);
     
-    let html = `
+    const html = `
 <!DOCTYPE html>
 <html>
 <head>

@@ -226,7 +226,7 @@ describe('Language Support Properties', () => {
           (initialLanguage: string, segmentCount: number) => {
             // Simulate session with persistent language
             const segments: string[] = [];
-            let currentLanguage = initialLanguage;
+            const currentLanguage = initialLanguage;
             
             for (let i = 0; i < segmentCount; i++) {
               segments.push(currentLanguage);

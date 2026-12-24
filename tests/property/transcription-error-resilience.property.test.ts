@@ -156,7 +156,7 @@ describe('Property 6: Transcription Error Resilience', () => {
         }),
         (testData) => {
           // Simulate connection state
-          let connectionActive = true;
+          const connectionActive = true;
           let errorsEncountered = 0;
 
           // Simulate multiple errors

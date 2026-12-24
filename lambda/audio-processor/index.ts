@@ -1013,7 +1013,6 @@ async function processAudioTranscription(
           level: 'INFO',
           message: 'Transcription segment received',
           callSessionId: session.callSessionId,
-          text: segment.text,
           isPartial: segment.isPartial,
           confidence: segment.confidence,
         });
@@ -1188,7 +1187,6 @@ async function processAudioTranscription(
  * 
  * @param callSessionId - Unique call session identifier
  */
-// @ts-ignore - Will be used in future tasks
 function cleanupCallSession(callSessionId: string): void {
   const session = callSessions.get(callSessionId);
   

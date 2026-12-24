@@ -1,6 +1,6 @@
 module.exports = {
   testEnvironment: 'node',
-  roots: ['<rootDir>/tests'],
+  roots: ['<rootDir>/tests', '<rootDir>/lambda'],
   testMatch: ['**/*.test.ts'],
   transform: {
     '^.+\\.tsx?$': ['ts-jest', {
@@ -16,6 +16,7 @@ module.exports = {
     'lambda/**/*.ts',
     'pipeline/**/*.ts',
     '!**/*.d.ts',
+    '!**/*.test.ts',
     '!**/node_modules/**'
   ],
   coverageDirectory: 'coverage',

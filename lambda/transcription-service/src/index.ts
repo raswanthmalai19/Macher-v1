@@ -112,36 +112,6 @@ function createSuccessResponse(statusCode: number, body: unknown): APIGatewayPro
 }
 
 /**
- * Validate request body
- * Requirements: 9.5
- * @deprecated Use specific validation functions from validation module instead
- */
-function validateRequestBody(body: string | undefined, requiredFields: string[]): { valid: boolean; errors: string[] } {
-  const errors: string[] = [];
-
-  if (!body) {
-    errors.push('Request body is required');
-    return { valid: false, errors };
-  }
-
-  let parsedBody: any;
-  try {
-    parsedBody = JSON.parse(body);
-  } catch (error) {
-    errors.push('Invalid JSON in request body');
-    return { valid: false, errors };
-  }
-
-  for (const field of requiredFields) {
-    if (!(field in parsedBody)) {
-      errors.push(`Missing required field: ${field}`);
-    }
-  }
-
-  return { valid: errors.length === 0, errors };
-}
-
-/**
  * Handle start transcription request
  * Requirements: 9.1, 9.5
  */

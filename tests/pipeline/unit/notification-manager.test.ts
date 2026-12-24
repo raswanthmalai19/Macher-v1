@@ -88,4 +88,19 @@ describe('NotificationManager Unit Tests', () => {
     });
     expect(payload.details).toEqual({ duration: 12 });
   });
+
+  test('should prepare an email that names the environment and the result', async () => {
+    const write = jest.spyOn(manager as any, 'sendEmail');
+    const to = { recipients: ['team@example.com'], from: 'macher@example.com' };
+    await manager.sendEmailNotification(to, payload);
+
+    const [config, subject, body] = write.mock.calls[0] as [unknown, string, string];
+    expect(config).toBe(to);
+    expect(subject).toMatch(/^\[MACHER PRODUCTION\] .*: Deployed$/);
+    expect(body).toContain('abc1234def');
+    expect(body).toContain('https://example.com/logs');
+
+    write.mockRejectedValueOnce(new Error('mail server is down'));
+    await expect(manager.sendEmailNotification(to, payload)).rejects.toThrow('mail server is down');
+  });
 });

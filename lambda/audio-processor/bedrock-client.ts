@@ -228,8 +228,8 @@ export async function invokeBedrockAgent(
     // Requirements 4.1: Handle the streaming response from Bedrock Agent (async iterable)
     // The response contains an async iterable of events
     let completionText = '';
-    let inputTokens = 0;
-    let outputTokens = 0;
+    const inputTokens = 0;
+    const outputTokens = 0;
 
     // Process the streaming response
     if (response.completion) {

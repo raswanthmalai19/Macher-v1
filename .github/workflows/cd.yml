@@ -1,8 +1,9 @@
 name: CD Pipeline
 
+# Started by hand only. It needs AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY in the
+# repository secrets. Dev always goes first, then staging, then production, and it
+# stops at the environment you choose.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       environment:
@@ -22,7 +23,6 @@ jobs:
   deploy-dev:
     name: Deploy to Dev
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' || github.event.inputs.environment == 'dev'
     environment: dev
     steps:
       - uses: actions/checkout@v4
@@ -93,7 +93,7 @@ jobs:
     name: Deploy to Staging
     needs: smoke-test-dev
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' || github.event.inputs.environment == 'staging'
+    if: inputs.environment != 'dev'
     environment: staging
     steps:
       - uses: actions/checkout@v4
@@ -161,7 +161,7 @@ jobs:
     name: Approve Production Deployment
     needs: smoke-test-staging
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' || github.event.inputs.environment == 'production'
+    if: inputs.environment == 'production'
     environment: production-approval
     steps:
       - name: Send approval notification

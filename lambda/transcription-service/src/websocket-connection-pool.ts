@@ -188,11 +188,11 @@ export class WebSocketConnectionPool {
       });
 
       // Requirement 7.6: Handle rate limit errors with queuing
-      if (this.errorHandler.isRateLimitError(transcribeError)) {
+      if (this.errorHandler.isRateLimitError(transcribeError) && attempt < this.MAX_RETRY_ATTEMPTS) {
         this.logger.warn('Rate limit detected, queuing request', { sessionId, attempt });
         await this.handleRateLimit(sessionId);
         // Retry after rate limit delay
-        return await this.createConnectionWithRetry(sessionId, config, attempt);
+        return await this.createConnectionWithRetry(sessionId, config, attempt + 1);
       }
 
       // Check if we should retry

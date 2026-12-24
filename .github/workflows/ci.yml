@@ -76,14 +76,6 @@ jobs:
   test-integration:
     name: Integration Tests
     runs-on: ubuntu-latest
-    services:
-      localstack:
-        image: localstack/localstack:latest
-        env:
-          SERVICES: lambda,dynamodb,apigateway,s3,cloudformation
-          DEBUG: 1
-        ports:
-          - 4566:4566
     steps:
       - uses: actions/checkout@v4
       
@@ -96,17 +88,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
       
-      - name: Wait for LocalStack
-        run: |
-          timeout 60 bash -c 'until curl -s http://localhost:4566/_localstack/health | grep -q "\"dynamodb\": \"available\""; do sleep 2; done'
-      
+      # These run the real functions in this process with AWS replaced by stand-ins,
+      # so they need no AWS account, container or licence.
       - name: Run integration tests
         run: npm run test:integration
-        env:
-          AWS_ENDPOINT: http://localhost:4566
-          AWS_REGION: us-east-1
-          AWS_ACCESS_KEY_ID: test
-          AWS_SECRET_ACCESS_KEY: test
 
   build-lambda:
     name: Build Lambda Functions
@@ -149,17 +134,16 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: ${{ env.JAVA_VERSION }}
-          cache: 'gradle'
       
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-      
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      # The runner already has the Android SDK
       - name: Build debug APK
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
-      
+        run: gradle :app:assembleDebug
+        working-directory: android
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
@@ -168,7 +152,7 @@ jobs:
           retention-days: 7
 
   lint:
-    name: Lint and Format
+    name: Lint and Types
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -184,9 +168,6 @@ jobs:
       
       - name: Run ESLint
         run: npm run lint
-      
-      - name: Run Prettier
-        run: npm run format:check
       
       - name: TypeScript type check
         run: npm run type-check

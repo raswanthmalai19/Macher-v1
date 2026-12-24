@@ -5,6 +5,7 @@
 
 import { execSync } from 'child_process';
 import { BlueGreenManager } from '../../../pipeline/deploy/BlueGreenManager';
+import { SmokeTestRunner } from '../../../pipeline/test/SmokeTestRunner';
 
 // Nothing in this file may run a real command
 jest.mock('child_process', () => ({ execSync: jest.fn() }));
@@ -75,5 +76,53 @@ describe('BlueGreenManager Unit Tests', () => {
 
     expect(result.success).toBe(false);
     expect(result.error).toBe('no access');
+  });
+
+  test('should update every function on green', async () => {
+    expect(await manager.deployToGreen({ lambdaPackages: ['connect', 'audio'] })).toMatchObject({ success: true });
+    expect(run.mock.calls.map(([command]) => command.match(/--function-name (\S+)/)[1])).toEqual(['connect', 'audio']);
+  });
+
+  test('should stop at the first function that cannot be updated', async () => {
+    run.mockImplementation(() => {
+      throw new Error('no access');
+    });
+
+    expect(await manager.deployToGreen({ lambdaPackages: ['connect', 'audio'] })).toMatchObject({ success: false, error: 'no access' });
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  test('should pass green only when its pages answer', async () => {
+    const request = jest.spyOn(global, 'fetch').mockResolvedValue({ status: 200 } as Response);
+    expect(await manager.runSmokeTests('https://green.example.com')).toMatchObject({ passed: 3, failed: 0 });
+
+    jest.spyOn(SmokeTestRunner.prototype, 'validateCriticalPaths').mockResolvedValueOnce(false);
+    expect(await manager.runSmokeTests('https://green.example.com')).toMatchObject({ passed: 0, failed: 3 });
+
+    jest.spyOn(SmokeTestRunner.prototype, 'validateCriticalPaths').mockRejectedValueOnce(new Error('no route'));
+    expect((await manager.runSmokeTests('https://green.example.com')).failures[0].errorMessage).toBe('no route');
+    request.mockRestore();
+  });
+
+  test('should read the error rate, latency and requests after the waiting time', async () => {
+    jest.useFakeTimers();
+    run.mockReturnValueOnce('1.5\n').mockReturnValueOnce('820\n').mockReturnValueOnce('None\n');
+    const reading = manager.monitorMetrics('green', 10);
+    await jest.advanceTimersByTimeAsync(10 * 60 * 1000 - 1);
+    expect(run).not.toHaveBeenCalled();
+    await jest.advanceTimersByTimeAsync(1);
+    expect(await reading).toMatchObject({ errorRate: 1.5, latencyP99: 820, requestCount: 0 });
+    jest.useRealTimers();
+  });
+
+  test('should keep blue for a day before removing it', async () => {
+    jest.useFakeTimers();
+    const removing = manager.decommissionBlue('blue-stack');
+    await jest.advanceTimersByTimeAsync(24 * 60 * 60 * 1000 - 1);
+    expect(run).not.toHaveBeenCalled();
+    await jest.advanceTimersByTimeAsync(1);
+    await removing;
+    expect(run.mock.calls[0][0]).toContain('cdk destroy blue-stack');
+    jest.useRealTimers();
   });
 });

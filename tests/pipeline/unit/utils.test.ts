@@ -3,6 +3,9 @@
  */
 
 import {
+  getBranch,
+  getCommitHash,
+  isCI,
   maskSecret,
   isValidConfigValue,
   simpleHash,
@@ -343,6 +346,23 @@ describe('Pipeline Utils', () => {
       expect(isValidAwsAccountId('12345678901')).toBe(false);
       expect(isValidAwsAccountId('1234567890123')).toBe(false);
       expect(isValidAwsAccountId('abcdefghijkl')).toBe(false);
+    });
+  });
+
+  describe('build environment', () => {
+    const before = { ...process.env };
+    afterEach(() => {
+      process.env = { ...before };
+    });
+
+    test('is read from the variables GitHub sets', () => {
+      Object.assign(process.env, { CI: 'true', GITHUB_SHA: 'abc123', GITHUB_REF: 'refs/heads/main' });
+      expect([isCI(), getCommitHash(), getBranch()]).toEqual([true, 'abc123', 'main']);
+    });
+
+    test('is unknown on a laptop', () => {
+      for (const name of ['CI', 'GITHUB_ACTIONS', 'GITHUB_SHA', 'GITHUB_REF']) delete process.env[name];
+      expect([isCI(), getCommitHash(), getBranch()]).toEqual([false, 'unknown', 'unknown']);
     });
   });
 });

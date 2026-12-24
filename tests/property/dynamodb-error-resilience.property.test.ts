@@ -92,7 +92,7 @@ describe('Property 24: DynamoDB Error Resilience', () => {
           dynamoError.name = errorData.errorName;
 
           // Simulate error handling - error should be caught and logged
-          let errorThrown = false;
+          const errorThrown = false;
           let errorLogged = false;
 
           try {
@@ -219,7 +219,7 @@ describe('Property 24: DynamoDB Error Resilience', () => {
           // Simulate DynamoDB storage failure
           const dynamoError = new Error('DynamoDB error');
           dynamoError.name = testData.dynamoError;
-          let storageErrorOccurred = true;
+          const storageErrorOccurred = true;
 
           // Simulate WebSocket delivery (should succeed despite storage failure)
           let websocketDeliveryAttempted = false;
