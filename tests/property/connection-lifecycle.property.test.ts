@@ -15,7 +15,16 @@ import { APIGatewayProxyWebsocketEventV2 } from 'aws-lambda';
 
 // Mock AWS SDK
 jest.mock('@aws-sdk/client-dynamodb');
-jest.mock('@aws-sdk/lib-dynamodb');
+jest.mock('@aws-sdk/lib-dynamodb', () => ({
+  DynamoDBDocumentClient: { from: jest.fn() },
+  PutCommand: class PutCommand { constructor(public input: unknown) {} },
+  QueryCommand: class QueryCommand { constructor(public input: unknown) {} },
+  UpdateCommand: class UpdateCommand { constructor(public input: unknown) {} },
+}));
+jest.mock('@aws-sdk/client-secrets-manager', () => ({
+  SecretsManagerClient: jest.fn(),
+  GetSecretValueCommand: class GetSecretValueCommand { constructor(public input: unknown) {} },
+}));
 jest.mock('aws-xray-sdk-core', () => ({
   captureAWSv3Client: jest.fn((client) => client),
 }));
@@ -40,6 +49,10 @@ describe('Property 1: Connection Lifecycle Round Trip', () => {
           const item = command.input.Item;
           connectionStore.set(item.connectionId, item);
           return Promise.resolve({});
+        } else if (command.constructor.name === 'QueryCommand') {
+          // Look up a connection by its id
+          const item = connectionStore.get(command.input.ExpressionAttributeValues[':cid']);
+          return Promise.resolve({ Items: item ? [item] : [] });
         } else if (command.constructor.name === 'UpdateCommand') {
           // Update connection (disconnect)
           const connectionId = command.input.Key.connectionId;
@@ -75,6 +88,9 @@ describe('Property 1: Connection Lifecycle Round Trip', () => {
     (DynamoDBDocumentClient.from as jest.Mock) = jest.fn(() => ({
       send: mockSend,
     }));
+
+    const { SecretsManagerClient } = require('@aws-sdk/client-secrets-manager');
+    (SecretsManagerClient as jest.Mock).mockImplementation(() => ({ send: mockSend }));
 
     // Import handlers after mocks are set up
     connectHandler = (await import('../../lambda/connect/index')).handler;

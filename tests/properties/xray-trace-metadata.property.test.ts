@@ -175,7 +175,7 @@ function createSegmentWithMetadata(
       request: {
         method: options.httpMethod || HttpMethod.POST,
         url: options.url || '/prod/audio',
-        userAgent: 'VocalShield-Android/1.0',
+        userAgent: 'MACHER-Android/1.0',
         clientIp: '192.168.1.100',
       },
       response: {

@@ -52,7 +52,7 @@ describe('ServiceMetricTracker', () => {
 
       // Check processing time metric
       expect(mockMetricPublisher.publishMetric).toHaveBeenCalledWith(
-        'VocalShield/Services',
+        'MACHER/Services',
         'TranscribeProcessingTime',
         processingTimeMs,
         MetricUnit.Milliseconds,
@@ -62,7 +62,7 @@ describe('ServiceMetricTracker', () => {
 
       // Check audio duration metric
       expect(mockMetricPublisher.publishMetric).toHaveBeenCalledWith(
-        'VocalShield/Services',
+        'MACHER/Services',
         'TranscribeAudioDuration',
         audioDurationMs,
         MetricUnit.Milliseconds,
@@ -72,7 +72,7 @@ describe('ServiceMetricTracker', () => {
 
       // Check efficiency ratio metric (1500ms / 5s = 300ms per second)
       expect(mockMetricPublisher.publishMetric).toHaveBeenCalledWith(
-        'VocalShield/Services',
+        'MACHER/Services',
         'TranscribeEfficiencyRatio',
         300,
         MetricUnit.Milliseconds,
@@ -149,7 +149,7 @@ describe('ServiceMetricTracker', () => {
 
       // Check response time metric
       expect(mockMetricPublisher.publishMetric).toHaveBeenCalledWith(
-        'VocalShield/Services',
+        'MACHER/Services',
         'BedrockResponseTime',
         responseTimeMs,
         MetricUnit.Milliseconds,
@@ -159,7 +159,7 @@ describe('ServiceMetricTracker', () => {
 
       // Check input tokens metric
       expect(mockMetricPublisher.publishMetric).toHaveBeenCalledWith(
-        'VocalShield/Services',
+        'MACHER/Services',
         'BedrockInputTokens',
         inputTokens,
         MetricUnit.Count,
@@ -169,7 +169,7 @@ describe('ServiceMetricTracker', () => {
 
       // Check output tokens metric
       expect(mockMetricPublisher.publishMetric).toHaveBeenCalledWith(
-        'VocalShield/Services',
+        'MACHER/Services',
         'BedrockOutputTokens',
         outputTokens,
         MetricUnit.Count,
@@ -179,7 +179,7 @@ describe('ServiceMetricTracker', () => {
 
       // Check total tokens metric
       expect(mockMetricPublisher.publishMetric).toHaveBeenCalledWith(
-        'VocalShield/Services',
+        'MACHER/Services',
         'BedrockTotalTokens',
         225, // 150 + 75
         MetricUnit.Count,

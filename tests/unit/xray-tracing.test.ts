@@ -16,7 +16,9 @@ describe('AWS X-Ray Tracing', () => {
 
   test('All Lambda functions have X-Ray tracing enabled', () => {
     const lambdaFunctions = template.findResources('AWS::Lambda::Function');
-    const functionKeys = Object.keys(lambdaFunctions);
+    // Functions without a name are helpers that CDK adds during deployment
+    const functionKeys = Object.keys(lambdaFunctions)
+      .filter(key => lambdaFunctions[key].Properties.FunctionName);
     
     expect(functionKeys.length).toBeGreaterThan(0);
     
@@ -72,15 +74,7 @@ describe('AWS X-Ray Tracing', () => {
 
   test('Connect Handler has X-Ray tracing enabled', () => {
     template.hasResourceProperties('AWS::Lambda::Function', {
-      FunctionName: {
-        'Fn::Join': [
-          '',
-          [
-            'VocalShield-ConnectHandler-',
-            devConfig.tags.Environment,
-          ],
-        ],
-      },
+      FunctionName: `MACHER-ConnectHandler-${devConfig.tags.Environment}`,
       TracingConfig: {
         Mode: 'Active',
       },
@@ -89,15 +83,7 @@ describe('AWS X-Ray Tracing', () => {
 
   test('Disconnect Handler has X-Ray tracing enabled', () => {
     template.hasResourceProperties('AWS::Lambda::Function', {
-      FunctionName: {
-        'Fn::Join': [
-          '',
-          [
-            'VocalShield-DisconnectHandler-',
-            devConfig.tags.Environment,
-          ],
-        ],
-      },
+      FunctionName: `MACHER-DisconnectHandler-${devConfig.tags.Environment}`,
       TracingConfig: {
         Mode: 'Active',
       },
@@ -106,15 +92,7 @@ describe('AWS X-Ray Tracing', () => {
 
   test('Audio Processor has X-Ray tracing enabled', () => {
     template.hasResourceProperties('AWS::Lambda::Function', {
-      FunctionName: {
-        'Fn::Join': [
-          '',
-          [
-            'VocalShield-AudioProcessor-',
-            devConfig.tags.Environment,
-          ],
-        ],
-      },
+      FunctionName: `MACHER-AudioProcessor-${devConfig.tags.Environment}`,
       TracingConfig: {
         Mode: 'Active',
       },
@@ -123,15 +101,7 @@ describe('AWS X-Ray Tracing', () => {
 
   test('Investigation Handler has X-Ray tracing enabled', () => {
     template.hasResourceProperties('AWS::Lambda::Function', {
-      FunctionName: {
-        'Fn::Join': [
-          '',
-          [
-            'VocalShield-InvestigationHandler-',
-            devConfig.tags.Environment,
-          ],
-        ],
-      },
+      FunctionName: `MACHER-InvestigationHandler-${devConfig.tags.Environment}`,
       TracingConfig: {
         Mode: 'Active',
       },

@@ -25,7 +25,7 @@ describe('Property 11: Secrets Not Exposed', () => {
    * Tests across different environments to ensure secrets are never exposed
    */
   const environmentConfigArbitrary = fc.record({
-    stackName: fc.constantFrom('VocalShield-dev', 'VocalShield-staging', 'VocalShield-prod'),
+    stackName: fc.constantFrom('MACHER-dev', 'MACHER-staging', 'MACHER-prod'),
     environment: fc.constantFrom('dev', 'staging', 'production'),
     region: fc.constantFrom('us-east-1', 'us-west-2', 'eu-west-1'),
     vpcCidr: fc.constant('10.0.0.0/16'),
@@ -64,10 +64,10 @@ describe('Property 11: Secrets Not Exposed', () => {
     budgetAmount: fc.constant(10),
     budgetAlertThresholds: fc.constant([80, 100]),
     tags: fc.constant({
-      Project: 'VocalShield',
+      Project: 'MACHER',
       Environment: 'dev',
       ManagedBy: 'CDK',
-      CostCenter: 'VocalShield-Infrastructure',
+      CostCenter: 'MACHER-Infrastructure',
     }),
   }) as fc.Arbitrary<EnvironmentConfig>;
 
@@ -93,8 +93,8 @@ describe('Property 11: Secrets Not Exposed', () => {
   const SAFE_PATTERNS = [
     /arn:aws:secretsmanager:/,
     /secretsmanager\.Secret/,
-    /vocalshield\/api-keys/,
-    /vocalshield\/config/,
+    /macher\/api-keys/,
+    /macher\/config/,
   ];
 
   /**
@@ -129,6 +129,8 @@ describe('Property 11: Secrets Not Exposed', () => {
       });
     } else if (obj && typeof obj === 'object') {
       Object.keys(obj).forEach(key => {
+        // Ref and Fn::GetAtt point at a resource by its template name, not its value
+        if (key === 'Ref' || key === 'Fn::GetAtt') return;
         findings.push(...findSecretsInObject(obj[key], path ? `${path}.${key}` : key));
       });
     }
@@ -427,7 +429,11 @@ describe('Property 11: Secrets Not Exposed', () => {
             expect(tagsStr).not.toContain('PLACEHOLDER_INTEGRATION_KEY');
             
             // Verify each tag
-            tags.forEach((tag: any) => {
+            // API Gateway v2 lists tags as a plain object
+            const tagList = Array.isArray(tags)
+              ? tags
+              : Object.entries(tags).map(([Key, Value]) => ({ Key, Value }));
+            tagList.forEach((tag: any) => {
               if (tag.Key && tag.Value) {
                 expect(typeof tag.Value).toBe('string');
                 expect(tag.Value).not.toMatch(/PLACEHOLDER_ML_API_KEY/);

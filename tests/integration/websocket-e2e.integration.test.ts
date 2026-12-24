@@ -15,8 +15,8 @@
  * 8. Tear down test stack
  */
 
-import * as AWS from 'aws-sdk';
-import * as WebSocket from 'ws';
+import { CloudFormationClient, DescribeStacksCommand } from '@aws-sdk/client-cloudformation';
+import WebSocket from 'ws';
 import { DynamoDBClient, QueryCommand, ScanCommand } from '@aws-sdk/client-dynamodb';
 import { CloudWatchLogsClient, FilterLogEventsCommand } from '@aws-sdk/client-cloudwatch-logs';
 import { EventBridgeClient, PutEventsCommand } from '@aws-sdk/client-eventbridge';
@@ -45,12 +45,12 @@ describe('WebSocket End-to-End Integration Test', () => {
 
   beforeAll(async () => {
     // Get stack outputs
-    const cloudformation = new AWS.CloudFormation({ region: AWS_REGION });
+    const cloudformation = new CloudFormationClient({ region: AWS_REGION });
     
     try {
-      const stackResponse = await cloudformation.describeStacks({
-        StackName: STACK_NAME
-      }).promise();
+      const stackResponse = await cloudformation.send(
+        new DescribeStacksCommand({ StackName: STACK_NAME })
+      );
       
       const outputs = stackResponse.Stacks?.[0]?.Outputs || [];
       
@@ -276,7 +276,7 @@ describe('WebSocket End-to-End Integration Test', () => {
           }
         });
 
-        const response = await dynamoClient.send(dynamoClient);
+        const response = await dynamoClient.send(scanCommand);
         
         if (response.Items && response.Items.length > 0) {
           const connection = response.Items[0];

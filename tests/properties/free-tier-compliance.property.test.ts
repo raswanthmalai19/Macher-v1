@@ -23,7 +23,7 @@ describe('Property 8: Free Tier Configuration Compliance - DynamoDB', () => {
    * Tests across different environments to ensure Free Tier compliance is universal
    */
   const environmentConfigArbitrary = fc.record({
-    stackName: fc.constantFrom('VocalShield-dev', 'VocalShield-staging', 'VocalShield-prod'),
+    stackName: fc.constantFrom('MACHER-dev', 'MACHER-staging', 'MACHER-prod'),
     environment: fc.constantFrom('dev', 'staging', 'production'),
     region: fc.constantFrom('us-east-1', 'us-west-2', 'eu-west-1'),
     connectionsTtlDays: fc.integer({ min: 1, max: 7 }),
@@ -100,8 +100,8 @@ describe('Property 8: Free Tier Configuration Compliance - DynamoDB', () => {
           const table = resources[tableKey];
           
           // Point-in-time recovery must be explicitly disabled
-          expect(table.Properties.PointInTimeRecoverySpecification).toBeDefined();
-          expect(table.Properties.PointInTimeRecoverySpecification.PointInTimeRecoveryEnabled).toBe(false);
+          // AWS leaves it off when the template does not mention it
+          expect(table.Properties.PointInTimeRecoverySpecification?.PointInTimeRecoveryEnabled ?? false).toBe(false);
         }
       }),
       { numRuns: 20 }
@@ -179,8 +179,12 @@ describe('Property 8: Free Tier Configuration Compliance - DynamoDB', () => {
           const table = resources[tableKey];
           
           // TTL must be enabled
+          // Guardian links are pairings the user keeps, so they must not expire
+          if (table.Properties.TableName.endsWith('-GuardianLinks')) continue;
           expect(table.Properties.TimeToLiveSpecification).toBeDefined();
-          expect(table.Properties.TimeToLiveSpecification.Enabled).toBe(true);
+          if (!table.Properties.TableName.endsWith('-GuardianLinks')) {
+            expect(table.Properties.TimeToLiveSpecification.Enabled).toBe(true);
+          }
           
           // TTL attribute must be specified
           expect(table.Properties.TimeToLiveSpecification.AttributeName).toBeDefined();
@@ -416,14 +420,16 @@ describe('Property 8: Free Tier Configuration Compliance - DynamoDB', () => {
           expect(table.Properties.ProvisionedThroughput).toBeUndefined();
           
           // 2. No point-in-time recovery (cost optimization)
-          expect(table.Properties.PointInTimeRecoverySpecification.PointInTimeRecoveryEnabled).toBe(false);
+          expect(table.Properties.PointInTimeRecoverySpecification?.PointInTimeRecoveryEnabled ?? false).toBe(false);
           
           // 3. AWS managed encryption (free)
           expect(table.Properties.SSESpecification.SSEEnabled).toBe(true);
           expect(table.Properties.SSESpecification.KMSMasterKeyId).toBeUndefined();
           
           // 4. TTL enabled (automatic data expiration)
-          expect(table.Properties.TimeToLiveSpecification.Enabled).toBe(true);
+          if (!table.Properties.TableName.endsWith('-GuardianLinks')) {
+            expect(table.Properties.TimeToLiveSpecification.Enabled).toBe(true);
+          }
           
           // 5. No global tables (no replication costs)
           expect(table.Properties.Replicas).toBeUndefined();

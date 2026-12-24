@@ -247,7 +247,7 @@ describe('DynamoDbTablesConstruct', () => {
         Tags: Match.arrayWith([
           {
             Key: 'TTL',
-            Value: `${devConfig.connectionsTtlDays} days`,
+            Value: '24 hours',
           },
         ]),
       });
@@ -347,18 +347,18 @@ describe('DynamoDbTablesConstruct', () => {
       });
     });
 
-    test('Metadata Table has correct partition key (sessionId)', () => {
+    test('Metadata Table has correct partition key (callSessionId)', () => {
       template.hasResourceProperties('AWS::DynamoDB::Table', {
         TableName: `${devConfig.stackName}-Metadata`,
         KeySchema: Match.arrayWith([
           {
-            AttributeName: 'sessionId',
+            AttributeName: 'callSessionId',
             KeyType: 'HASH',
           },
         ]),
         AttributeDefinitions: Match.arrayWith([
           {
-            AttributeName: 'sessionId',
+            AttributeName: 'callSessionId',
             AttributeType: 'S',
           },
         ]),
@@ -602,7 +602,7 @@ describe('DynamoDbTablesConstruct', () => {
         Tags: Match.arrayWith([
           {
             Key: 'DataType',
-            Value: 'SessionMetadata',
+            Value: 'CallMetadata',
           },
         ]),
       });
@@ -614,7 +614,7 @@ describe('DynamoDbTablesConstruct', () => {
         Tags: Match.arrayWith([
           {
             Key: 'TTL',
-            Value: `${devConfig.metadataTtlDays} days`,
+            Value: '24 hours',
           },
         ]),
       });

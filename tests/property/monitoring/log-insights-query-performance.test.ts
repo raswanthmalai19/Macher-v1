@@ -19,7 +19,14 @@ import {
 } from '../../../lib/monitoring/log-insights-query-manager';
 
 // Mock AWS SDK
-jest.mock('@aws-sdk/client-cloudwatch-logs');
+jest.mock('@aws-sdk/client-cloudwatch-logs', () => {
+  // Automatic mocks forget what a command was built with; keep it so tests can check it
+  const mocked = jest.createMockFromModule<Record<string, any>>('@aws-sdk/client-cloudwatch-logs');
+  for (const [name, value] of Object.entries(mocked)) {
+    if (name.endsWith('Command')) value.mockImplementation(function (this: any, input: unknown) { this.input = input; });
+  }
+  return mocked;
+});
 
 describe('Property 33: Log Insights Query Performance', () => {
   let mockSend: jest.Mock;
@@ -54,8 +61,8 @@ describe('Property 33: Log Insights Query Performance', () => {
           fc.constantFrom(
             'error-analysis',
             'latency-analysis',
-            'user-activity-analysis',
-            'security-event-analysis'
+            'user-activity',
+            'security-events'
           ),
           // Generate random 24-hour time ranges
           fc.date({ min: new Date('2024-01-01'), max: new Date('2024-12-31') }).map(startDate => {
@@ -68,7 +75,7 @@ describe('Property 33: Log Insights Query Performance', () => {
           // Generate random query execution time (in milliseconds)
           fc.integer({ min: 100, max: 5000 }), // 0.1s to 5s (well within 30s limit)
           async (queryName, timeRange, executionTimeMs) => {
-            const manager = new LogInsightsQueryManager('us-east-1');
+            const manager = new LogInsightsQueryManager({ pollInterval: 5 });
             
             // Calculate number of polls needed based on execution time
             const pollInterval = 500; // 500ms per poll
@@ -130,15 +137,15 @@ describe('Property 33: Log Insights Query Performance', () => {
    * Queries that exceed 30 seconds should timeout with an appropriate error.
    */
   test(
-    'queries that exceed 30 seconds timeout with error',
+    'queries that pass the time limit stop with an error',
     async () => {
       await fc.assert(
         fc.asyncProperty(
           fc.constantFrom(
             'error-analysis',
             'latency-analysis',
-            'user-activity-analysis',
-            'security-event-analysis'
+            'user-activity',
+            'security-events'
           ),
           fc.date({ min: new Date('2024-01-01'), max: new Date('2024-12-31') }).map(startDate => {
             const endDate = new Date(startDate.getTime() + 24 * 60 * 60 * 1000);
@@ -148,7 +155,7 @@ describe('Property 33: Log Insights Query Performance', () => {
             } as TimeRange;
           }),
           async (queryName, timeRange) => {
-            const manager = new LogInsightsQueryManager('us-east-1');
+            const manager = new LogInsightsQueryManager({ queryTimeout: 40, pollInterval: 5 });
             
             // Mock StartQuery response
             mockSend.mockResolvedValueOnce({ queryId: `query-timeout-${Date.now()}` });
@@ -161,7 +168,7 @@ describe('Property 33: Log Insights Query Performance', () => {
             // Verify that the query times out with appropriate error
             await expect(
               manager.executeSavedQuery(queryName, timeRange)
-            ).rejects.toThrow('Query timeout: exceeded maximum wait time of 30 seconds');
+            ).rejects.toThrow('Query timeout after 40ms');
           }
         ),
         { numRuns: 20 } // Reduced runs since each test takes 30+ seconds
@@ -181,7 +188,7 @@ describe('Property 33: Log Insights Query Performance', () => {
     async () => {
       await fc.assert(
         fc.asyncProperty(
-          fc.constantFrom('error-analysis', 'user-activity-analysis'),
+          fc.constantFrom('error-analysis', 'user-activity'),
           fc.date({ min: new Date('2024-01-01'), max: new Date('2024-12-31') }).map(startDate => {
             const endDate = new Date(startDate.getTime() + 24 * 60 * 60 * 1000);
             return {
@@ -192,7 +199,7 @@ describe('Property 33: Log Insights Query Performance', () => {
           fc.integer({ min: 0, max: 1000 }), // Number of result records (reduced for performance)
           fc.integer({ min: 1000, max: 5000 }), // Execution time (reduced for performance)
           async (queryName, timeRange, numRecords, executionTime) => {
-            const manager = new LogInsightsQueryManager('us-east-1');
+            const manager = new LogInsightsQueryManager({ pollInterval: 5 });
             
             // Generate mock results
             const results = Array.from({ length: numRecords }, (_, i) => [

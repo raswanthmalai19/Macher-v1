@@ -1,5 +1,4 @@
 import * as fc from 'fast-check';
-import { handler } from '../../lambda/connect/index';
 import { mockClient } from 'aws-sdk-client-mock';
 import { DynamoDBDocumentClient, PutCommand } from '@aws-sdk/lib-dynamodb';
 import { SecretsManagerClient, GetSecretValueCommand } from '@aws-sdk/client-secrets-manager';
@@ -32,10 +31,15 @@ describe('Property 35: API Key Authentication Enforcement', () => {
   const VALID_API_KEY = 'valid-test-api-key-12345678901234567890';
   const TABLE_NAME = 'test-connections-table';
 
-  beforeAll(() => {
+  let handler: typeof import('../../lambda/connect/index').handler;
+
+  beforeAll(async () => {
     // Set environment variables once for all tests
     process.env.CONNECTIONS_TABLE_NAME = TABLE_NAME;
     process.env.API_KEYS_SECRET_NAME = 'test/api-keys';
+
+    // The handler reads these settings when it loads, so load it afterwards
+    ({ handler } = await import('../../lambda/connect/index'));
 
     // Mock Secrets Manager to always return the valid API key
     // Use .callsFake() to ensure it works for every call, not just once
@@ -174,6 +178,7 @@ describe('Property 35: API Key Authentication Enforcement', () => {
           userId: fc.option(fc.uuid()),
         }),
         async ({ connectionId, callSessionId, userId }) => {
+          ddbMock.resetHistory();
           // Create event with valid API key
           const event: any = {
             requestContext: {

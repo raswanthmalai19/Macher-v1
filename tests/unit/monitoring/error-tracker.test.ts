@@ -145,7 +145,7 @@ describe('ErrorTracker', () => {
       await errorTracker.trackError(error, context);
 
       expect(mockMetricPublisher.publishMetric).toHaveBeenCalledWith(
-        'VocalShield/Errors',
+        'MACHER/Errors',
         'ErrorCount',
         1,
         MetricUnit.Count,
@@ -156,7 +156,7 @@ describe('ErrorTracker', () => {
       );
 
       expect(mockMetricPublisher.publishMetric).toHaveBeenCalledWith(
-        'VocalShield/Errors',
+        'MACHER/Errors',
         'TotalErrors',
         1,
         MetricUnit.Count,
@@ -194,7 +194,7 @@ describe('ErrorTracker', () => {
         component: 'AuthLambda',
         operation: 'authenticateUser',
         requestId: 'req-123',
-        functionName: 'vocalshield-auth',
+        functionName: 'macher-auth',
         functionVersion: '$LATEST',
       };
 
@@ -208,7 +208,7 @@ describe('ErrorTracker', () => {
           operation: 'authenticateUser',
           requestId: 'req-123',
           metadata: expect.objectContaining({
-            functionName: 'vocalshield-auth',
+            functionName: 'macher-auth',
             functionVersion: '$LATEST',
             errorCategory: ErrorCategory.SERVICE,
           }),
@@ -220,13 +220,13 @@ describe('ErrorTracker', () => {
       const error = new Error('Lambda timeout');
       const context = {
         component: 'ProcessorLambda',
-        functionName: 'vocalshield-processor',
+        functionName: 'macher-processor',
       };
 
       await errorTracker.trackLambdaError(error, context);
 
       expect(mockMetricPublisher.publishMetric).toHaveBeenCalledWith(
-        'VocalShield/Errors',
+        'MACHER/Errors',
         'ErrorCount',
         1,
         MetricUnit.Count,
@@ -284,7 +284,7 @@ describe('ErrorTracker', () => {
       await errorTracker.trackAPIGatewayError(error, context);
 
       expect(mockMetricPublisher.publishMetric).toHaveBeenCalledWith(
-        'VocalShield/Errors',
+        'MACHER/Errors',
         'ErrorCount',
         1,
         MetricUnit.Count,
@@ -303,7 +303,7 @@ describe('ErrorTracker', () => {
         component: 'DataLayer',
         operation: 'updateUserRecord',
         requestId: 'req-789',
-        tableName: 'VocalShield-Users',
+        tableName: 'MACHER-Users',
         operationType: 'UpdateItem' as const,
         itemKey: { userId: 'user-123' },
       };
@@ -318,7 +318,7 @@ describe('ErrorTracker', () => {
           operation: 'updateUserRecord',
           requestId: 'req-789',
           metadata: expect.objectContaining({
-            tableName: 'VocalShield-Users',
+            tableName: 'MACHER-Users',
             operationType: 'UpdateItem',
             itemKey: { userId: 'user-123' },
             errorCategory: ErrorCategory.SERVICE,
@@ -331,14 +331,14 @@ describe('ErrorTracker', () => {
       const error = new Error('ProvisionedThroughputExceededException');
       const context = {
         component: 'DataLayer',
-        tableName: 'VocalShield-Sessions',
+        tableName: 'MACHER-Sessions',
         operationType: 'PutItem' as const,
       };
 
       await errorTracker.trackDynamoDBError(error, context);
 
       expect(mockMetricPublisher.publishMetric).toHaveBeenCalledWith(
-        'VocalShield/Errors',
+        'MACHER/Errors',
         'ErrorCount',
         1,
         MetricUnit.Count,
@@ -353,14 +353,14 @@ describe('ErrorTracker', () => {
       const error = new Error('ResourceNotFoundException');
       const context = {
         component: 'DataLayer',
-        tableName: 'VocalShield-Users',
+        tableName: 'MACHER-Users',
         operationType: 'GetItem' as const,
       };
 
       await errorTracker.trackDynamoDBError(error, context);
 
       expect(mockMetricPublisher.publishMetric).toHaveBeenCalledWith(
-        'VocalShield/Errors',
+        'MACHER/Errors',
         'ErrorCount',
         1,
         MetricUnit.Count,

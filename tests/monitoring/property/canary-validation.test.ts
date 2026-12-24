@@ -7,7 +7,6 @@
  * Validates: Requirements 11.5, 11.6
  */
 
-import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import {
   CanarySuccessTracker,

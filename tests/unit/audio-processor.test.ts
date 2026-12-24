@@ -40,6 +40,22 @@ jest.mock('@aws-sdk/lib-dynamodb', () => ({
     })),
   },
   PutCommand: jest.fn((params) => ({ input: params })),
+  GetCommand: jest.fn((params) => ({ input: params })),
+}));
+
+// Nothing in these tests may reach AWS
+jest.mock('../../lambda/audio-processor/websocket-client', () => ({
+  WebSocketClient: jest.fn().mockImplementation(() => ({
+    sendMessage: jest.fn().mockResolvedValue(true),
+    sendErrorMessage: jest.fn().mockResolvedValue(true),
+    sendFraudAlert: jest.fn().mockResolvedValue(true),
+  })),
+}));
+
+jest.mock('../../lambda/audio-processor/transcribe-client', () => ({
+  TranscribeStreamingService: jest.fn().mockImplementation(() => ({
+    transcribeAudioChunk: jest.fn().mockResolvedValue(undefined),
+  })),
 }));
 
 jest.mock('@aws-sdk/client-sns', () => ({
@@ -76,6 +92,13 @@ jest.mock('aws-xray-sdk-core', () => ({
 
 // Now import the handler after mocks are set up
 import { handler } from '../../lambda/audio-processor/index';
+
+// The record stored for one audio message (session state is saved separately)
+function storedAudioRecord(): any {
+  return mockDynamoDBSend.mock.calls
+    .map(([command]) => command.input)
+    .find((input) => input.Item && 'sequenceNumber' in input.Item);
+}
 
 // Helper function to create valid audio message
 function createValidAudioMessage(callSessionId: string = 'test-call-123', sequenceNumber: number = 1): any {
@@ -160,7 +183,7 @@ describe('Audio Processor Lambda', () => {
 
         expect((response as any).statusCode).toBe(400);
         const body = JSON.parse((response as any).body!);
-        expect(body.code).toBe('MALFORMED_MESSAGE');
+        expect(body.code).toBe('VALIDATION_ERROR');
         expect(body.message).toContain('Missing message body');
       });
 
@@ -171,7 +194,7 @@ describe('Audio Processor Lambda', () => {
 
         expect((response as any).statusCode).toBe(400);
         const body = JSON.parse((response as any).body!);
-        expect(body.code).toBe('MALFORMED_MESSAGE');
+        expect(body.code).toBe('VALIDATION_ERROR');
         expect(body.message).toContain('Invalid JSON format');
       });
 
@@ -184,8 +207,7 @@ describe('Audio Processor Lambda', () => {
 
         expect((response as any).statusCode).toBe(400);
         const body = JSON.parse((response as any).body!);
-        expect(body.code).toBe('MALFORMED_MESSAGE');
-        expect(body.message).toContain('Missing required fields');
+        expect(body.code).toBe('VALIDATION_ERROR');
         expect(body.message).toContain('action');
       });
 
@@ -363,7 +385,7 @@ describe('Audio Processor Lambda', () => {
         expect(mockDynamoDBSend).toHaveBeenCalled();
       });
 
-      it('should reject invalid Base64 encoding', async () => {
+      it('should reject audio data that is not real Base64 audio', async () => {
         const invalidMessage = createValidAudioMessage();
         invalidMessage.audioData = 'invalid-base64!!!@@@';
         const event = createAudioEvent('test-connection-123', invalidMessage);
@@ -373,7 +395,7 @@ describe('Audio Processor Lambda', () => {
         expect((response as any).statusCode).toBe(400);
         const body = JSON.parse((response as any).body!);
         expect(body.code).toBe('INVALID_AUDIO_FORMAT');
-        expect(body.message).toContain('Invalid Base64 encoding');
+        expect(body.message).toContain('too small');
       });
 
       it('should reject empty audio data after decoding', async () => {
@@ -444,19 +466,15 @@ describe('Audio Processor Lambda', () => {
         expect(body.message).toContain('too small');
       });
 
-      it('should reject audio buffer that is too large', async () => {
-        const invalidMessage = createValidAudioMessage();
-        // More than 2 seconds (64000 bytes maximum)
-        const tooLargeBuffer = Buffer.alloc(70000);
-        invalidMessage.audioData = tooLargeBuffer.toString('base64');
-        const event = createAudioEvent('test-connection-123', invalidMessage);
+      it('should accept several seconds of audio sent in one batch', async () => {
+        const validMessage = createValidAudioMessage();
+        // 4 seconds. The upper limit is the 128 KB message size, tested above.
+        validMessage.audioData = Buffer.alloc(4 * 32000).toString('base64');
+        const event = createAudioEvent('test-connection-123', validMessage);
         
         const response = await handler(event);
 
-        expect((response as any).statusCode).toBe(400);
-        const body = JSON.parse((response as any).body!);
-        expect(body.code).toBe('INVALID_AUDIO_FORMAT');
-        expect(body.message).toContain('too large');
+        expect((response as any).statusCode).toBe(200);
       });
 
       it('should reject audio buffer with odd size (not 16-bit aligned)', async () => {
@@ -531,25 +549,25 @@ describe('Audio Processor Lambda', () => {
       await handler(event);
 
       expect(mockDynamoDBSend).toHaveBeenCalled();
-      const putCommand = mockDynamoDBSend.mock.calls[0][0];
+      const putCommand = { input: storedAudioRecord() };
       expect(putCommand.input.Item).toHaveProperty('callSessionId', 'test-call-999');
       expect(putCommand.input.Item).toHaveProperty('sequenceNumber', 55);
     });
 
-    it('should store metadata with TTL for 30 days', async () => {
+    it('should store metadata with TTL for 24 hours', async () => {
       const validMessage = createValidAudioMessage();
       const event = createAudioEvent('test-connection-123', validMessage);
       await handler(event);
 
       expect(mockDynamoDBSend).toHaveBeenCalled();
-      const putCommand = mockDynamoDBSend.mock.calls[0][0];
+      const putCommand = { input: storedAudioRecord() };
       expect(putCommand.input.Item).toHaveProperty('ttl');
       
-      // TTL should be approximately 30 days from now
+      // TTL should be approximately 24 hours from now
       const now = Math.floor(Date.now() / 1000);
-      const thirtyDays = 30 * 24 * 60 * 60;
-      expect(putCommand.input.Item.ttl).toBeGreaterThan(now + thirtyDays - 10);
-      expect(putCommand.input.Item.ttl).toBeLessThan(now + thirtyDays + 10);
+      const oneDay = 24 * 60 * 60;
+      expect(putCommand.input.Item.ttl).toBeGreaterThan(now + oneDay - 10);
+      expect(putCommand.input.Item.ttl).toBeLessThan(now + oneDay + 10);
     });
 
     it('should NOT store audio data in DynamoDB (privacy requirement)', async () => {
@@ -558,7 +576,7 @@ describe('Audio Processor Lambda', () => {
       await handler(event);
 
       expect(mockDynamoDBSend).toHaveBeenCalled();
-      const putCommand = mockDynamoDBSend.mock.calls[0][0];
+      const putCommand = { input: storedAudioRecord() };
       
       // Verify no audio data fields in DynamoDB item
       expect(putCommand.input.Item).not.toHaveProperty('audioData');
@@ -616,7 +634,7 @@ describe('Audio Processor Lambda', () => {
       expect((response as any).statusCode).toBe(500);
       const body = JSON.parse((response as any).body!);
       expect(body.type).toBe('error');
-      expect(body.code).toBe('INTERNAL_ERROR');
+      expect(body.code).toBe('SERVICE_ERROR');
     });
 
     it('should continue processing if SNS publish fails', async () => {

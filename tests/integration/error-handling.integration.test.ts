@@ -11,8 +11,8 @@
  * 4. DynamoDB failure handling
  */
 
-import * as WebSocket from 'ws';
-import * as AWS from 'aws-sdk';
+import WebSocket from 'ws';
+import { CloudFormationClient, DescribeStacksCommand } from '@aws-sdk/client-cloudformation';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 
 // Test configuration
@@ -27,12 +27,12 @@ describe('Error Handling Integration Test', () => {
 
   beforeAll(async () => {
     // Get stack outputs
-    const cloudformation = new AWS.CloudFormation({ region: AWS_REGION });
+    const cloudformation = new CloudFormationClient({ region: AWS_REGION });
     
     try {
-      const stackResponse = await cloudformation.describeStacks({
-        StackName: STACK_NAME
-      }).promise();
+      const stackResponse = await cloudformation.send(
+        new DescribeStacksCommand({ StackName: STACK_NAME })
+      );
       
       const outputs = stackResponse.Stacks?.[0]?.Outputs || [];
       websocketEndpoint = outputs.find(o => o.OutputKey === 'WebSocketApiEndpoint')?.OutputValue || '';

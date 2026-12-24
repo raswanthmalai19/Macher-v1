@@ -5,13 +5,19 @@
  */
 
 import * as fc from 'fast-check';
+import { execSync } from 'child_process';
 import { BlueGreenManager } from '../../../pipeline/deploy/BlueGreenManager';
 
-describe('Blue-Green Deployment Property Tests', () => {
-  let blueGreenManager: BlueGreenManager;
+// Nothing in this file may run a real command
+jest.mock('child_process', () => ({ execSync: jest.fn() }));
 
+jest.mock('../../../pipeline/logger', () => ({
+  logger: { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: jest.fn() },
+}));
+
+describe('Blue-Green Deployment Property Tests', () => {
   beforeEach(() => {
-    blueGreenManager = new BlueGreenManager('production', 'us-east-1');
+    (execSync as unknown as jest.Mock).mockReset().mockReturnValue('');
   });
 
   /**
@@ -19,31 +25,17 @@ describe('Blue-Green Deployment Property Tests', () => {
    * Validates: Requirements 13.1
    */
   describe('Property 54: Green environment creation', () => {
-    test('green environment should be isolated from blue environment', () => {
-      fc.assert(
-        fc.property(
-          fc.record({
-            blueStackName: fc.string({ minLength: 5, maxLength: 50 }),
-            greenStackName: fc.string({ minLength: 5, maxLength: 50 }),
-          }).filter(data => data.blueStackName !== data.greenStackName),
-          (data) => {
-            const blueEnv = {
-              stackName: data.blueStackName,
-              resources: ['lambda-1', 'api-1', 'db-1'],
-            };
+    test('green environment should never reuse the blue stack name', async () => {
+      await fc.assert(
+        fc.asyncProperty(fc.stringMatching(/^[A-Za-z][A-Za-z0-9-]{4,40}$/), async (blueStackName) => {
+          const green = await new BlueGreenManager().createGreenEnvironment({
+            stackName: blueStackName,
+            environment: 'production',
+            version: 'v1.0.0',
+          });
 
-            const greenEnv = {
-              stackName: data.greenStackName,
-              resources: ['lambda-2', 'api-2', 'db-2'],
-            };
-
-            // Green and blue should have different stack names
-            expect(greenEnv.stackName).not.toBe(blueEnv.stackName);
-            
-            // Green should have its own resources
-            expect(greenEnv.resources).not.toEqual(blueEnv.resources);
-          }
-        ),
+          expect(green.stackName).not.toBe(blueStackName);
+        }),
         { numRuns: 100 }
       );
     });
@@ -54,25 +46,24 @@ describe('Blue-Green Deployment Property Tests', () => {
    * Validates: Requirements 13.4
    */
   describe('Property 57: Automatic rollback on errors', () => {
-    test('deployment should rollback if error rate exceeds threshold', () => {
+    test('metrics should call for a rollback exactly when a threshold is passed', () => {
       fc.assert(
         fc.property(
-          fc.float({ min: 0, max: 100 }),
-          fc.float({ min: 0, max: 10 }),
-          (errorRate, threshold) => {
-            const shouldRollback = errorRate > threshold;
-            const metrics = {
-              errorRate,
-              threshold,
-            };
+          fc.double({ min: 0, max: 100, noNaN: true }),
+          fc.double({ min: 0, max: 10, noNaN: true }),
+          fc.integer({ min: 0, max: 5000 }),
+          fc.integer({ min: 1, max: 5000 }),
+          (errorRate, errorThreshold, latencyP99, latencyThreshold) => {
+            const manager = new BlueGreenManager(10, errorThreshold, latencyThreshold);
 
-            const decision = blueGreenManager.shouldRollback(metrics);
-
-            if (shouldRollback) {
-              expect(decision).toBe(true);
-            } else {
-              expect(decision).toBe(false);
-            }
+            expect(
+              manager.metricsExceedThresholds({
+                errorRate,
+                latencyP99,
+                requestCount: 100,
+                timestamp: new Date(),
+              })
+            ).toBe(errorRate > errorThreshold || latencyP99 > latencyThreshold);
           }
         ),
         { numRuns: 100 }

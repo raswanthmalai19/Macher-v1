@@ -77,7 +77,7 @@ describe('SlackWebhookLambdaConstruct', () => {
       template.hasResourceProperties('AWS::Lambda::Function', {
         Environment: {
           Variables: {
-            SLACK_WEBHOOK_SECRET_NAME: 'vocalshield/slack-webhook-url',
+            SLACK_WEBHOOK_SECRET_NAME: 'macher/slack-webhook-url',
             ENVIRONMENT: 'dev',
           },
         },
@@ -96,7 +96,7 @@ describe('SlackWebhookLambdaConstruct', () => {
 
       // Verify DLQ exists
       template.hasResourceProperties('AWS::SQS::Queue', {
-        QueueName: 'VocalShield-SlackWebhook-DLQ-dev',
+        QueueName: 'MACHER-SlackWebhook-DLQ-dev',
         MessageRetentionPeriod: 1209600, // 14 days in seconds
       });
 
@@ -182,7 +182,7 @@ describe('SlackWebhookLambdaConstruct', () => {
                   '',
                   Match.arrayWith([
                     Match.stringLikeRegexp('arn:aws:secretsmanager:'),
-                    Match.stringLikeRegexp(':secret:vocalshield/slack-webhook-url-'),
+                    Match.stringLikeRegexp(':secret:macher/slack-webhook-url-'),
                   ]),
                 ],
               },

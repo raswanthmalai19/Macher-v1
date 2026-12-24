@@ -92,7 +92,7 @@ describe('Property 19: Brute Force Detection', () => {
           const metricCalls = mockMetricPublisher.publishMetric.mock.calls;
           const bruteForceMetricPublished = metricCalls.some(
             call =>
-              call[0] === 'VocalShield/Security' &&
+              call[0] === 'MACHER/Security' &&
               call[1] === 'BruteForceAttacks' &&
               call[2] === 1
           );
@@ -158,7 +158,7 @@ describe('Property 19: Brute Force Detection', () => {
           const metricCalls = mockMetricPublisher.publishMetric.mock.calls;
           const bruteForceMetricPublished = metricCalls.some(
             call =>
-              call[0] === 'VocalShield/Security' &&
+              call[0] === 'MACHER/Security' &&
               call[1] === 'BruteForceAttacks'
           );
 
@@ -349,7 +349,7 @@ describe('Property 19: Brute Force Detection', () => {
           const metricCalls = mockMetricPublisher.publishMetric.mock.calls;
           const bruteForceMetricCount = metricCalls.filter(
             call =>
-              call[0] === 'VocalShield/Security' &&
+              call[0] === 'MACHER/Security' &&
               call[1] === 'BruteForceAttacks'
           ).length;
 
@@ -418,7 +418,7 @@ describe('Property 19: Brute Force Detection', () => {
           const metricCalls = mockMetricPublisher.publishMetric.mock.calls;
           const bruteForceMetricCall = metricCalls.find(
             call =>
-              call[0] === 'VocalShield/Security' &&
+              call[0] === 'MACHER/Security' &&
               call[1] === 'BruteForceAttacks'
           );
 
@@ -426,7 +426,7 @@ describe('Property 19: Brute Force Detection', () => {
 
           if (bruteForceMetricCall) {
             // Verify metric parameters
-            expect(bruteForceMetricCall[0]).toBe('VocalShield/Security');
+            expect(bruteForceMetricCall[0]).toBe('MACHER/Security');
             expect(bruteForceMetricCall[1]).toBe('BruteForceAttacks');
             expect(bruteForceMetricCall[2]).toBe(1);
             expect(bruteForceMetricCall[3]).toBeDefined(); // MetricUnit

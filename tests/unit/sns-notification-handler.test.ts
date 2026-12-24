@@ -19,7 +19,7 @@ describe('SNSNotificationHandler - Notification Formatting', () => {
       const currentValue = 15.5;
       const threshold = 5.0;
       const severity = 'critical';
-      const dashboardName = 'VocalShield-System-Overview';
+      const dashboardName = 'MACHER-System-Overview';
       const region = 'us-east-1';
 
       const message = SNSNotificationHandler.createNotificationFromAlarm(
@@ -316,11 +316,11 @@ describe('SNSNotificationHandler - Notification Formatting', () => {
 
     it('should include dashboard name in URL', () => {
       const dashboardNames = [
-        'VocalShield-System-Overview',
-        'VocalShield-Performance',
-        'VocalShield-Errors',
-        'VocalShield-Security',
-        'VocalShield-Costs',
+        'MACHER-System-Overview',
+        'MACHER-Performance',
+        'MACHER-Errors',
+        'MACHER-Security',
+        'MACHER-Costs',
       ];
 
       dashboardNames.forEach(dashboardName => {

@@ -22,13 +22,20 @@ import {
 import { SNSClient, PublishCommand } from '@aws-sdk/client-sns';
 
 // Mock AWS SDK clients
-jest.mock('@aws-sdk/client-cloudwatch');
+jest.mock('@aws-sdk/client-cloudwatch', () => {
+  // Automatic mocks forget what a command was built with; keep it so tests can check it
+  const mocked = jest.createMockFromModule<Record<string, any>>('@aws-sdk/client-cloudwatch');
+  for (const [name, value] of Object.entries(mocked)) {
+    if (name.endsWith('Command')) value.mockImplementation(function (this: any, input: unknown) { this.input = input; });
+  }
+  return mocked;
+});
 jest.mock('@aws-sdk/client-sns');
 
 describe('Alerting Pipeline Integration Tests', () => {
   const testRegion = 'us-east-1';
-  const testTopicArn = 'arn:aws:sns:us-east-1:123456789012:VocalShield-Critical-Alerts';
-  const testDashboardName = 'VocalShield-System-Overview';
+  const testTopicArn = 'arn:aws:sns:us-east-1:123456789012:MACHER-Critical-Alerts';
+  const testDashboardName = 'MACHER-System-Overview';
 
   let mockCloudWatchSend: jest.Mock;
   let mockSNSSend: jest.Mock;
@@ -75,7 +82,7 @@ describe('Alerting Pipeline Integration Tests', () => {
       const alarmManager = new AlarmManager({ region: testRegion });
 
       await alarmManager.createApiGateway5xxAlarm(
-        'VocalShieldAPI',
+        'MACHERAPI',
         testTopicArn,
         'dev'
       );
@@ -149,7 +156,7 @@ describe('Alerting Pipeline Integration Tests', () => {
       });
 
       const message = SNSNotificationHandler.createNotificationFromAlarm(
-        'VocalShield-dev-Lambda-AudioProcessor-Errors',
+        'MACHER-dev-Lambda-AudioProcessor-Errors',
         'Lambda function AudioProcessor error rate exceeds 5%',
         'Errors',
         10,
@@ -161,7 +168,7 @@ describe('Alerting Pipeline Integration Tests', () => {
 
       // Verify message structure
       expect(message.severity).toBe('critical');
-      expect(message.alarmName).toBe('VocalShield-dev-Lambda-AudioProcessor-Errors');
+      expect(message.alarmName).toBe('MACHER-dev-Lambda-AudioProcessor-Errors');
       expect(message.metricName).toBe('Errors');
       expect(message.currentValue).toBe(10);
       expect(message.threshold).toBe(5);
@@ -181,7 +188,7 @@ describe('Alerting Pipeline Integration Tests', () => {
 
     it('should include appropriate remediation steps for Lambda errors', () => {
       const steps = SNSNotificationHandler.getRemediationSteps(
-        'VocalShield-dev-Lambda-AudioProcessor-Errors'
+        'MACHER-dev-Lambda-AudioProcessor-Errors'
       );
 
       expect(steps).toContain('Check CloudWatch Logs for the Lambda function to identify error patterns');
@@ -192,7 +199,7 @@ describe('Alerting Pipeline Integration Tests', () => {
 
     it('should include appropriate remediation steps for API Gateway errors', () => {
       const steps = SNSNotificationHandler.getRemediationSteps(
-        'VocalShield-dev-APIGateway-VocalShieldAPI-5xxErrors'
+        'MACHER-dev-APIGateway-MACHERAPI-5xxErrors'
       );
 
       expect(steps).toContain('Check API Gateway logs for specific error codes');
@@ -202,7 +209,7 @@ describe('Alerting Pipeline Integration Tests', () => {
 
     it('should include appropriate remediation steps for DynamoDB throttles', () => {
       const steps = SNSNotificationHandler.getRemediationSteps(
-        'VocalShield-dev-DynamoDB-ConversationHistory-Throttles'
+        'MACHER-dev-DynamoDB-ConversationHistory-Throttles'
       );
 
       expect(steps).toContain('Check DynamoDB table capacity settings');
@@ -212,7 +219,7 @@ describe('Alerting Pipeline Integration Tests', () => {
 
     it('should include appropriate remediation steps for Free Tier alerts', () => {
       const steps = SNSNotificationHandler.getRemediationSteps(
-        'VocalShield-dev-FreeTier-Lambda-Warning'
+        'MACHER-dev-FreeTier-Lambda-Warning'
       );
 
       expect(steps).toContain('Review current usage in AWS Cost Explorer');
@@ -222,7 +229,7 @@ describe('Alerting Pipeline Integration Tests', () => {
 
     it('should include appropriate remediation steps for security alerts', () => {
       const steps = SNSNotificationHandler.getRemediationSteps(
-        'VocalShield-dev-Security-BruteForce'
+        'MACHER-dev-Security-BruteForce'
       );
 
       expect(steps).toContain('Review CloudWatch Logs for suspicious activity patterns');
@@ -248,7 +255,7 @@ describe('Alerting Pipeline Integration Tests', () => {
       // Step 2: Format and send SNS notification
       const handler = new SNSNotificationHandler({ region: testRegion });
       const message = SNSNotificationHandler.createNotificationFromAlarm(
-        'VocalShield-dev-Lambda-AudioProcessor-Errors',
+        'MACHER-dev-Lambda-AudioProcessor-Errors',
         'Lambda function AudioProcessor error rate exceeds 5%',
         'Errors',
         10,
@@ -282,7 +289,7 @@ describe('Alerting Pipeline Integration Tests', () => {
       // Simulate alarm state change
       const handler = new SNSNotificationHandler({ region: testRegion });
       const alarmMessage = SNSNotificationHandler.createNotificationFromAlarm(
-        'VocalShield-dev-Lambda-AudioProcessor-Errors',
+        'MACHER-dev-Lambda-AudioProcessor-Errors',
         'Lambda function AudioProcessor error rate exceeds 5%',
         'Errors',
         10,
@@ -305,7 +312,7 @@ describe('Alerting Pipeline Integration Tests', () => {
       const handler = new SNSNotificationHandler({ region: testRegion });
       
       const okMessage = SNSNotificationHandler.createNotificationFromAlarm(
-        'VocalShield-dev-Lambda-AudioProcessor-Errors',
+        'MACHER-dev-Lambda-AudioProcessor-Errors',
         'Lambda function AudioProcessor error rate is now below threshold',
         'Errors',
         2,
@@ -330,14 +337,14 @@ describe('Alerting Pipeline Integration Tests', () => {
 
       // Create multiple alarms
       await alarmManager.createLambdaErrorAlarm('AudioProcessor', testTopicArn, 'dev');
-      await alarmManager.createApiGateway5xxAlarm('VocalShieldAPI', testTopicArn, 'dev');
+      await alarmManager.createApiGateway5xxAlarm('MACHERAPI', testTopicArn, 'dev');
       await alarmManager.createDynamoDBThrottleAlarm('ConversationHistory', testTopicArn, 'dev');
 
       expect(mockCloudWatchSend).toHaveBeenCalledTimes(3);
 
       // Send notifications for each
       const lambdaMessage = SNSNotificationHandler.createNotificationFromAlarm(
-        'VocalShield-dev-Lambda-AudioProcessor-Errors',
+        'MACHER-dev-Lambda-AudioProcessor-Errors',
         'Lambda errors',
         'Errors',
         10,
@@ -348,7 +355,7 @@ describe('Alerting Pipeline Integration Tests', () => {
       );
 
       const apiMessage = SNSNotificationHandler.createNotificationFromAlarm(
-        'VocalShield-dev-APIGateway-VocalShieldAPI-5xxErrors',
+        'MACHER-dev-APIGateway-MACHERAPI-5xxErrors',
         'API Gateway errors',
         '5XXError',
         5,
@@ -359,7 +366,7 @@ describe('Alerting Pipeline Integration Tests', () => {
       );
 
       const dynamoMessage = SNSNotificationHandler.createNotificationFromAlarm(
-        'VocalShield-dev-DynamoDB-ConversationHistory-Throttles',
+        'MACHER-dev-DynamoDB-ConversationHistory-Throttles',
         'DynamoDB throttles',
         'UserErrors',
         3,

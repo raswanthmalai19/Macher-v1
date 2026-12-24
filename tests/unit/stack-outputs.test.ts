@@ -75,16 +75,21 @@ describe('Stack Outputs', () => {
   test('No secrets are exposed in outputs', () => {
     const outputs = template.toJSON().Outputs;
     
-    // Verify no output contains secret-related keywords
+    // The name and ARN of a secret may be listed. Its value may not.
+    const allowed = ['ApiKeysSecretArn', 'ApiKeysSecretName'];
     Object.entries(outputs).forEach(([key, output]: [string, any]) => {
+      const value = JSON.stringify(output.Value);
+      expect(value).not.toContain('resolve:secretsmanager');
+      expect(value).not.toContain('SecretString');
+
+      if (allowed.includes(key)) {
+        // Only a reference that AWS fills in, never text written in the template
+        expect(typeof output.Value).toBe('object');
+        return;
+      }
       expect(key.toLowerCase()).not.toContain('secret');
       expect(key.toLowerCase()).not.toContain('password');
       expect(key.toLowerCase()).not.toContain('apikey');
-      
-      if (output.Description) {
-        expect(output.Description.toLowerCase()).not.toContain('secret');
-        expect(output.Description.toLowerCase()).not.toContain('password');
-      }
     });
   });
 
@@ -92,6 +97,8 @@ describe('Stack Outputs', () => {
     const outputs = template.toJSON().Outputs;
     
     Object.entries(outputs).forEach(([key, output]: [string, any]) => {
+      // CDK adds this one itself for every REST API, without a description
+      if (/^GuardianSyncApiEndpoint[0-9A-F]{8}$/.test(key)) return;
       expect(output.Description).toBeDefined();
       expect(output.Description.length).toBeGreaterThan(0);
     });

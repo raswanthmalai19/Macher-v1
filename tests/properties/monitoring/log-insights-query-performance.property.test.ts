@@ -20,7 +20,14 @@ import {
 } from '@aws-sdk/client-cloudwatch-logs';
 
 // Mock AWS SDK
-jest.mock('@aws-sdk/client-cloudwatch-logs');
+jest.mock('@aws-sdk/client-cloudwatch-logs', () => {
+  // Automatic mocks forget what a command was built with; keep it so tests can check it
+  const mocked = jest.createMockFromModule<Record<string, any>>('@aws-sdk/client-cloudwatch-logs');
+  for (const [name, value] of Object.entries(mocked)) {
+    if (name.endsWith('Command')) value.mockImplementation(function (this: any, input: unknown) { this.input = input; });
+  }
+  return mocked;
+});
 
 describe('LogInsightsQueryManager - Property Tests', () => {
   describe('Property 33: Log Insights Query Performance', () => {
@@ -36,7 +43,7 @@ describe('LogInsightsQueryManager - Property Tests', () => {
           // Generate random start times within the last 30 days
           fc.date({ min: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000), max: new Date() }),
           // Generate random query names from available saved queries
-          fc.constantFrom('error-analysis', 'latency-analysis', 'user-activity-analysis', 'security-event-analysis'),
+          fc.constantFrom('error-analysis', 'latency-analysis', 'user-activity', 'security-events'),
           async (startTime, queryName) => {
             // Calculate end time as 24 hours after start time
             const endTime = new Date(startTime.getTime() + 24 * 60 * 60 * 1000);
@@ -72,7 +79,7 @@ describe('LogInsightsQueryManager - Property Tests', () => {
               send: mockSend,
             }));
 
-            const manager = new LogInsightsQueryManager();
+            const manager = new LogInsightsQueryManager({ pollInterval: 5 });
 
             // Measure query execution time
             const startExecution = Date.now();
@@ -106,7 +113,7 @@ describe('LogInsightsQueryManager - Property Tests', () => {
       await fc.assert(
         fc.asyncProperty(
           fc.date({ min: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000), max: new Date() }),
-          fc.constantFrom('error-analysis', 'latency-analysis', 'user-activity-analysis', 'security-event-analysis'),
+          fc.constantFrom('error-analysis', 'latency-analysis', 'user-activity', 'security-events'),
           // Number of polling attempts before completion (1-10)
           fc.integer({ min: 1, max: 10 }),
           async (startTime, queryName, pollAttempts) => {
@@ -150,7 +157,7 @@ describe('LogInsightsQueryManager - Property Tests', () => {
               send: mockSend,
             }));
 
-            const manager = new LogInsightsQueryManager();
+            const manager = new LogInsightsQueryManager({ pollInterval: 5 });
 
             const startExecution = Date.now();
             
@@ -176,7 +183,7 @@ describe('LogInsightsQueryManager - Property Tests', () => {
       );
     });
 
-    it('should timeout and throw error if query exceeds 30 seconds', async () => {
+    it('should stop and throw an error once the time limit passes', async () => {
       await fc.assert(
         fc.asyncProperty(
           fc.date({ min: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000), max: new Date() }),
@@ -203,7 +210,7 @@ describe('LogInsightsQueryManager - Property Tests', () => {
               send: mockSend,
             }));
 
-            const manager = new LogInsightsQueryManager();
+            const manager = new LogInsightsQueryManager({ queryTimeout: 40, pollInterval: 5 });
 
             // Should throw timeout error
             await expect(
@@ -211,7 +218,7 @@ describe('LogInsightsQueryManager - Property Tests', () => {
                 startTime,
                 endTime,
               })
-            ).rejects.toThrow('Query timeout: exceeded maximum wait time of 30 seconds');
+            ).rejects.toThrow('Query timeout after 40ms');
           }
         ),
         { numRuns: 20 }
@@ -222,7 +229,7 @@ describe('LogInsightsQueryManager - Property Tests', () => {
       await fc.assert(
         fc.asyncProperty(
           fc.date({ min: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000), max: new Date() }),
-          fc.constantFrom('error-analysis', 'latency-analysis', 'user-activity-analysis', 'security-event-analysis'),
+          fc.constantFrom('error-analysis', 'latency-analysis', 'user-activity', 'security-events'),
           // Number of result rows (0-1000)
           fc.integer({ min: 0, max: 1000 }),
           async (startTime, queryName, resultCount) => {
@@ -260,7 +267,7 @@ describe('LogInsightsQueryManager - Property Tests', () => {
               send: mockSend,
             }));
 
-            const manager = new LogInsightsQueryManager();
+            const manager = new LogInsightsQueryManager({ pollInterval: 5 });
 
             const startExecution = Date.now();
             
@@ -289,7 +296,7 @@ describe('LogInsightsQueryManager - Property Tests', () => {
       await fc.assert(
         fc.asyncProperty(
           fc.date({ min: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000), max: new Date() }),
-          fc.constantFrom('error-analysis', 'latency-analysis', 'user-activity-analysis', 'security-event-analysis'),
+          fc.constantFrom('error-analysis', 'latency-analysis', 'user-activity', 'security-events'),
           // Time range duration in hours (1-24)
           fc.integer({ min: 1, max: 24 }),
           async (startTime, queryName, durationHours) => {
@@ -324,7 +331,7 @@ describe('LogInsightsQueryManager - Property Tests', () => {
               send: mockSend,
             }));
 
-            const manager = new LogInsightsQueryManager();
+            const manager = new LogInsightsQueryManager({ pollInterval: 5 });
 
             const startExecution = Date.now();
             
@@ -359,7 +366,8 @@ describe('LogInsightsQueryManager - Property Tests', () => {
           fc.date({ min: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000), max: new Date() }),
           fc.constantFrom('error-analysis', 'latency-analysis'),
           fc.integer({ min: 0, max: 10000 }), // Numeric value
-          fc.string({ minLength: 1, maxLength: 50 }), // String value
+          fc.string({ minLength: 1, maxLength: 50 })
+            .filter((s) => s.trim() === '' || isNaN(Number(s))), // Text that is not a number
           async (startTime, queryName, numericValue, stringValue) => {
             const endTime = new Date(startTime.getTime() + 24 * 60 * 60 * 1000);
 
@@ -393,7 +401,7 @@ describe('LogInsightsQueryManager - Property Tests', () => {
               send: mockSend,
             }));
 
-            const manager = new LogInsightsQueryManager();
+            const manager = new LogInsightsQueryManager({ pollInterval: 5 });
 
             const result = await manager.executeSavedQuery(queryName, {
               startTime,
@@ -444,7 +452,7 @@ describe('LogInsightsQueryManager - Property Tests', () => {
               send: mockSend,
             }));
 
-            const manager = new LogInsightsQueryManager();
+            const manager = new LogInsightsQueryManager({ pollInterval: 5 });
 
             // Should throw error for failed queries
             await expect(
@@ -465,7 +473,7 @@ describe('LogInsightsQueryManager - Property Tests', () => {
           fc.date({ min: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000), max: new Date() }),
           async (startTime) => {
             const endTime = new Date(startTime.getTime() + 24 * 60 * 60 * 1000);
-            const queryNames = ['error-analysis', 'latency-analysis', 'user-activity-analysis', 'security-event-analysis'];
+            const queryNames = ['error-analysis', 'latency-analysis', 'user-activity', 'security-events'];
 
             const executionTimes: number[] = [];
 
@@ -499,7 +507,7 @@ describe('LogInsightsQueryManager - Property Tests', () => {
                 send: mockSend,
               }));
 
-              const manager = new LogInsightsQueryManager();
+              const manager = new LogInsightsQueryManager({ pollInterval: 5 });
 
               const startExecution = Date.now();
               

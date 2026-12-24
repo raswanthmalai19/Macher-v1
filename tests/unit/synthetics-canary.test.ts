@@ -1,3 +1,6 @@
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
 import * as cdk from 'aws-cdk-lib';
 import { Template } from 'aws-cdk-lib/assertions';
 import { SyntheticsCanaryConstruct } from '../../lib/constructs/synthetics-canary';
@@ -8,12 +11,25 @@ describe('CloudWatch Synthetics Canary', () => {
   let stack: cdk.Stack;
   let template: Template;
 
+  let codePath: string;
+
+  // AWS only accepts a compiled canary in this folder layout
+  beforeAll(() => {
+    codePath = fs.mkdtempSync(path.join(os.tmpdir(), 'canary-'));
+    const moduleDir = path.join(codePath, 'nodejs', 'node_modules');
+    fs.mkdirSync(moduleDir, { recursive: true });
+    fs.writeFileSync(path.join(moduleDir, 'websocket-health-check.js'), 'exports.handler = async () => {};');
+  });
+
+  afterAll(() => fs.rmSync(codePath, { recursive: true, force: true }));
+
   beforeEach(() => {
     app = new cdk.App();
     stack = new cdk.Stack(app, 'TestStack');
     new SyntheticsCanaryConstruct(stack, 'TestCanary', {
       config: devConfig,
       websocketApiEndpoint: 'wss://test.execute-api.us-east-1.amazonaws.com/dev',
+      codePath,
     });
     template = Template.fromStack(stack);
   });
@@ -34,7 +50,7 @@ describe('CloudWatch Synthetics Canary', () => {
     template.hasResourceProperties('AWS::Synthetics::Canary', {
       RunConfig: {
         EnvironmentVariables: {
-          WEBSOCKET_URL: 'wss://test.execute-api.us-east-1.amazonaws.com/dev',
+          WS_ENDPOINT: 'wss://test.execute-api.us-east-1.amazonaws.com/dev',
         },
       },
     });

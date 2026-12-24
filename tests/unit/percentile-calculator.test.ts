@@ -39,6 +39,7 @@ describe('PercentileCalculator', () => {
       send: mockSend,
     } as unknown as jest.Mocked<CloudWatchClient>;
     
+    (PutMetricDataCommand as unknown as jest.Mock).mockImplementation(function (this: any, input) { this.input = input; });
     (CloudWatchClient as jest.MockedClass<typeof CloudWatchClient>).mockImplementation(() => mockCloudWatchClient);
   });
 
@@ -373,11 +374,8 @@ describe('PercentileCalculator', () => {
       calculator.recordLatency('/analyze', 100);
       calculator.startAutoPublish();
       
-      // Fast-forward time by 100ms
-      jest.advanceTimersByTime(100);
-      
-      // Wait for async operations to complete
-      await new Promise(resolve => setImmediate(resolve));
+      // Fast-forward time by 100ms and let the async work finish
+      await jest.advanceTimersByTimeAsync(100);
       
       // Should have published metrics
       expect(mockSend).toHaveBeenCalled();

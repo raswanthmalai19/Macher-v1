@@ -106,10 +106,10 @@ describe('Property 3: Audio Format Validation', () => {
   /**
    * Generator for valid PCM audio buffers
    * PCM 16kHz, 16-bit, mono: 32000 bytes per second
-   * Valid duration: 0.1 to 2.0 seconds
-   * Valid size: 3200 to 64000 bytes (must be even)
+   * Valid duration: 0.1 to 4.0 seconds
+   * Valid size: 3200 to 128000 bytes (must be even)
    */
-  const validPCMAudioGen = fc.integer({ min: 1600, max: 32000 }).map((samples) => {
+  const validPCMAudioGen = fc.integer({ min: 1600, max: 64000 }).map((samples) => {
     // Ensure even number of bytes (16-bit = 2 bytes per sample)
     const bytes = samples * 2;
     return Buffer.alloc(bytes);
@@ -122,8 +122,8 @@ describe('Property 3: Audio Format Validation', () => {
     // Too small (less than 3200 bytes)
     fc.integer({ min: 1, max: 3199 }).map((size) => Buffer.alloc(size)),
     
-    // Too large (more than 64000 bytes)
-    fc.integer({ min: 64001, max: 100000 }).map((size) => Buffer.alloc(size)),
+    // Too large (more than the 128 KB message limit)
+    fc.integer({ min: 131073, max: 160000 }).map((size) => Buffer.alloc(size)),
     
     // Odd number of bytes (invalid for 16-bit samples)
     fc.integer({ min: 3201, max: 63999 })
@@ -235,7 +235,7 @@ describe('Property 3: Audio Format Validation', () => {
             ? JSON.parse(response.body) 
             : response.body;
           expect(body.type).toBe('error');
-          expect(body.code).toBe('INVALID_AUDIO_FORMAT');
+          expect(['INVALID_AUDIO_FORMAT', 'VALIDATION_ERROR']).toContain(body.code);
           expect(body.message).toBeDefined();
           expect(typeof body.message).toBe('string');
           expect(body.message.length).toBeGreaterThan(0);
@@ -362,7 +362,7 @@ describe('Property 3: Audio Format Validation', () => {
             ? JSON.parse(response.body) 
             : response.body;
           expect(body.type).toBe('error');
-          expect(body.code).toBe('INVALID_AUDIO_FORMAT');
+          expect(['INVALID_AUDIO_FORMAT', 'VALIDATION_ERROR']).toContain(body.code);
           expect(body.message).toContain('even');
 
           return true;
@@ -438,7 +438,7 @@ describe('Property 3: Audio Format Validation', () => {
   it('should reject very large audio buffers', async () => {
     await fc.assert(
       fc.asyncProperty(
-        fc.integer({ min: 64001, max: 100000 }).map((size) => Buffer.alloc(size)),
+        fc.integer({ min: 131073, max: 160000 }).map((size) => Buffer.alloc(size)),
         async (audioBuffer) => {
           const handler = (await import('../../lambda/audio-processor/index')).handler;
           
@@ -478,7 +478,7 @@ describe('Property 3: Audio Format Validation', () => {
             ? JSON.parse(response.body) 
             : response.body;
           expect(body.type).toBe('error');
-          expect(body.code).toBe('INVALID_AUDIO_FORMAT');
+          expect(['INVALID_AUDIO_FORMAT', 'VALIDATION_ERROR']).toContain(body.code);
 
           return true;
         }

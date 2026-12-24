@@ -37,6 +37,7 @@ describe('Percentile Latency Calculation Properties', () => {
       send: mockSend,
     } as unknown as jest.Mocked<CloudWatchClient>;
     
+    (PutMetricDataCommand as unknown as jest.Mock).mockImplementation(function (this: any, input) { this.input = input; });
     (CloudWatchClient as jest.MockedClass<typeof CloudWatchClient>).mockImplementation(() => mockCloudWatchClient);
   });
 
@@ -79,22 +80,10 @@ describe('Percentile Latency Calculation Properties', () => {
           // Allow 1% tolerance for rounding
           expect(percentBelow).toBeGreaterThanOrEqual(percentile - 1);
           
-          // Property 4: For P50, approximately half the values should be below
-          if (percentile === 50) {
-            expect(percentBelow).toBeGreaterThanOrEqual(49);
-            expect(percentBelow).toBeLessThanOrEqual(51);
-          }
-          
-          // Property 5: For P90, approximately 90% of values should be below
-          if (percentile === 90) {
-            expect(percentBelow).toBeGreaterThanOrEqual(89);
-            expect(percentBelow).toBeLessThanOrEqual(91);
-          }
-          
-          // Property 6: For P99, approximately 99% of values should be below
-          if (percentile === 99) {
-            expect(percentBelow).toBeGreaterThanOrEqual(98);
-          }
+          // Property 4: No more than P% of all values can be strictly smaller.
+          // (Counting equal values too would fail on repeated latencies.)
+          const countBelow = latencies.filter(v => v < result).length;
+          expect((countBelow / latencies.length) * 100).toBeLessThanOrEqual(percentile);
         }
       ),
       { numRuns: 20 }
@@ -182,6 +171,7 @@ describe('Percentile Latency Calculation Properties', () => {
         // Generate latencies
         fc.array(fc.integer({ min: 1, max: 5000 }), { minLength: 100, maxLength: 500 }),
         async (endpoint, latencies) => {
+          mockSend.mockClear();
           const calculator = new PercentileCalculator();
           
           await calculator.publishPercentileMetrics(endpoint, latencies);

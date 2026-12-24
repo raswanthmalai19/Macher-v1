@@ -192,7 +192,7 @@ describe('ErrorTracker - Property-Based Tests', () => {
           fc.record({
             errorMessage: fc.string({ minLength: 1, maxLength: 200 }),
             component: fc.string({ minLength: 1, maxLength: 50 }),
-            tableName: fc.constantFrom('VocalShield-Users', 'VocalShield-Sessions', 'VocalShield-Calls'),
+            tableName: fc.constantFrom('MACHER-Users', 'MACHER-Sessions', 'MACHER-Calls'),
             operationType: fc.constantFrom('GetItem', 'PutItem', 'UpdateItem', 'DeleteItem', 'Query', 'Scan'),
             itemKey: fc.dictionary(fc.string(), fc.string()),
           }),
@@ -290,7 +290,7 @@ describe('ErrorTracker - Property-Based Tests', () => {
             expect(errorCountCalls.length).toBeGreaterThan(0);
 
             const errorCountCall = errorCountCalls[0];
-            expect(errorCountCall[0]).toBe('VocalShield/Errors');
+            expect(errorCountCall[0]).toBe('MACHER/Errors');
             expect(errorCountCall[2]).toBe(1);
             expect(errorCountCall[3]).toBe(MetricUnit.Count);
             expect(errorCountCall[4]).toHaveProperty('Category');

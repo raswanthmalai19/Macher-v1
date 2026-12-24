@@ -82,7 +82,7 @@ describe('Property 21: Rate Limiting Detection', () => {
           const metricCalls = mockMetricPublisher.publishMetric.mock.calls;
           const rateLimitMetricPublished = metricCalls.some(
             call =>
-              call[0] === 'VocalShield/Security' &&
+              call[0] === 'MACHER/Security' &&
               call[1] === 'RateLimitViolations' &&
               call[2] === 1
           );
@@ -146,7 +146,7 @@ describe('Property 21: Rate Limiting Detection', () => {
           const metricCalls = mockMetricPublisher.publishMetric.mock.calls;
           const rateLimitMetricPublished = metricCalls.some(
             call =>
-              call[0] === 'VocalShield/Security' &&
+              call[0] === 'MACHER/Security' &&
               call[1] === 'RateLimitViolations'
           );
 
@@ -315,7 +315,7 @@ describe('Property 21: Rate Limiting Detection', () => {
           const metricCalls = mockMetricPublisher.publishMetric.mock.calls;
           const rateLimitMetricCount = metricCalls.filter(
             call =>
-              call[0] === 'VocalShield/Security' &&
+              call[0] === 'MACHER/Security' &&
               call[1] === 'RateLimitViolations'
           ).length;
 
@@ -373,7 +373,7 @@ describe('Property 21: Rate Limiting Detection', () => {
           const metricCalls = mockMetricPublisher.publishMetric.mock.calls;
           const rateLimitMetricCall = metricCalls.find(
             call =>
-              call[0] === 'VocalShield/Security' &&
+              call[0] === 'MACHER/Security' &&
               call[1] === 'RateLimitViolations'
           );
 
@@ -381,7 +381,7 @@ describe('Property 21: Rate Limiting Detection', () => {
 
           if (rateLimitMetricCall) {
             // Verify metric parameters
-            expect(rateLimitMetricCall[0]).toBe('VocalShield/Security');
+            expect(rateLimitMetricCall[0]).toBe('MACHER/Security');
             expect(rateLimitMetricCall[1]).toBe('RateLimitViolations');
             expect(rateLimitMetricCall[2]).toBe(1);
             expect(rateLimitMetricCall[3]).toBeDefined(); // MetricUnit

@@ -33,7 +33,7 @@ describe('IAM Least Privilege Properties', () => {
    * Universal Property: IAM policies MUST NOT use wildcard (*) resources
    * except for X-Ray tracing which requires it
    */
-  test('Property 3a: IAM policies do not use wildcard resources (except X-Ray)', () => {
+  test('Property 3a: IAM policies do not use wildcard resources (except X-Ray and Transcribe)', () => {
     fc.assert(
       fc.property(
         fc.constant(template),
@@ -41,7 +41,7 @@ describe('IAM Least Privilege Properties', () => {
           const policies = tmpl.findResources('AWS::IAM::Policy');
           const policyKeys = Object.keys(policies);
 
-          // Property: For all IAM policies, resources must not be wildcards (except X-Ray)
+          // Property: For all IAM policies, resources must not be wildcards (except X-Ray and Transcribe)
           return policyKeys.every((key) => {
             const policy = policies[key];
             const statements = policy.Properties.PolicyDocument.Statement;
@@ -64,8 +64,13 @@ describe('IAM Least Privilege Properties', () => {
                 action.includes('logs:PutRetentionPolicy') || action.includes('logs:DeleteRetentionPolicy')
               );
 
-              if (isXRayPolicy || isLogRetentionPolicy) {
-                return true; // Allow wildcard for X-Ray and log retention
+              // Transcribe streaming does not support resource-level permissions
+              const isTranscribePolicy = actions.every((action: string) =>
+                action === 'transcribe:StartStreamTranscription'
+              );
+
+              if (isXRayPolicy || isLogRetentionPolicy || isTranscribePolicy) {
+                return true; // Allow wildcard only where AWS offers nothing narrower
               }
 
               // All other policies must have specific resources
@@ -164,9 +169,9 @@ describe('IAM Least Privilege Properties', () => {
   /**
    * Property 3d: IAM Least Privilege - Scoped Secrets Manager Permissions
    * 
-   * Universal Property: Secrets Manager permissions MUST be scoped to vocalshield/* secrets
+   * Universal Property: Secrets Manager permissions MUST be scoped to macher/* secrets
    */
-  test('Property 3d: Secrets Manager permissions are scoped to vocalshield/* secrets', () => {
+  test('Property 3d: Secrets Manager permissions are scoped to macher/* secrets', () => {
     fc.assert(
       fc.property(
         fc.constant(template),
@@ -174,7 +179,7 @@ describe('IAM Least Privilege Properties', () => {
           const policies = tmpl.findResources('AWS::IAM::Policy');
           const policyKeys = Object.keys(policies);
 
-          // Property: Secrets Manager actions must reference vocalshield/* secrets only
+          // Property: Secrets Manager actions must reference macher/* secrets only
           return policyKeys.every((key) => {
             const policy = policies[key];
             const statements = policy.Properties.PolicyDocument.Statement;
@@ -195,10 +200,10 @@ describe('IAM Least Privilege Properties', () => {
                 return true; // Not a Secrets Manager policy
               }
 
-              // Secrets Manager policies must reference vocalshield/* secrets
+              // Secrets Manager policies must reference macher/* secrets
               return resources.every((resource: any) => {
                 if (typeof resource === 'string') {
-                  return resource.includes('vocalshield/') || resource !== '*';
+                  return resource.includes('macher/') || resource !== '*';
                 }
                 // Resource might be a CloudFormation reference
                 return true;
@@ -214,9 +219,9 @@ describe('IAM Least Privilege Properties', () => {
   /**
    * Property 3e: IAM Least Privilege - Scoped Parameter Store Permissions
    * 
-   * Universal Property: Parameter Store permissions MUST be scoped to /vocalshield/* parameters
+   * Universal Property: Parameter Store permissions MUST be scoped to /macher/* parameters
    */
-  test('Property 3e: Parameter Store permissions are scoped to /vocalshield/* parameters', () => {
+  test('Property 3e: Parameter Store permissions are scoped to /macher/* parameters', () => {
     fc.assert(
       fc.property(
         fc.constant(template),
@@ -224,7 +229,7 @@ describe('IAM Least Privilege Properties', () => {
           const policies = tmpl.findResources('AWS::IAM::Policy');
           const policyKeys = Object.keys(policies);
 
-          // Property: SSM actions must reference /vocalshield/* parameters only
+          // Property: SSM actions must reference /macher/* parameters only
           return policyKeys.every((key) => {
             const policy = policies[key];
             const statements = policy.Properties.PolicyDocument.Statement;
@@ -245,10 +250,10 @@ describe('IAM Least Privilege Properties', () => {
                 return true; // Not an SSM policy
               }
 
-              // SSM policies must reference /vocalshield/* parameters
+              // SSM policies must reference /macher/* parameters
               return resources.every((resource: any) => {
                 if (typeof resource === 'string') {
-                  return resource.includes('/vocalshield/') || resource !== '*';
+                  return resource.includes('/macher/') || resource !== '*';
                 }
                 // Resource might be a CloudFormation reference
                 return true;

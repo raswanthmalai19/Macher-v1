@@ -4,7 +4,6 @@
  * Tests query syntax validation, saved query management, and error handling.
  */
 
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
   LogInsightsQueryManager,
   TimeRange,
@@ -18,15 +17,22 @@ import {
 } from '@aws-sdk/client-cloudwatch-logs';
 
 // Mock AWS SDK
-vi.mock('@aws-sdk/client-cloudwatch-logs');
+jest.mock('@aws-sdk/client-cloudwatch-logs', () => {
+  // Automatic mocks forget what a command was built with; keep it so tests can check it
+  const mocked = jest.createMockFromModule<Record<string, any>>('@aws-sdk/client-cloudwatch-logs');
+  for (const [name, value] of Object.entries(mocked)) {
+    if (name.endsWith('Command')) value.mockImplementation(function (this: any, input: unknown) { this.input = input; });
+  }
+  return mocked;
+});
 
 describe('LogInsightsQueryManager', () => {
   let manager: LogInsightsQueryManager;
-  let mockSend: ReturnType<typeof vi.fn>;
+  let mockSend: ReturnType<typeof jest.fn>;
 
   beforeEach(() => {
-    mockSend = vi.fn();
-    (CloudWatchLogsClient as unknown as ReturnType<typeof vi.fn>).mockImplementation(() => ({
+    mockSend = jest.fn();
+    (CloudWatchLogsClient as unknown as ReturnType<typeof jest.fn>).mockImplementation(() => ({
       send: mockSend,
     }));
     
@@ -34,7 +40,7 @@ describe('LogInsightsQueryManager', () => {
   });
 
   afterEach(() => {
-    vi.clearAllMocks();
+    jest.clearAllMocks();
   });
 
   describe('Saved Queries', () => {

@@ -47,7 +47,6 @@ config/production.json
 # Test & Coverage
 coverage/
 lcov.info
-*.snap
 
 # Temporary files
 tmp/

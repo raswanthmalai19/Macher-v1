@@ -152,7 +152,7 @@ describe('Property 37: Message Format Validation', () => {
             : response.body;
           
           if (body.type === 'error') {
-            expect(body.code).not.toBe('MALFORMED_MESSAGE');
+            expect(body.code).not.toBe('VALIDATION_ERROR');
           }
 
           return true;
@@ -188,10 +188,10 @@ describe('Property 37: Message Format Validation', () => {
             : response.body;
           
           expect(body.type).toBe('error');
-          expect(body.code).toBe('MALFORMED_MESSAGE');
+          expect(body.code).toBe('VALIDATION_ERROR');
           expect(body.message).toBeDefined();
           expect(typeof body.message).toBe('string');
-          expect(body.message.toLowerCase()).toContain('missing');
+          expect(body.message).toMatch(/missing|must be/i);
           expect(body.message).toContain(fieldToRemove);
 
           return true;
@@ -263,7 +263,7 @@ describe('Property 37: Message Format Validation', () => {
             : response.body;
           
           expect(body.type).toBe('error');
-          expect(body.code).toBe('MALFORMED_MESSAGE');
+          expect(body.code).toBe('VALIDATION_ERROR');
           expect(body.message).toBeDefined();
           expect(typeof body.message).toBe('string');
           expect(body.message.length).toBeGreaterThan(0);
@@ -313,7 +313,7 @@ describe('Property 37: Message Format Validation', () => {
             : response.body;
           
           expect(body.type).toBe('error');
-          expect(body.code).toBe('MALFORMED_MESSAGE');
+          expect(body.code).toBe('VALIDATION_ERROR');
           expect(body.message).toBeDefined();
           expect(typeof body.message).toBe('string');
           expect(body.message.length).toBeGreaterThan(0);
@@ -356,7 +356,7 @@ describe('Property 37: Message Format Validation', () => {
             : response.body;
           
           expect(body.type).toBe('error');
-          expect(body.code).toBe('MALFORMED_MESSAGE');
+          expect(body.code).toBe('VALIDATION_ERROR');
           expect(body.message).toBeDefined();
           expect(body.message.toLowerCase()).toContain('action');
 
@@ -377,7 +377,8 @@ describe('Property 37: Message Format Validation', () => {
           // Too far in the past (more than 60 seconds)
           fc.integer({ min: 0, max: Date.now() - 61000 }),
           // Too far in the future (more than 60 seconds)
-          fc.integer({ min: Date.now() + 61000, max: Date.now() + 1000000 }),
+          // (a wide margin, because the clock moves on while the test runs)
+          fc.integer({ min: Date.now() + 180000, max: Date.now() + 1000000 }),
         ),
         fc.uuid(),
         fc.string().map(s => Buffer.from(s).toString('base64')),
@@ -402,7 +403,7 @@ describe('Property 37: Message Format Validation', () => {
             : response.body;
           
           expect(body.type).toBe('error');
-          expect(body.code).toBe('MALFORMED_MESSAGE');
+          expect(body.code).toBe('VALIDATION_ERROR');
           expect(body.message).toBeDefined();
           expect(body.message.toLowerCase()).toContain('timestamp');
 
@@ -443,7 +444,7 @@ describe('Property 37: Message Format Validation', () => {
             : response.body;
           
           expect(body.type).toBe('error');
-          expect(body.code).toBe('MALFORMED_MESSAGE');
+          expect(body.code).toBe('VALIDATION_ERROR');
           expect(body.message).toBeDefined();
           expect(body.message.toLowerCase()).toContain('sequence');
 
@@ -469,7 +470,7 @@ describe('Property 37: Message Format Validation', () => {
       : response.body;
     
     expect(body.type).toBe('error');
-    expect(body.code).toBe('MALFORMED_MESSAGE');
+    expect(body.code).toBe('VALIDATION_ERROR');
     expect(body.message).toBeDefined();
     expect(body.message.toLowerCase()).toContain('missing');
   });
@@ -515,7 +516,7 @@ describe('Property 37: Message Format Validation', () => {
             : response.body;
           
           expect(responseBody.type).toBe('error');
-          expect(responseBody.code).toBe('MALFORMED_MESSAGE');
+          expect(responseBody.code).toBe('VALIDATION_ERROR');
           
           // Error message should be descriptive (at least 10 characters)
           expect(responseBody.message).toBeDefined();

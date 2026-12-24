@@ -27,7 +27,7 @@ describe('SNS Topic Configuration', () => {
   test('SNS topic is created with correct name', () => {
     // Verify SNS topic exists with correct display name
     template.hasResourceProperties('AWS::SNS::Topic', {
-      DisplayName: 'VocalShield Fraud Alerts',
+      DisplayName: 'MACHER Fraud Alerts',
       FifoTopic: false,
     });
   });
@@ -49,7 +49,7 @@ describe('SNS Topic Configuration', () => {
         },
         {
           Key: 'CostCenter',
-          Value: 'VocalShield-Infrastructure',
+          Value: devConfig.tags.CostCenter,
         },
         {
           Key: 'Environment',
@@ -61,7 +61,7 @@ describe('SNS Topic Configuration', () => {
         },
         {
           Key: 'Project',
-          Value: 'VocalShield',
+          Value: devConfig.tags.Project,
         },
       ],
     });
@@ -87,7 +87,7 @@ describe('SNS Topic Configuration', () => {
   test('SNS topic ARN is passed to Audio Processor as environment variable', () => {
     // Verify Audio Processor Lambda has SNS_TOPIC_ARN environment variable
     template.hasResourceProperties('AWS::Lambda::Function', {
-      FunctionName: 'VocalShield-AudioProcessor-dev',
+      FunctionName: 'MACHER-AudioProcessor-dev',
       Environment: {
         Variables: {
           SNS_TOPIC_ARN: {
@@ -98,8 +98,8 @@ describe('SNS Topic Configuration', () => {
     });
   });
 
-  test('SNS topic count includes Family Loop and Alarms topics', () => {
-    // Verify SNS topics are created (Family Loop + CloudWatch Alarms)
-    template.resourceCountIs('AWS::SNS::Topic', 2);
+  test('SNS topics cover Family Loop, Alarms and the three alert levels', () => {
+    // Verify SNS topics are created (Family Loop, CloudWatch Alarms, Critical, Warning, Info)
+    template.resourceCountIs('AWS::SNS::Topic', 5);
   });
 });

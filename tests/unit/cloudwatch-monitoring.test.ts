@@ -21,15 +21,7 @@ describe('CloudWatch Monitoring', () => {
 
     test('Dashboard has correct name pattern', () => {
       template.hasResourceProperties('AWS::CloudWatch::Dashboard', {
-        DashboardName: {
-          'Fn::Join': [
-            '',
-            [
-              'VocalShield-',
-              { Ref: 'AWS::StackName' },
-            ],
-          ],
-        },
+        DashboardName: `MACHER-${devConfig.tags.Environment}`,
       });
     });
 
@@ -58,14 +50,16 @@ describe('CloudWatch Monitoring', () => {
 
     test('Error rate alarms are created for Lambda functions', () => {
       // Should have error alarms for Connect, Disconnect, and Audio Processor
-      const alarms = template.findResources('AWS::CloudWatch::Alarm', {
-        Properties: {
-          MetricName: 'Errors',
-          Namespace: 'AWS/Lambda',
-        },
-      });
-      
-      expect(Object.keys(alarms).length).toBeGreaterThanOrEqual(3);
+      // One alarm adds up the errors of all three functions
+      const alarms = Object.values(template.findResources('AWS::CloudWatch::Alarm'));
+      const errorAlarm: any = alarms.find((alarm: any) =>
+        alarm.Properties.AlarmName === `MACHER-ErrorRate-${devConfig.tags.Environment}`
+      );
+
+      const watched = JSON.stringify(errorAlarm?.Properties.Metrics ?? []);
+      expect(watched).toContain('ConnectHandler');
+      expect(watched).toContain('DisconnectHandler');
+      expect(watched).toContain('AudioProcessor');
     });
 
     test('DLQ alarm is created', () => {
@@ -79,21 +73,21 @@ describe('CloudWatch Monitoring', () => {
   });
 
   describe('CloudWatch Logs', () => {
-    test('Log groups are created for all Lambda functions', () => {
+    test('Log retention is managed for all Lambda functions', () => {
       // Connect Handler, Disconnect Handler, Audio Processor, Investigation Handler
-      const logGroups = template.findResources('AWS::Logs::LogGroup');
+      const logGroups = template.findResources('Custom::LogRetention');
       expect(Object.keys(logGroups).length).toBeGreaterThanOrEqual(4);
     });
 
     test('Log retention is set to 7 days', () => {
-      const logGroups = template.findResources('AWS::Logs::LogGroup');
+      const logGroups = template.findResources('Custom::LogRetention');
       Object.values(logGroups).forEach((logGroup: any) => {
         expect(logGroup.Properties.RetentionInDays).toBe(7);
       });
     });
 
     test('Log group names follow naming convention', () => {
-      const logGroups = template.findResources('AWS::Logs::LogGroup');
+      const logGroups = template.findResources('Custom::LogRetention');
       Object.values(logGroups).forEach((logGroup: any) => {
         const logGroupName = logGroup.Properties.LogGroupName;
         if (logGroupName && typeof logGroupName === 'string') {

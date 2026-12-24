@@ -1,0 +1,1367 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`CDK Infrastructure Snapshot Tests Snapshot Tests DynamoDB configurations match snapshot 1`] = `
+{
+  "DynamoDbTablesConnectionsTableF3C7B7C2": {
+    "DeletionPolicy": "Delete",
+    "Properties": {
+      "AttributeDefinitions": [
+        {
+          "AttributeName": "connectionId",
+          "AttributeType": "S",
+        },
+        {
+          "AttributeName": "connectedAt",
+          "AttributeType": "N",
+        },
+      ],
+      "BillingMode": "PAY_PER_REQUEST",
+      "DeletionProtectionEnabled": false,
+      "KeySchema": [
+        {
+          "AttributeName": "connectionId",
+          "KeyType": "HASH",
+        },
+        {
+          "AttributeName": "connectedAt",
+          "KeyType": "RANGE",
+        },
+      ],
+      "PointInTimeRecoverySpecification": {
+        "PointInTimeRecoveryEnabled": false,
+      },
+      "SSESpecification": {
+        "SSEEnabled": true,
+      },
+      "TableName": "VocalShield-dev-Connections",
+      "Tags": [
+        {
+          "Key": "CostCenter",
+          "Value": "VocalShield-Infrastructure",
+        },
+        {
+          "Key": "DataType",
+          "Value": "ConnectionMetadata",
+        },
+        {
+          "Key": "Environment",
+          "Value": "dev",
+        },
+        {
+          "Key": "ManagedBy",
+          "Value": "CDK",
+        },
+        {
+          "Key": "Name",
+          "Value": "VocalShield-dev-Connections",
+        },
+        {
+          "Key": "Project",
+          "Value": "VocalShield",
+        },
+        {
+          "Key": "TTL",
+          "Value": "24 hours",
+        },
+      ],
+      "TimeToLiveSpecification": {
+        "AttributeName": "ttl",
+        "Enabled": true,
+      },
+    },
+    "Type": "AWS::DynamoDB::Table",
+    "UpdateReplacePolicy": "Delete",
+  },
+  "DynamoDbTablesGuardianLinksTable1C64D44A": {
+    "DeletionPolicy": "Delete",
+    "Properties": {
+      "AttributeDefinitions": [
+        {
+          "AttributeName": "linkId",
+          "AttributeType": "S",
+        },
+        {
+          "AttributeName": "linkCode",
+          "AttributeType": "S",
+        },
+        {
+          "AttributeName": "guardianId",
+          "AttributeType": "S",
+        },
+        {
+          "AttributeName": "createdAt",
+          "AttributeType": "N",
+        },
+      ],
+      "BillingMode": "PAY_PER_REQUEST",
+      "DeletionProtectionEnabled": false,
+      "GlobalSecondaryIndexes": [
+        {
+          "IndexName": "linkCode-index",
+          "KeySchema": [
+            {
+              "AttributeName": "linkCode",
+              "KeyType": "HASH",
+            },
+          ],
+          "Projection": {
+            "ProjectionType": "ALL",
+          },
+        },
+        {
+          "IndexName": "guardianId-index",
+          "KeySchema": [
+            {
+              "AttributeName": "guardianId",
+              "KeyType": "HASH",
+            },
+            {
+              "AttributeName": "createdAt",
+              "KeyType": "RANGE",
+            },
+          ],
+          "Projection": {
+            "ProjectionType": "ALL",
+          },
+        },
+      ],
+      "KeySchema": [
+        {
+          "AttributeName": "linkId",
+          "KeyType": "HASH",
+        },
+      ],
+      "SSESpecification": {
+        "SSEEnabled": true,
+      },
+      "TableName": "VocalShield-dev-GuardianLinks",
+      "Tags": [
+        {
+          "Key": "CostCenter",
+          "Value": "VocalShield-Infrastructure",
+        },
+        {
+          "Key": "DataType",
+          "Value": "GuardianPairing",
+        },
+        {
+          "Key": "Environment",
+          "Value": "dev",
+        },
+        {
+          "Key": "ManagedBy",
+          "Value": "CDK",
+        },
+        {
+          "Key": "Name",
+          "Value": "VocalShield-dev-GuardianLinks",
+        },
+        {
+          "Key": "Project",
+          "Value": "VocalShield",
+        },
+      ],
+    },
+    "Type": "AWS::DynamoDB::Table",
+    "UpdateReplacePolicy": "Delete",
+  },
+  "DynamoDbTablesMetadataTable5D201506": {
+    "DeletionPolicy": "Delete",
+    "Properties": {
+      "AttributeDefinitions": [
+        {
+          "AttributeName": "callSessionId",
+          "AttributeType": "S",
+        },
+        {
+          "AttributeName": "timestamp",
+          "AttributeType": "N",
+        },
+        {
+          "AttributeName": "connectionId",
+          "AttributeType": "S",
+        },
+      ],
+      "BillingMode": "PAY_PER_REQUEST",
+      "DeletionProtectionEnabled": false,
+      "GlobalSecondaryIndexes": [
+        {
+          "IndexName": "connectionId-timestamp-index",
+          "KeySchema": [
+            {
+              "AttributeName": "connectionId",
+              "KeyType": "HASH",
+            },
+            {
+              "AttributeName": "timestamp",
+              "KeyType": "RANGE",
+            },
+          ],
+          "Projection": {
+            "ProjectionType": "ALL",
+          },
+        },
+      ],
+      "KeySchema": [
+        {
+          "AttributeName": "callSessionId",
+          "KeyType": "HASH",
+        },
+        {
+          "AttributeName": "timestamp",
+          "KeyType": "RANGE",
+        },
+      ],
+      "PointInTimeRecoverySpecification": {
+        "PointInTimeRecoveryEnabled": false,
+      },
+      "SSESpecification": {
+        "SSEEnabled": true,
+      },
+      "TableName": "VocalShield-dev-Metadata",
+      "Tags": [
+        {
+          "Key": "CostCenter",
+          "Value": "VocalShield-Infrastructure",
+        },
+        {
+          "Key": "DataType",
+          "Value": "CallMetadata",
+        },
+        {
+          "Key": "Environment",
+          "Value": "dev",
+        },
+        {
+          "Key": "ManagedBy",
+          "Value": "CDK",
+        },
+        {
+          "Key": "Name",
+          "Value": "VocalShield-dev-Metadata",
+        },
+        {
+          "Key": "Privacy",
+          "Value": "NoAudioStorage",
+        },
+        {
+          "Key": "Project",
+          "Value": "VocalShield",
+        },
+        {
+          "Key": "TTL",
+          "Value": "24 hours",
+        },
+      ],
+      "TimeToLiveSpecification": {
+        "AttributeName": "ttl",
+        "Enabled": true,
+      },
+    },
+    "Type": "AWS::DynamoDB::Table",
+    "UpdateReplacePolicy": "Delete",
+  },
+}
+`;
+
+exports[`CDK Infrastructure Snapshot Tests Snapshot Tests IAM policies match snapshot 1`] = `
+{
+  "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRole89A01265": {
+    "Properties": {
+      "AssumeRolePolicyDocument": {
+        "Statement": [
+          {
+            "Action": "sts:AssumeRole",
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "lambda.amazonaws.com",
+            },
+          },
+        ],
+        "Version": "2012-10-17",
+      },
+      "ManagedPolicyArns": [
+        {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+            ],
+          ],
+        },
+      ],
+      "Tags": [
+        {
+          "Key": "CostCenter",
+          "Value": "VocalShield-Infrastructure",
+        },
+        {
+          "Key": "Environment",
+          "Value": "dev",
+        },
+        {
+          "Key": "ManagedBy",
+          "Value": "CDK",
+        },
+        {
+          "Key": "Project",
+          "Value": "VocalShield",
+        },
+      ],
+    },
+    "Type": "AWS::IAM::Role",
+  },
+  "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092": {
+    "Properties": {
+      "AssumeRolePolicyDocument": {
+        "Statement": [
+          {
+            "Action": "sts:AssumeRole",
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "lambda.amazonaws.com",
+            },
+          },
+        ],
+        "Version": "2012-10-17",
+      },
+      "ManagedPolicyArns": [
+        {
+          "Fn::Sub": "arn:\${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+        },
+      ],
+    },
+    "Type": "AWS::IAM::Role",
+  },
+  "GuardianSyncApiCloudWatchRole0735BEAE": {
+    "DeletionPolicy": "Retain",
+    "Properties": {
+      "AssumeRolePolicyDocument": {
+        "Statement": [
+          {
+            "Action": "sts:AssumeRole",
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "apigateway.amazonaws.com",
+            },
+          },
+        ],
+        "Version": "2012-10-17",
+      },
+      "ManagedPolicyArns": [
+        {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":iam::aws:policy/service-role/AmazonAPIGatewayPushToCloudWatchLogs",
+            ],
+          ],
+        },
+      ],
+      "Tags": [
+        {
+          "Key": "CostCenter",
+          "Value": "VocalShield-Infrastructure",
+        },
+        {
+          "Key": "Environment",
+          "Value": "dev",
+        },
+        {
+          "Key": "ManagedBy",
+          "Value": "CDK",
+        },
+        {
+          "Key": "Project",
+          "Value": "VocalShield",
+        },
+      ],
+    },
+    "Type": "AWS::IAM::Role",
+    "UpdateReplacePolicy": "Retain",
+  },
+  "KnowledgeBaseBedrockAgentRole5717B63A": {
+    "Properties": {
+      "AssumeRolePolicyDocument": {
+        "Statement": [
+          {
+            "Action": "sts:AssumeRole",
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "bedrock.amazonaws.com",
+            },
+          },
+        ],
+        "Version": "2012-10-17",
+      },
+      "Description": "IAM role for Bedrock Agent to invoke models and access Knowledge Base",
+      "RoleName": "VocalShield-BedrockAgent-dev",
+      "Tags": [
+        {
+          "Key": "Component",
+          "Value": "KnowledgeBase",
+        },
+        {
+          "Key": "CostCenter",
+          "Value": "VocalShield-Infrastructure",
+        },
+        {
+          "Key": "Environment",
+          "Value": "dev",
+        },
+        {
+          "Key": "ManagedBy",
+          "Value": "CDK",
+        },
+        {
+          "Key": "Project",
+          "Value": "VocalShield",
+        },
+      ],
+    },
+    "Type": "AWS::IAM::Role",
+  },
+  "KnowledgeBaseBedrockKnowledgeBaseRole27C6F571": {
+    "Properties": {
+      "AssumeRolePolicyDocument": {
+        "Statement": [
+          {
+            "Action": "sts:AssumeRole",
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "bedrock.amazonaws.com",
+            },
+          },
+        ],
+        "Version": "2012-10-17",
+      },
+      "Description": "IAM role for Bedrock Knowledge Base to access S3 bucket",
+      "RoleName": "VocalShield-BedrockKB-dev",
+      "Tags": [
+        {
+          "Key": "Component",
+          "Value": "KnowledgeBase",
+        },
+        {
+          "Key": "CostCenter",
+          "Value": "VocalShield-Infrastructure",
+        },
+        {
+          "Key": "Environment",
+          "Value": "dev",
+        },
+        {
+          "Key": "ManagedBy",
+          "Value": "CDK",
+        },
+        {
+          "Key": "Project",
+          "Value": "VocalShield",
+        },
+      ],
+    },
+    "Type": "AWS::IAM::Role",
+  },
+  "LambdaFunctionsAudioProcessorServiceRole60A63313": {
+    "Properties": {
+      "AssumeRolePolicyDocument": {
+        "Statement": [
+          {
+            "Action": "sts:AssumeRole",
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "lambda.amazonaws.com",
+            },
+          },
+        ],
+        "Version": "2012-10-17",
+      },
+      "ManagedPolicyArns": [
+        {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+            ],
+          ],
+        },
+      ],
+      "Tags": [
+        {
+          "Key": "Component",
+          "Value": "AudioProcessor",
+        },
+        {
+          "Key": "CostCenter",
+          "Value": "VocalShield-Infrastructure",
+        },
+        {
+          "Key": "Environment",
+          "Value": "dev",
+        },
+        {
+          "Key": "ManagedBy",
+          "Value": "CDK",
+        },
+        {
+          "Key": "Project",
+          "Value": "VocalShield",
+        },
+      ],
+    },
+    "Type": "AWS::IAM::Role",
+  },
+  "LambdaFunctionsConnectHandlerServiceRole34E62251": {
+    "Properties": {
+      "AssumeRolePolicyDocument": {
+        "Statement": [
+          {
+            "Action": "sts:AssumeRole",
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "lambda.amazonaws.com",
+            },
+          },
+        ],
+        "Version": "2012-10-17",
+      },
+      "ManagedPolicyArns": [
+        {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+            ],
+          ],
+        },
+      ],
+      "Tags": [
+        {
+          "Key": "Component",
+          "Value": "ConnectHandler",
+        },
+        {
+          "Key": "CostCenter",
+          "Value": "VocalShield-Infrastructure",
+        },
+        {
+          "Key": "Environment",
+          "Value": "dev",
+        },
+        {
+          "Key": "ManagedBy",
+          "Value": "CDK",
+        },
+        {
+          "Key": "Project",
+          "Value": "VocalShield",
+        },
+      ],
+    },
+    "Type": "AWS::IAM::Role",
+  },
+  "LambdaFunctionsDisconnectHandlerServiceRole1DF87986": {
+    "Properties": {
+      "AssumeRolePolicyDocument": {
+        "Statement": [
+          {
+            "Action": "sts:AssumeRole",
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "lambda.amazonaws.com",
+            },
+          },
+        ],
+        "Version": "2012-10-17",
+      },
+      "ManagedPolicyArns": [
+        {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+            ],
+          ],
+        },
+      ],
+      "Tags": [
+        {
+          "Key": "Component",
+          "Value": "DisconnectHandler",
+        },
+        {
+          "Key": "CostCenter",
+          "Value": "VocalShield-Infrastructure",
+        },
+        {
+          "Key": "Environment",
+          "Value": "dev",
+        },
+        {
+          "Key": "ManagedBy",
+          "Value": "CDK",
+        },
+        {
+          "Key": "Project",
+          "Value": "VocalShield",
+        },
+      ],
+    },
+    "Type": "AWS::IAM::Role",
+  },
+  "LambdaFunctionsGuardianSyncHandlerServiceRole528B4795": {
+    "Properties": {
+      "AssumeRolePolicyDocument": {
+        "Statement": [
+          {
+            "Action": "sts:AssumeRole",
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "lambda.amazonaws.com",
+            },
+          },
+        ],
+        "Version": "2012-10-17",
+      },
+      "ManagedPolicyArns": [
+        {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+            ],
+          ],
+        },
+      ],
+      "Tags": [
+        {
+          "Key": "Component",
+          "Value": "GuardianSyncHandler",
+        },
+        {
+          "Key": "CostCenter",
+          "Value": "VocalShield-Infrastructure",
+        },
+        {
+          "Key": "Environment",
+          "Value": "dev",
+        },
+        {
+          "Key": "ManagedBy",
+          "Value": "CDK",
+        },
+        {
+          "Key": "Project",
+          "Value": "VocalShield",
+        },
+      ],
+    },
+    "Type": "AWS::IAM::Role",
+  },
+  "LambdaFunctionsInvestigationHandlerServiceRole9228F71C": {
+    "Properties": {
+      "AssumeRolePolicyDocument": {
+        "Statement": [
+          {
+            "Action": "sts:AssumeRole",
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "lambda.amazonaws.com",
+            },
+          },
+        ],
+        "Version": "2012-10-17",
+      },
+      "ManagedPolicyArns": [
+        {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+            ],
+          ],
+        },
+      ],
+      "Tags": [
+        {
+          "Key": "Component",
+          "Value": "InvestigationHandler",
+        },
+        {
+          "Key": "CostCenter",
+          "Value": "VocalShield-Infrastructure",
+        },
+        {
+          "Key": "Environment",
+          "Value": "dev",
+        },
+        {
+          "Key": "ManagedBy",
+          "Value": "CDK",
+        },
+        {
+          "Key": "Project",
+          "Value": "VocalShield",
+        },
+      ],
+    },
+    "Type": "AWS::IAM::Role",
+  },
+  "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRole9741ECFB": {
+    "Properties": {
+      "AssumeRolePolicyDocument": {
+        "Statement": [
+          {
+            "Action": "sts:AssumeRole",
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "lambda.amazonaws.com",
+            },
+          },
+        ],
+        "Version": "2012-10-17",
+      },
+      "ManagedPolicyArns": [
+        {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+            ],
+          ],
+        },
+      ],
+      "Tags": [
+        {
+          "Key": "CostCenter",
+          "Value": "VocalShield-Infrastructure",
+        },
+        {
+          "Key": "Environment",
+          "Value": "dev",
+        },
+        {
+          "Key": "ManagedBy",
+          "Value": "CDK",
+        },
+        {
+          "Key": "Project",
+          "Value": "VocalShield",
+        },
+      ],
+    },
+    "Type": "AWS::IAM::Role",
+  },
+  "MonitoringSnsTopicsSlackWebhookSlackWebhookFunctionServiceRole4E4487FC": {
+    "Properties": {
+      "AssumeRolePolicyDocument": {
+        "Statement": [
+          {
+            "Action": "sts:AssumeRole",
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "lambda.amazonaws.com",
+            },
+          },
+        ],
+        "Version": "2012-10-17",
+      },
+      "ManagedPolicyArns": [
+        {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+            ],
+          ],
+        },
+      ],
+      "Tags": [
+        {
+          "Key": "Component",
+          "Value": "SlackWebhook",
+        },
+        {
+          "Key": "CostCenter",
+          "Value": "VocalShield-Infrastructure",
+        },
+        {
+          "Key": "Environment",
+          "Value": "dev",
+        },
+        {
+          "Key": "ManagedBy",
+          "Value": "CDK",
+        },
+        {
+          "Key": "Project",
+          "Value": "VocalShield",
+        },
+      ],
+    },
+    "Type": "AWS::IAM::Role",
+  },
+}
+`;
+
+exports[`CDK Infrastructure Snapshot Tests Snapshot Tests Lambda configurations match snapshot 1`] = `
+{
+  "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C81C01536": {
+    "DependsOn": [
+      "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRoleDefaultPolicy88902FDF",
+      "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRole89A01265",
+    ],
+    "Properties": {
+      "Code": {
+        "S3Bucket": "cdk-hnb659fds-assets-123456789012-us-east-1",
+        "S3Key": "ASSET_HASH.zip",
+      },
+      "Environment": {
+        "Variables": {
+          "AWS_CA_BUNDLE": "/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem",
+        },
+      },
+      "Handler": "index.handler",
+      "Layers": [
+        {
+          "Ref": "KnowledgeBaseDeployScamPatternsAwsCliLayerCAFC3871",
+        },
+      ],
+      "Role": {
+        "Fn::GetAtt": [
+          "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRole89A01265",
+          "Arn",
+        ],
+      },
+      "Runtime": "python3.13",
+      "Tags": [
+        {
+          "Key": "CostCenter",
+          "Value": "VocalShield-Infrastructure",
+        },
+        {
+          "Key": "Environment",
+          "Value": "dev",
+        },
+        {
+          "Key": "ManagedBy",
+          "Value": "CDK",
+        },
+        {
+          "Key": "Project",
+          "Value": "VocalShield",
+        },
+      ],
+      "Timeout": 900,
+    },
+    "Type": "AWS::Lambda::Function",
+  },
+  "CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F": {
+    "DependsOn": [
+      "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092",
+    ],
+    "Properties": {
+      "Code": {
+        "S3Bucket": "cdk-hnb659fds-assets-123456789012-us-east-1",
+        "S3Key": "ASSET_HASH.zip",
+      },
+      "Description": {
+        "Fn::Join": [
+          "",
+          [
+            "Lambda function for auto-deleting objects in ",
+            {
+              "Ref": "KnowledgeBaseKnowledgeBaseBucket08D28449",
+            },
+            " S3 bucket.",
+          ],
+        ],
+      },
+      "Handler": "index.handler",
+      "MemorySize": 128,
+      "Role": {
+        "Fn::GetAtt": [
+          "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092",
+          "Arn",
+        ],
+      },
+      "Runtime": "nodejs22.x",
+      "Timeout": 900,
+    },
+    "Type": "AWS::Lambda::Function",
+  },
+  "LambdaFunctionsAudioProcessor911DD9C8": {
+    "DependsOn": [
+      "LambdaFunctionsAudioProcessorServiceRoleDefaultPolicy7A29627A",
+      "LambdaFunctionsAudioProcessorServiceRole60A63313",
+    ],
+    "Properties": {
+      "Architectures": [
+        "arm64",
+      ],
+      "Code": {
+        "S3Bucket": "cdk-hnb659fds-assets-123456789012-us-east-1",
+        "S3Key": "ASSET_HASH.zip",
+      },
+      "Description": "Processes audio data, detects fraud, stores metadata, and publishes events",
+      "Environment": {
+        "Variables": {
+          "CONNECTIONS_TABLE_NAME": {
+            "Ref": "DynamoDbTablesConnectionsTableF3C7B7C2",
+          },
+          "ENVIRONMENT": "dev",
+          "EVENT_BUS_NAME": "default",
+          "LOG_LEVEL": "INFO",
+          "METADATA_TABLE_NAME": {
+            "Ref": "DynamoDbTablesMetadataTable5D201506",
+          },
+          "SNS_TOPIC_ARN": {
+            "Ref": "SnsTopicFamilyLoopTopicB20AF77B",
+          },
+          "WEBSOCKET_ENDPOINT": {
+            "Fn::Join": [
+              "",
+              [
+                "https://",
+                {
+                  "Ref": "WebSocketApi32E01B6B",
+                },
+                ".execute-api.us-east-1.",
+                {
+                  "Ref": "AWS::URLSuffix",
+                },
+                "/dev",
+              ],
+            ],
+          },
+        },
+      },
+      "FunctionName": "MACHER-AudioProcessor-dev",
+      "Handler": "dist/index.handler",
+      "MemorySize": 1024,
+      "Role": {
+        "Fn::GetAtt": [
+          "LambdaFunctionsAudioProcessorServiceRole60A63313",
+          "Arn",
+        ],
+      },
+      "Runtime": "nodejs20.x",
+      "Tags": [
+        {
+          "Key": "Component",
+          "Value": "AudioProcessor",
+        },
+        {
+          "Key": "CostCenter",
+          "Value": "VocalShield-Infrastructure",
+        },
+        {
+          "Key": "Environment",
+          "Value": "dev",
+        },
+        {
+          "Key": "ManagedBy",
+          "Value": "CDK",
+        },
+        {
+          "Key": "Project",
+          "Value": "VocalShield",
+        },
+      ],
+      "Timeout": 30,
+      "TracingConfig": {
+        "Mode": "Active",
+      },
+    },
+    "Type": "AWS::Lambda::Function",
+  },
+  "LambdaFunctionsConnectHandlerE7CD30E9": {
+    "DependsOn": [
+      "LambdaFunctionsConnectHandlerServiceRoleDefaultPolicy2F7CE0F6",
+      "LambdaFunctionsConnectHandlerServiceRole34E62251",
+    ],
+    "Properties": {
+      "Architectures": [
+        "arm64",
+      ],
+      "Code": {
+        "S3Bucket": "cdk-hnb659fds-assets-123456789012-us-east-1",
+        "S3Key": "ASSET_HASH.zip",
+      },
+      "Description": "Handles WebSocket $connect route - validates and stores connection metadata",
+      "Environment": {
+        "Variables": {
+          "API_KEYS_SECRET_NAME": "macher/api-keys",
+          "CONNECTIONS_TABLE_NAME": {
+            "Ref": "DynamoDbTablesConnectionsTableF3C7B7C2",
+          },
+          "ENVIRONMENT": "dev",
+          "LOG_LEVEL": "INFO",
+        },
+      },
+      "FunctionName": "MACHER-ConnectHandler-dev",
+      "Handler": "index.handler",
+      "MemorySize": 512,
+      "Role": {
+        "Fn::GetAtt": [
+          "LambdaFunctionsConnectHandlerServiceRole34E62251",
+          "Arn",
+        ],
+      },
+      "Runtime": "nodejs20.x",
+      "Tags": [
+        {
+          "Key": "Component",
+          "Value": "ConnectHandler",
+        },
+        {
+          "Key": "CostCenter",
+          "Value": "VocalShield-Infrastructure",
+        },
+        {
+          "Key": "Environment",
+          "Value": "dev",
+        },
+        {
+          "Key": "ManagedBy",
+          "Value": "CDK",
+        },
+        {
+          "Key": "Project",
+          "Value": "VocalShield",
+        },
+      ],
+      "Timeout": 10,
+      "TracingConfig": {
+        "Mode": "Active",
+      },
+    },
+    "Type": "AWS::Lambda::Function",
+  },
+  "LambdaFunctionsDisconnectHandlerB1A35A73": {
+    "DependsOn": [
+      "LambdaFunctionsDisconnectHandlerServiceRoleDefaultPolicy40ADD9DE",
+      "LambdaFunctionsDisconnectHandlerServiceRole1DF87986",
+    ],
+    "Properties": {
+      "Architectures": [
+        "arm64",
+      ],
+      "Code": {
+        "S3Bucket": "cdk-hnb659fds-assets-123456789012-us-east-1",
+        "S3Key": "ASSET_HASH.zip",
+      },
+      "Description": "Handles WebSocket $disconnect route - updates connection status to disconnected",
+      "Environment": {
+        "Variables": {
+          "CONNECTIONS_TABLE_NAME": {
+            "Ref": "DynamoDbTablesConnectionsTableF3C7B7C2",
+          },
+          "ENVIRONMENT": "dev",
+          "LOG_LEVEL": "INFO",
+        },
+      },
+      "FunctionName": "MACHER-DisconnectHandler-dev",
+      "Handler": "dist/index.handler",
+      "MemorySize": 512,
+      "Role": {
+        "Fn::GetAtt": [
+          "LambdaFunctionsDisconnectHandlerServiceRole1DF87986",
+          "Arn",
+        ],
+      },
+      "Runtime": "nodejs20.x",
+      "Tags": [
+        {
+          "Key": "Component",
+          "Value": "DisconnectHandler",
+        },
+        {
+          "Key": "CostCenter",
+          "Value": "VocalShield-Infrastructure",
+        },
+        {
+          "Key": "Environment",
+          "Value": "dev",
+        },
+        {
+          "Key": "ManagedBy",
+          "Value": "CDK",
+        },
+        {
+          "Key": "Project",
+          "Value": "VocalShield",
+        },
+      ],
+      "Timeout": 10,
+      "TracingConfig": {
+        "Mode": "Active",
+      },
+    },
+    "Type": "AWS::Lambda::Function",
+  },
+  "LambdaFunctionsGuardianSyncHandler9DC5A685": {
+    "DependsOn": [
+      "LambdaFunctionsGuardianSyncHandlerServiceRoleDefaultPolicy827A4B44",
+      "LambdaFunctionsGuardianSyncHandlerServiceRole528B4795",
+    ],
+    "Properties": {
+      "Architectures": [
+        "arm64",
+      ],
+      "Code": {
+        "S3Bucket": "cdk-hnb659fds-assets-123456789012-us-east-1",
+        "S3Key": "ASSET_HASH.zip",
+      },
+      "Description": "Handles guardian-protected user link CRUD and sync operations",
+      "Environment": {
+        "Variables": {
+          "ENVIRONMENT": "dev",
+          "GUARDIAN_LINKS_TABLE_NAME": {
+            "Ref": "DynamoDbTablesGuardianLinksTable1C64D44A",
+          },
+          "LOG_LEVEL": "INFO",
+        },
+      },
+      "FunctionName": "MACHER-GuardianSync-dev",
+      "Handler": "index.handler",
+      "MemorySize": 512,
+      "Role": {
+        "Fn::GetAtt": [
+          "LambdaFunctionsGuardianSyncHandlerServiceRole528B4795",
+          "Arn",
+        ],
+      },
+      "Runtime": "nodejs20.x",
+      "Tags": [
+        {
+          "Key": "Component",
+          "Value": "GuardianSyncHandler",
+        },
+        {
+          "Key": "CostCenter",
+          "Value": "VocalShield-Infrastructure",
+        },
+        {
+          "Key": "Environment",
+          "Value": "dev",
+        },
+        {
+          "Key": "ManagedBy",
+          "Value": "CDK",
+        },
+        {
+          "Key": "Project",
+          "Value": "VocalShield",
+        },
+      ],
+      "Timeout": 15,
+      "TracingConfig": {
+        "Mode": "Active",
+      },
+    },
+    "Type": "AWS::Lambda::Function",
+  },
+  "LambdaFunctionsInvestigationHandler8087321E": {
+    "DependsOn": [
+      "LambdaFunctionsInvestigationHandlerServiceRoleDefaultPolicy41D1A82F",
+      "LambdaFunctionsInvestigationHandlerServiceRole9228F71C",
+    ],
+    "Properties": {
+      "Architectures": [
+        "arm64",
+      ],
+      "Code": {
+        "S3Bucket": "cdk-hnb659fds-assets-123456789012-us-east-1",
+        "S3Key": "ASSET_HASH.zip",
+      },
+      "Description": "Performs deep fraud investigation analysis for high-severity cases",
+      "Environment": {
+        "Variables": {
+          "ENVIRONMENT": "dev",
+        },
+      },
+      "FunctionName": "MACHER-InvestigationHandler-dev",
+      "Handler": "index.handler",
+      "MemorySize": 512,
+      "Role": {
+        "Fn::GetAtt": [
+          "LambdaFunctionsInvestigationHandlerServiceRole9228F71C",
+          "Arn",
+        ],
+      },
+      "Runtime": "nodejs20.x",
+      "Tags": [
+        {
+          "Key": "Component",
+          "Value": "InvestigationHandler",
+        },
+        {
+          "Key": "CostCenter",
+          "Value": "VocalShield-Infrastructure",
+        },
+        {
+          "Key": "Environment",
+          "Value": "dev",
+        },
+        {
+          "Key": "ManagedBy",
+          "Value": "CDK",
+        },
+        {
+          "Key": "Project",
+          "Value": "VocalShield",
+        },
+      ],
+      "Timeout": 60,
+      "TracingConfig": {
+        "Mode": "Active",
+      },
+    },
+    "Type": "AWS::Lambda::Function",
+  },
+  "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A": {
+    "DependsOn": [
+      "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRoleDefaultPolicyADDA7DEB",
+      "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRole9741ECFB",
+    ],
+    "Properties": {
+      "Code": {
+        "S3Bucket": "cdk-hnb659fds-assets-123456789012-us-east-1",
+        "S3Key": "ASSET_HASH.zip",
+      },
+      "Handler": "index.handler",
+      "Role": {
+        "Fn::GetAtt": [
+          "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRole9741ECFB",
+          "Arn",
+        ],
+      },
+      "Runtime": "nodejs22.x",
+      "Tags": [
+        {
+          "Key": "CostCenter",
+          "Value": "VocalShield-Infrastructure",
+        },
+        {
+          "Key": "Environment",
+          "Value": "dev",
+        },
+        {
+          "Key": "ManagedBy",
+          "Value": "CDK",
+        },
+        {
+          "Key": "Project",
+          "Value": "VocalShield",
+        },
+      ],
+      "Timeout": 900,
+    },
+    "Type": "AWS::Lambda::Function",
+  },
+  "MonitoringSnsTopicsSlackWebhookSlackWebhookFunctionE6FF9AAA": {
+    "DependsOn": [
+      "MonitoringSnsTopicsSlackWebhookSlackWebhookFunctionServiceRoleDefaultPolicyFF1E69F8",
+      "MonitoringSnsTopicsSlackWebhookSlackWebhookFunctionServiceRole4E4487FC",
+    ],
+    "Properties": {
+      "Architectures": [
+        "arm64",
+      ],
+      "Code": {
+        "S3Bucket": "cdk-hnb659fds-assets-123456789012-us-east-1",
+        "S3Key": "ASSET_HASH.zip",
+      },
+      "DeadLetterConfig": {
+        "TargetArn": {
+          "Fn::GetAtt": [
+            "MonitoringSnsTopicsSlackWebhookSlackWebhookDLQ01AB68F0",
+            "Arn",
+          ],
+        },
+      },
+      "Description": "Transforms SNS alarm notifications to Slack messages",
+      "Environment": {
+        "Variables": {
+          "ENVIRONMENT": "dev",
+          "SLACK_WEBHOOK_SECRET_NAME": "macher/slack-webhook-url",
+        },
+      },
+      "FunctionName": "MACHER-SlackWebhook-dev",
+      "Handler": "index.handler",
+      "MemorySize": 512,
+      "Role": {
+        "Fn::GetAtt": [
+          "MonitoringSnsTopicsSlackWebhookSlackWebhookFunctionServiceRole4E4487FC",
+          "Arn",
+        ],
+      },
+      "Runtime": "nodejs20.x",
+      "Tags": [
+        {
+          "Key": "Component",
+          "Value": "SlackWebhook",
+        },
+        {
+          "Key": "CostCenter",
+          "Value": "VocalShield-Infrastructure",
+        },
+        {
+          "Key": "Environment",
+          "Value": "dev",
+        },
+        {
+          "Key": "ManagedBy",
+          "Value": "CDK",
+        },
+        {
+          "Key": "Project",
+          "Value": "VocalShield",
+        },
+      ],
+      "Timeout": 10,
+      "TracingConfig": {
+        "Mode": "Active",
+      },
+    },
+    "Type": "AWS::Lambda::Function",
+  },
+}
+`;

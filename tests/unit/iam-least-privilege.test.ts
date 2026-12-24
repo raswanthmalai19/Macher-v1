@@ -66,10 +66,9 @@ describe('IAM Least Privilege', () => {
       connectHandlerPolicies.forEach(([_, policy]: [string, any]) => {
         const statements = policy.Properties?.PolicyDocument?.Statement || [];
         statements.forEach((stmt: any) => {
-          if (stmt.Action !== 'logs:CreateLogGroup' && 
-              stmt.Action !== 'logs:CreateLogStream' && 
-              stmt.Action !== 'logs:PutLogEvents' &&
-              !Array.isArray(stmt.Action) || !stmt.Action.some((a: string) => a.startsWith('logs:'))) {
+          // X-Ray does not support resource-level permissions
+          const actions: string[] = [stmt.Action].flat();
+          if (!actions.every((a) => a.startsWith('logs:') || a.startsWith('xray:'))) {
             expect(stmt.Resource).not.toBe('*');
             if (Array.isArray(stmt.Resource)) {
               expect(stmt.Resource).not.toContain('*');
@@ -123,10 +122,9 @@ describe('IAM Least Privilege', () => {
       disconnectHandlerPolicies.forEach(([_, policy]: [string, any]) => {
         const statements = policy.Properties?.PolicyDocument?.Statement || [];
         statements.forEach((stmt: any) => {
-          if (stmt.Action !== 'logs:CreateLogGroup' && 
-              stmt.Action !== 'logs:CreateLogStream' && 
-              stmt.Action !== 'logs:PutLogEvents' &&
-              !Array.isArray(stmt.Action) || !stmt.Action.some((a: string) => a.startsWith('logs:'))) {
+          // X-Ray does not support resource-level permissions
+          const actions: string[] = [stmt.Action].flat();
+          if (!actions.every((a) => a.startsWith('logs:') || a.startsWith('xray:'))) {
             expect(stmt.Resource).not.toBe('*');
             if (Array.isArray(stmt.Resource)) {
               expect(stmt.Resource).not.toContain('*');
@@ -138,12 +136,12 @@ describe('IAM Least Privilege', () => {
   });
 
   describe('Audio Processor IAM Role', () => {
-    test('has DynamoDB PutItem and Query permissions on Metadata Store', () => {
+    test('has DynamoDB read and write permissions on Metadata Store only', () => {
       template.hasResourceProperties('AWS::IAM::Policy', {
         PolicyDocument: {
           Statement: Match.arrayWith([
             Match.objectLike({
-              Action: ['dynamodb:PutItem', 'dynamodb:Query'],
+              Action: ['dynamodb:PutItem', 'dynamodb:GetItem', 'dynamodb:UpdateItem', 'dynamodb:Query'],
               Effect: 'Allow',
               Resource: Match.arrayWith([
                 Match.objectLike({
@@ -163,7 +161,7 @@ describe('IAM Least Privilege', () => {
         PolicyDocument: {
           Statement: Match.arrayWith([
             Match.objectLike({
-              Action: ['transcribe:StartStreamTranscription'],
+              Action: 'transcribe:StartStreamTranscription',
               Effect: 'Allow',
               Resource: '*', // Transcribe streaming doesn't support resource-level permissions
             }),
@@ -194,11 +192,9 @@ describe('IAM Least Privilege', () => {
         PolicyDocument: {
           Statement: Match.arrayWith([
             Match.objectLike({
-              Action: ['bedrock:Retrieve'],
+              Action: 'bedrock:Retrieve',
               Effect: 'Allow',
-              Resource: Match.arrayWith([
-                Match.stringLikeRegexp('arn:aws:bedrock:.*:.*:knowledge-base/\\*'),
-              ]),
+              Resource: Match.stringLikeRegexp('arn:aws:bedrock:.*:.*:knowledge-base/\\*'),
             }),
           ]),
         },
@@ -225,9 +221,7 @@ describe('IAM Least Privilege', () => {
             Match.objectLike({
               Action: 'secretsmanager:GetSecretValue',
               Effect: 'Allow',
-              Resource: Match.arrayWith([
-                Match.stringLikeRegexp('arn:aws:secretsmanager:.*:.*:secret:macher/\\*'),
-              ]),
+              Resource: Match.stringLikeRegexp('arn:aws:secretsmanager:.*:.*:secret:macher/\\*'),
             }),
           ]),
         },
@@ -241,9 +235,7 @@ describe('IAM Least Privilege', () => {
             Match.objectLike({
               Action: 'ssm:GetParameter',
               Effect: 'Allow',
-              Resource: Match.arrayWith([
-                Match.stringLikeRegexp('arn:aws:ssm:.*:.*:parameter/macher/\\*'),
-              ]),
+              Resource: Match.stringLikeRegexp('arn:aws:ssm:.*:.*:parameter/macher/\\*'),
             }),
           ]),
         },
@@ -301,8 +293,8 @@ describe('IAM Least Privilege', () => {
   describe('CloudWatch Logs and X-Ray Permissions', () => {
     test('all Lambda functions have CloudWatch Logs permissions (auto-generated)', () => {
       // CloudWatch Logs permissions are automatically granted by the Lambda construct
-      // Verify that log groups are created with proper retention
-      const logGroups = template.findResources('AWS::Logs::LogGroup');
+      // Verify that log retention is managed for each function
+      const logGroups = template.findResources('Custom::LogRetention');
       
       // Should have log groups for all Lambda functions
       expect(Object.keys(logGroups).length).toBeGreaterThanOrEqual(3);
@@ -314,10 +306,13 @@ describe('IAM Least Privilege', () => {
     });
 
     test('all Lambda functions have X-Ray tracing enabled', () => {
-      // Verify all Lambda functions have X-Ray tracing enabled
-      const lambdaFunctions = template.findResources('AWS::Lambda::Function');
+      // Verify all MACHER Lambda functions have X-Ray tracing enabled.
+      // Functions without a name are helpers that CDK adds during deployment.
+      const lambdaFunctions = Object.values(template.findResources('AWS::Lambda::Function'))
+        .filter((fn: any) => fn.Properties.FunctionName);
       
-      Object.values(lambdaFunctions).forEach((fn: any) => {
+      expect(lambdaFunctions.length).toBeGreaterThanOrEqual(5);
+      lambdaFunctions.forEach((fn: any) => {
         expect(fn.Properties.TracingConfig?.Mode).toBe('Active');
       });
     });

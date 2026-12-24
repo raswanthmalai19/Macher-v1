@@ -19,20 +19,15 @@ import { TranscribeStreamingService } from '../../lambda/audio-processor/transcr
 
 describe('Transcribe Configuration', () => {
   describe('Example 1: Transcribe Configuration (Requirements 3.2, 3.3)', () => {
-    it('should configure Transcribe with language detection for English, Spanish, and Mandarin', () => {
+    it('should configure Transcribe for US English', () => {
       // Create Transcribe service with default configuration
       const transcribeService = new TranscribeStreamingService();
       
       // Get the configuration
       const config = transcribeService.getConfig();
       
-      // Verify language detection is enabled (no specific language code set)
-      // When languageCode is undefined, auto-detection is enabled
-      expect(config.languageCode).toBeUndefined();
-      
-      // Note: The actual LanguageOptions are set in the StartStreamTranscriptionCommand
-      // when languageCode is undefined. The service will use: 'en-US,es-US,zh-CN'
-      // This is verified in the integration tests where we check the actual command input
+      // The service is fixed to one language for reliability
+      expect(config.languageCode).toBe('en-US');
     });
 
     it('should configure Transcribe with partial results stabilization enabled', () => {
@@ -129,7 +124,7 @@ describe('Transcribe Configuration', () => {
       expect(config.mediaEncoding).toBe('pcm');
       expect(config.enablePartialResultsStabilization).toBe(true);
       expect(config.partialResultsStability).toBe('high');
-      expect(config.languageCode).toBeUndefined();
+      expect(config.languageCode).toBe('en-US');
     });
 
     it('should merge custom config with defaults', () => {

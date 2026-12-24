@@ -114,7 +114,7 @@ describe('Property 18: Security Event Logging', () => {
 
           // Verify metric was published
           expect(mockMetricPublisher.publishMetric).toHaveBeenCalledWith(
-            'VocalShield/Security',
+            'MACHER/Security',
             'FailedAuthAttempts',
             1,
             expect.any(String), // MetricUnit.Count
@@ -308,7 +308,7 @@ describe('Property 18: Security Event Logging', () => {
 
           // Verify metric was published
           expect(mockMetricPublisher.publishMetric).toHaveBeenCalledWith(
-            'VocalShield/Security',
+            'MACHER/Security',
             'InvalidTokenRequests',
             1,
             expect.any(String),
@@ -368,7 +368,7 @@ describe('Property 18: Security Event Logging', () => {
 
           // Verify metric was published
           expect(mockMetricPublisher.publishMetric).toHaveBeenCalledWith(
-            'VocalShield/Security',
+            'MACHER/Security',
             'SensitiveDataAccess',
             1,
             expect.any(String),

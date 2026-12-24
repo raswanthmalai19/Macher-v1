@@ -45,7 +45,7 @@ describe('ColdStartTracker', () => {
       const result = await tracker.trackInvocation('TestFunction');
 
       expect(result.isColdStart).toBe(true);
-      expect(result.duration).toBeGreaterThan(0);
+      expect(result.duration).toBeGreaterThanOrEqual(0);
       expect(result.timestamp).toBeInstanceOf(Date);
     });
 
@@ -100,11 +100,11 @@ describe('ColdStartTracker', () => {
         expect.any(Date)
       );
 
-      // Verify duration is positive
+      // Verify duration is a real number (0 when both happen in the same millisecond)
       const durationCall = mockMetricPublisher.publishMetric.mock.calls.find(
         call => call[1] === 'ColdStartDuration'
       );
-      expect(durationCall![2]).toBeGreaterThan(0);
+      expect(durationCall![2]).toBeGreaterThanOrEqual(0);
     });
 
     it('should flush metrics after publishing', async () => {
@@ -206,7 +206,7 @@ describe('ColdStartTracker', () => {
 
       const result = await tracker.trackInvocation('TestFunction');
 
-      expect(result.duration).toBeGreaterThan(0);
+      expect(result.duration).toBeGreaterThanOrEqual(0);
       expect(result.duration).toBeLessThan(1000); // Should be less than 1 second in tests
     });
 
@@ -273,7 +273,7 @@ describe('ColdStartTracker', () => {
       defaultTracker.trackInvocation('TestFunction');
 
       expect(mockMetricPublisher.publishMetric).toHaveBeenCalledWith(
-        'VocalShield/Performance',
+        'MACHER/Performance',
         expect.any(String),
         expect.any(Number),
         expect.any(String),

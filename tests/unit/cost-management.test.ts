@@ -108,7 +108,7 @@ describe('Cost Management', () => {
       expect(rgKeys.length).toBe(1);
 
       const rg = resourceGroups[rgKeys[0]];
-      const query = JSON.parse(rg.Properties.ResourceQuery.Query);
+      const query = rg.Properties.ResourceQuery.Query;
 
       expect(query.TagFilters).toBeDefined();
       expect(query.TagFilters.length).toBeGreaterThanOrEqual(2);
@@ -128,7 +128,7 @@ describe('Cost Management', () => {
       const resourceGroups = template.findResources('AWS::ResourceGroups::Group');
       const rgKeys = Object.keys(resourceGroups);
       const rg = resourceGroups[rgKeys[0]];
-      const query = JSON.parse(rg.Properties.ResourceQuery.Query);
+      const query = rg.Properties.ResourceQuery.Query;
 
       expect(query.ResourceTypeFilters).toContain('AWS::AllSupported');
     });

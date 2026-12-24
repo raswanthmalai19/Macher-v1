@@ -14,7 +14,14 @@ import { CloudWatchClient, PutMetricDataCommand } from '@aws-sdk/client-cloudwat
  */
 
 // Mock CloudWatch client
-jest.mock('@aws-sdk/client-cloudwatch');
+jest.mock('@aws-sdk/client-cloudwatch', () => {
+  // Automatic mocks forget what a command was built with; keep it so tests can check it
+  const mocked = jest.createMockFromModule<Record<string, any>>('@aws-sdk/client-cloudwatch');
+  for (const [name, value] of Object.entries(mocked)) {
+    if (name.endsWith('Command')) value.mockImplementation(function (this: any, input: unknown) { this.input = input; });
+  }
+  return mocked;
+});
 
 // Mock the logger to suppress console output during tests
 jest.mock('../../lib/monitoring/structured-logger', () => ({
@@ -142,7 +149,7 @@ describe('Free Tier Usage Tracking Properties', () => {
           expect(timeDiff).toBeLessThan(5000); // Within 5 seconds
           
           // Property 7: Metric should be published to CloudWatch
-          await metricPublisher.flush('VocalShield/FreeTier');
+          await metricPublisher.flush('MACHER/FreeTier');
           expect(mockSend).toHaveBeenCalled();
         }
       ),

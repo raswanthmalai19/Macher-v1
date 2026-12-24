@@ -20,6 +20,21 @@ import { getConfig } from '../../lib/config';
 describe('Property 12: Stack Update Data Preservation', () => {
   const numTests = 100;
 
+  // Building a stack takes about a second and always gives the same result,
+  // so each one is built once and reused across the runs.
+  const templates = new Map<string, Template>();
+  function templateFor(environment: string, stackId: string): Template {
+    const id = `${stackId}-${environment}`;
+    if (!templates.has(id)) {
+      const config = getConfig(environment);
+      const stack = new VocalShieldStack(new cdk.App(), id, config, {
+        env: { account: '123456789012', region: config.region },
+      });
+      templates.set(id, Template.fromStack(stack));
+    }
+    return templates.get(id)!;
+  }
+
   /**
    * Test that DynamoDB tables have appropriate retention policies
    * to preserve data during stack updates
@@ -32,23 +47,7 @@ describe('Property 12: Stack Update Data Preservation', () => {
           // Get environment configuration
           const config = getConfig(environment);
 
-          // Create CDK app and stack
-          const app = new cdk.App();
-
-          const stack = new VocalShieldStack(
-            app, 
-            `TestStack-${environment}`, 
-            config,
-            {
-              env: {
-                account: '123456789012',
-                region: config.region,
-              },
-            }
-          );
-
-          // Synthesize stack to CloudFormation template
-          const template = Template.fromStack(stack);
+          const template = templateFor(environment, 'TestStack');
 
           // Get all DynamoDB tables from the template
           const tables = template.findResources('AWS::DynamoDB::Table');
@@ -79,7 +78,12 @@ describe('Property 12: Stack Update Data Preservation', () => {
             // Verify billing mode is on-demand (supports updates without downtime)
             expect(properties.BillingMode).toBe('PAY_PER_REQUEST');
 
-            // Verify TTL is configured (allows data expiration without manual intervention)
+            // Verify TTL is configured (allows data expiration without manual intervention).
+            // Guardian links are pairings the user keeps, so they must not expire.
+            if (tableName.endsWith('-GuardianLinks')) {
+              expect(properties.TimeToLiveSpecification).toBeUndefined();
+              return;
+            }
             expect(properties.TimeToLiveSpecification).toBeDefined();
             expect(properties.TimeToLiveSpecification.Enabled).toBe(true);
           });
@@ -105,39 +109,11 @@ describe('Property 12: Stack Update Data Preservation', () => {
           const config = getConfig(environment);
 
           // Create initial stack
-          const app1 = new cdk.App();
-
-          const stack1 = new VocalShieldStack(
-            app1, 
-            `TestStack1-${environment}`, 
-            config,
-            {
-              env: {
-                account: '123456789012',
-                region: config.region,
-              },
-            }
-          );
-
-          const template1 = Template.fromStack(stack1);
+          const template1 = templateFor(environment, 'TestStack1');
           const tables1 = template1.findResources('AWS::DynamoDB::Table');
 
           // Create updated stack (simulating a stack update)
-          const app2 = new cdk.App();
-
-          const stack2 = new VocalShieldStack(
-            app2, 
-            `TestStack2-${environment}`, 
-            config,
-            {
-              env: {
-                account: '123456789012',
-                region: config.region,
-              },
-            }
-          );
-
-          const template2 = Template.fromStack(stack2);
+          const template2 = templateFor(environment, 'TestStack2');
           const tables2 = template2.findResources('AWS::DynamoDB::Table');
 
           // Verify same number of tables
@@ -181,21 +157,7 @@ describe('Property 12: Stack Update Data Preservation', () => {
         fc.constant('production'),
         (environment) => {
           const config = getConfig(environment);
-          const app = new cdk.App();
-
-          const stack = new VocalShieldStack(
-            app, 
-            `TestStack-${environment}`, 
-            config,
-            {
-              env: {
-                account: '123456789012',
-                region: config.region,
-              },
-            }
-          );
-
-          const template = Template.fromStack(stack);
+          const template = templateFor(environment, 'TestStack');
 
           // Check DynamoDB tables
           const tables = template.findResources('AWS::DynamoDB::Table');
@@ -222,21 +184,7 @@ describe('Property 12: Stack Update Data Preservation', () => {
         fc.constantFrom('dev', 'staging', 'production'),
         (environment) => {
           const config = getConfig(environment);
-          const app = new cdk.App();
-
-          const stack = new VocalShieldStack(
-            app, 
-            `TestStack-${environment}`, 
-            config,
-            {
-              env: {
-                account: '123456789012',
-                region: config.region,
-              },
-            }
-          );
-
-          const template = Template.fromStack(stack);
+          const template = templateFor(environment, 'TestStack');
           const tables = template.findResources('AWS::DynamoDB::Table');
 
           Object.entries(tables).forEach(([logicalId, resource]) => {
@@ -246,9 +194,10 @@ describe('Property 12: Stack Update Data Preservation', () => {
             expect(properties.BillingMode).toBe('PAY_PER_REQUEST');
 
             // Point-in-time recovery disabled for cost, but data preserved via retention policy
-            expect(properties.PointInTimeRecoverySpecification?.PointInTimeRecoveryEnabled).toBe(
-              false
-            );
+            // (AWS leaves it off when the template does not mention it)
+            expect(
+              properties.PointInTimeRecoverySpecification?.PointInTimeRecoveryEnabled ?? false
+            ).toBe(false);
 
             // Encryption should be enabled (AWS managed keys)
             expect(properties.SSESpecification?.SSEEnabled).toBe(true);
@@ -271,21 +220,7 @@ describe('Property 12: Stack Update Data Preservation', () => {
         fc.constantFrom('dev', 'staging', 'production'),
         (environment) => {
           const config = getConfig(environment);
-          const app = new cdk.App();
-
-          const stack = new VocalShieldStack(
-            app, 
-            `TestStack-${environment}`, 
-            config,
-            {
-              env: {
-                account: '123456789012',
-                region: config.region,
-              },
-            }
-          );
-
-          const template = Template.fromStack(stack);
+          const template = templateFor(environment, 'TestStack');
           const tables = template.findResources('AWS::DynamoDB::Table');
 
           Object.entries(tables).forEach(([logicalId, resource]) => {
@@ -296,7 +231,7 @@ describe('Property 12: Stack Update Data Preservation', () => {
             expect(typeof tableName).toBe('string');
 
             // Table name should include environment for isolation
-            expect(tableName).toContain('VocalShield');
+            expect(tableName).toContain(config.stackName);
 
             // Table name should not contain random suffixes that would change
             expect(tableName).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}/);

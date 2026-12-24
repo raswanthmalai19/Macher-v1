@@ -151,7 +151,7 @@ describe('Property 20: Invalid Token Tracking', () => {
           // Verify metric was published
           expect(mockMetricPublisher.publishMetric).toHaveBeenCalledTimes(1);
           expect(mockMetricPublisher.publishMetric).toHaveBeenCalledWith(
-            'VocalShield/Security',
+            'MACHER/Security',
             'InvalidTokenRequests',
             1,
             expect.any(String), // MetricUnit.Count

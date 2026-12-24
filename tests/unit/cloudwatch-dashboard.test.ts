@@ -51,9 +51,9 @@ describe('CloudWatch Dashboard Configuration', () => {
     });
 
     test('Dashboard has correct name format', () => {
-      // Verify dashboard name follows naming convention: VocalShield-{environment}
+      // Verify dashboard name follows naming convention: MACHER-{environment}
       template.hasResourceProperties('AWS::CloudWatch::Dashboard', {
-        DashboardName: 'VocalShield-dev',
+        DashboardName: 'MACHER-dev',
       });
     });
 
@@ -161,7 +161,7 @@ describe('CloudWatch Dashboard Configuration', () => {
       const dashboardString = JSON.stringify(dashboards);
       
       // Verify custom metrics namespace
-      expect(dashboardString).toContain('VocalShield');
+      expect(dashboardString).toContain('MACHER');
     });
 
     test('Dashboard contains cost estimation metrics', () => {
@@ -240,7 +240,7 @@ describe('CloudWatch Dashboard Configuration', () => {
       expect(dashboardString).toContain('AWS/ApiGateway');
       
       // Verify custom namespace
-      expect(dashboardString).toContain('VocalShield');
+      expect(dashboardString).toContain('MACHER');
     });
   });
 
@@ -300,8 +300,8 @@ describe('CloudWatch Dashboard Configuration', () => {
       Object.values(dashboards).forEach((dashboard: any) => {
         const name = dashboard.Properties.DashboardName;
         
-        // Verify naming convention: VocalShield-{Purpose}-{Environment}
-        expect(name).toMatch(/VocalShield/);
+        // Verify naming convention: MACHER-{Purpose}-{Environment}
+        expect(name).toMatch(/MACHER/);
         expect(name).toMatch(/dev/);
       });
     });

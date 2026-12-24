@@ -7,296 +7,205 @@
  * Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6
  */
 
-import { AndroidBuilder } from '../../../pipeline/deploy/AndroidBuilder';
-import type { AndroidBuildConfig } from '../../../pipeline/types';
-import * as childProcess from 'child_process';
+import { execSync } from 'child_process';
 import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
+import { AndroidBuilder, Keystore, SignedAPK } from '../../../pipeline/deploy/AndroidBuilder';
 
-jest.mock('child_process');
-jest.mock('fs');
+// Nothing in this file may run a real command
+jest.mock('child_process', () => ({ execSync: jest.fn() }));
+
+jest.mock('../../../pipeline/logger', () => ({
+  logger: { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: jest.fn() },
+}));
+
+const keystore: Keystore = {
+  path: '/keys/test.keystore',
+  password: 'store-secret',
+  alias: 'release-key',
+  keyPassword: 'key-secret',
+};
+
+const run = execSync as unknown as jest.Mock;
+
+const signedApk: SignedAPK = {
+  path: '/builds/app-signed.apk',
+  variant: 'release',
+  versionCode: 1,
+  versionName: '1.0.0',
+  size: 1,
+  signed: true,
+  keystore: 'release-key',
+};
 
 describe('AndroidBuilder Unit Tests', () => {
+  let project: string;
   let androidBuilder: AndroidBuilder;
 
+  /** Stands in for Gradle: writes the APK that a real build would leave behind */
+  function gradleBuilds(variant: 'debug' | 'release') {
+    run.mockImplementation(() => {
+      const folder = path.join(project, 'app', 'build', 'outputs', 'apk', variant);
+      fs.mkdirSync(folder, { recursive: true });
+      fs.writeFileSync(path.join(folder, `app-${variant}.apk`), 'apk bytes');
+      return 'BUILD SUCCESSFUL';
+    });
+  }
+
+  function commandFails(message: string) {
+    run.mockImplementation(() => {
+      throw new Error(message);
+    });
+  }
+
   beforeEach(() => {
-    androidBuilder = new AndroidBuilder();
-    jest.clearAllMocks();
+    run.mockReset().mockReturnValue('');
+    project = fs.mkdtempSync(path.join(os.tmpdir(), 'macher-android-'));
+    fs.mkdirSync(path.join(project, 'app'));
+    fs.writeFileSync(path.join(project, 'app', 'build.gradle'), 'versionCode 42\nversionName "2.1.0"\n');
+    androidBuilder = new AndroidBuilder(project);
+  });
+
+  afterEach(() => {
+    fs.rmSync(project, { recursive: true });
   });
 
   describe('setupEnvironment', () => {
-    test('should setup Android SDK environment variables', async () => {
-      const result = await androidBuilder.setupEnvironment();
+    test('should check for Java and Gradle', async () => {
+      await androidBuilder.setupEnvironment();
 
-      expect(result.success).toBe(true);
-      expect(process.env.ANDROID_HOME).toBeDefined();
+      expect(run.mock.calls.map((call) => call[0])).toEqual(['java -version', 'gradle --version']);
     });
 
-    test('should verify Gradle installation', async () => {
-      (childProcess.exec as jest.Mock).mockImplementation((cmd, callback) => {
-        if (cmd.includes('gradle --version')) {
-          callback(null, { stdout: 'Gradle 8.0', stderr: '' });
-        }
-      });
+    test('should name the tool that is missing', async () => {
+      commandFails('not found');
 
-      const result = await androidBuilder.setupEnvironment();
+      await expect(androidBuilder.setupEnvironment()).rejects.toThrow('Java is not installed');
+    });
 
-      expect(result.success).toBe(true);
+    test('should fail when the Android project is missing', async () => {
+      await expect(new AndroidBuilder(path.join(project, 'missing')).setupEnvironment()).rejects.toThrow(
+        'Android project not found'
+      );
     });
   });
 
   describe('loadKeystore', () => {
     test('should load keystore from base64 encoded string', async () => {
-      const base64Keystore = Buffer.from('mock-keystore-data').toString('base64');
-      
-      (fs.writeFileSync as jest.Mock).mockImplementation(() => {});
+      const encoded = Buffer.from('mock-keystore-data').toString('base64');
 
-      const keystorePath = await androidBuilder.loadKeystore(base64Keystore, 'release.keystore');
+      const loaded = await androidBuilder.loadKeystore(encoded, 'store', 'alias', 'key');
 
-      expect(keystorePath).toContain('release.keystore');
-      expect(fs.writeFileSync).toHaveBeenCalled();
+      expect(loaded).toMatchObject({ password: 'store', alias: 'alias', keyPassword: 'key' });
+      expect(fs.readFileSync(loaded.path, 'utf-8')).toBe('mock-keystore-data');
     });
 
-    test('should throw error for invalid base64 keystore', async () => {
-      const invalidBase64 = 'not-valid-base64!!!';
-
-      await expect(androidBuilder.loadKeystore(invalidBase64, 'release.keystore'))
-        .rejects.toThrow();
-    });
-
-    test('should throw error for empty keystore', async () => {
-      await expect(androidBuilder.loadKeystore('', 'release.keystore'))
-        .rejects.toThrow();
+    test.each(['not-valid-base64!!!', '', '  \n'])('should refuse the keystore text %j', async (encoded) => {
+      await expect(androidBuilder.loadKeystore(encoded, 'store', 'alias', 'key')).rejects.toThrow(/base64/);
+      expect(fs.existsSync(path.join(project, 'app', 'keystore.jks'))).toBe(false);
     });
   });
 
   describe('buildDebugAPK', () => {
     test('should build debug APK successfully', async () => {
-      const buildConfig: AndroidBuildConfig = {
-        environment: 'dev',
-        buildType: 'debug',
-        versionCode: 1,
-        versionName: '1.0.0',
-        signingKeyAlias: 'debug-key',
-        keystorePath: '/path/to/debug.keystore',
-        keystorePassword: 'android',
-        keyPassword: 'android',
-      };
+      gradleBuilds('debug');
 
-      (childProcess.exec as jest.Mock).mockImplementation((cmd, callback) => {
-        callback(null, { stdout: 'BUILD SUCCESSFUL', stderr: '' });
-      });
+      const apk = await androidBuilder.buildDebugAPK(['--stacktrace']);
 
-      const result = await androidBuilder.buildDebugAPK(buildConfig);
-
-      expect(result.success).toBe(true);
-      expect(result.apkPath).toContain('debug');
+      expect(apk).toMatchObject({ variant: 'debug', versionCode: 42, versionName: '2.1.0', size: 9 });
+      expect(run.mock.calls[0][0]).toContain('gradlew assembleDebug --stacktrace');
     });
 
     test('should handle Gradle build failures', async () => {
-      const buildConfig: AndroidBuildConfig = {
-        environment: 'dev',
-        buildType: 'debug',
-        versionCode: 1,
-        versionName: '1.0.0',
-        signingKeyAlias: 'debug-key',
-        keystorePath: '/path/to/debug.keystore',
-        keystorePassword: 'android',
-        keyPassword: 'android',
-      };
+      commandFails('BUILD FAILED');
 
-      (childProcess.exec as jest.Mock).mockImplementation((cmd, callback) => {
-        callback(new Error('BUILD FAILED'), { stdout: '', stderr: 'Compilation error' });
-      });
+      await expect(androidBuilder.buildDebugAPK()).rejects.toThrow('BUILD FAILED');
+    });
 
-      await expect(androidBuilder.buildDebugAPK(buildConfig)).rejects.toThrow();
+    test('should fail when the build leaves no APK', async () => {
+      await expect(androidBuilder.buildDebugAPK()).rejects.toThrow('Debug APK not found');
     });
   });
 
   describe('buildReleaseAPK', () => {
     test('should build release APK with signing', async () => {
-      const buildConfig: AndroidBuildConfig = {
-        environment: 'production',
-        buildType: 'release',
-        versionCode: 10,
-        versionName: '1.0.0',
-        signingKeyAlias: 'production-key',
-        keystorePath: '/path/to/production.keystore',
-        keystorePassword: 'secure-password',
-        keyPassword: 'secure-password',
-      };
+      gradleBuilds('release');
 
-      (childProcess.exec as jest.Mock).mockImplementation((cmd, callback) => {
-        callback(null, { stdout: 'BUILD SUCCESSFUL', stderr: '' });
-      });
+      const apk = await androidBuilder.buildReleaseAPK([], keystore);
 
-      const result = await androidBuilder.buildReleaseAPK(buildConfig);
-
-      expect(result.success).toBe(true);
-      expect(result.apkPath).toContain('release');
+      expect(apk).toMatchObject({ variant: 'release', signed: true, keystore: 'release-key' });
+      expect(run.mock.calls[0][0]).toContain('assembleRelease');
+      expect(run.mock.calls[0][0]).toContain('store.file=/keys/test.keystore');
     });
 
-    test('should fail if keystore is missing', async () => {
-      const buildConfig: AndroidBuildConfig = {
-        environment: 'production',
-        buildType: 'release',
-        versionCode: 10,
-        versionName: '1.0.0',
-        signingKeyAlias: 'production-key',
-        keystorePath: '/nonexistent/keystore',
-        keystorePassword: 'password',
-        keyPassword: 'password',
-      };
-
-      (fs.existsSync as jest.Mock).mockReturnValue(false);
-
-      await expect(androidBuilder.buildReleaseAPK(buildConfig)).rejects.toThrow(/keystore/i);
+    test('should fail when the build leaves no APK', async () => {
+      await expect(androidBuilder.buildReleaseAPK([], keystore)).rejects.toThrow('Release APK not found');
     });
   });
 
   describe('signAPK', () => {
+    const apk = { path: '/builds/app.apk', variant: 'release' as const, versionCode: 1, versionName: '1', size: 1 };
+
     test('should sign APK with provided keystore', async () => {
-      const apkPath = '/path/to/app-unsigned.apk';
-      const keystoreConfig = {
-        path: '/path/to/keystore',
-        alias: 'release-key',
-        storePassword: 'password',
-        keyPassword: 'password',
-      };
+      const signed = await androidBuilder.signAPK(apk, keystore);
 
-      (childProcess.exec as jest.Mock).mockImplementation((cmd, callback) => {
-        if (cmd.includes('jarsigner')) {
-          callback(null, { stdout: 'jar signed', stderr: '' });
-        }
-      });
-
-      const signedPath = await androidBuilder.signAPK(apkPath, keystoreConfig);
-
-      expect(signedPath).toContain('signed');
-      expect(childProcess.exec).toHaveBeenCalledWith(
-        expect.stringContaining('jarsigner'),
-        expect.any(Function)
-      );
+      expect(signed).toMatchObject({ path: '/builds/app-signed.apk', signed: true, keystore: 'release-key' });
+      expect(run.mock.calls[0][0]).toContain('jarsigner');
     });
 
     test('should throw error if signing fails', async () => {
-      const apkPath = '/path/to/app-unsigned.apk';
-      const keystoreConfig = {
-        path: '/path/to/keystore',
-        alias: 'release-key',
-        storePassword: 'wrong-password',
-        keyPassword: 'wrong-password',
-      };
+      commandFails('jarsigner: unable to sign jar');
 
-      (childProcess.exec as jest.Mock).mockImplementation((cmd, callback) => {
-        callback(new Error('jarsigner: unable to sign jar'), null);
-      });
-
-      await expect(androidBuilder.signAPK(apkPath, keystoreConfig)).rejects.toThrow();
+      await expect(androidBuilder.signAPK(apk, keystore)).rejects.toThrow('unable to sign');
     });
   });
 
   describe('verifyAPKSignature', () => {
-    test('should verify valid APK signature', async () => {
-      const apkPath = '/path/to/app-signed.apk';
+    test.each([
+      ['valid', 'jar verified.', true],
+      ['unsigned', 'jar is unsigned.', false],
+      ['signed by someone who cannot be trusted', 'jar verified, with signer errors.', false],
+    ])('should judge an APK that is %s', async (_name, output, expected) => {
+      run.mockReturnValue(output);
 
-      (childProcess.exec as jest.Mock).mockImplementation((cmd, callback) => {
-        if (cmd.includes('jarsigner -verify')) {
-          callback(null, { stdout: 'jar verified', stderr: '' });
-        }
-      });
-
-      const isValid = await androidBuilder.verifyAPKSignature(apkPath);
-
-      expect(isValid).toBe(true);
+      expect(await androidBuilder.verifyAPKSignature(signedApk)).toBe(expected);
     });
 
-    test('should detect invalid APK signature', async () => {
-      const apkPath = '/path/to/app-unsigned.apk';
+    test('should not accept an APK that could not be checked', async () => {
+      commandFails('SHA-256 digest error');
 
-      (childProcess.exec as jest.Mock).mockImplementation((cmd, callback) => {
-        callback(new Error('jar is unsigned'), null);
-      });
-
-      const isValid = await androidBuilder.verifyAPKSignature(apkPath);
-
-      expect(isValid).toBe(false);
-    });
-
-    test('should detect tampered APK', async () => {
-      const apkPath = '/path/to/app-tampered.apk';
-
-      (childProcess.exec as jest.Mock).mockImplementation((cmd, callback) => {
-        callback(null, { stdout: '', stderr: 'jar verified with signer errors' });
-      });
-
-      const isValid = await androidBuilder.verifyAPKSignature(apkPath);
-
-      expect(isValid).toBe(false);
+      expect(await androidBuilder.verifyAPKSignature(signedApk)).toBe(false);
     });
   });
 
   describe('uploadArtifact', () => {
     test('should upload APK to artifact storage', async () => {
-      const apkPath = '/path/to/app-release.apk';
-      const artifactName = 'vocalshield-v1.0.0.apk';
+      const result = await androidBuilder.uploadArtifact(signedApk, 's3://bucket/macher.apk');
 
-      (childProcess.exec as jest.Mock).mockImplementation((cmd, callback) => {
-        callback(null, { stdout: 'Upload complete', stderr: '' });
-      });
+      expect(result).toMatchObject({ success: true, url: 'https://s3.amazonaws.com/bucket/macher.apk' });
+      expect(run.mock.calls[0][0]).toContain('aws s3 cp /builds/app-signed.apk s3://bucket/macher.apk');
+    });
 
-      const result = await androidBuilder.uploadArtifact(apkPath, artifactName);
+    test('should copy the APK to a local folder', async () => {
+      const source = path.join(project, 'app.apk');
+      const target = path.join(project, 'out', 'macher.apk');
+      fs.writeFileSync(source, 'apk bytes');
+
+      const result = await androidBuilder.uploadArtifact({ ...signedApk, path: source }, target);
 
       expect(result.success).toBe(true);
-      expect(result.url).toBeTruthy();
+      expect(fs.readFileSync(target, 'utf-8')).toBe('apk bytes');
+      expect(run).not.toHaveBeenCalled();
     });
 
     test('should handle upload failures', async () => {
-      const apkPath = '/path/to/app-release.apk';
-      const artifactName = 'vocalshield-v1.0.0.apk';
+      commandFails('Network error');
 
-      (childProcess.exec as jest.Mock).mockImplementation((cmd, callback) => {
-        callback(new Error('Network error'), null);
+      expect(await androidBuilder.uploadArtifact(signedApk, 's3://bucket/macher.apk')).toMatchObject({
+        success: false,
+        error: 'Network error',
       });
-
-      await expect(androidBuilder.uploadArtifact(apkPath, artifactName)).rejects.toThrow();
-    });
-  });
-
-  describe('version management', () => {
-    test('should increment version code for each build', () => {
-      const config1: AndroidBuildConfig = {
-        environment: 'production',
-        buildType: 'release',
-        versionCode: 10,
-        versionName: '1.0.0',
-        signingKeyAlias: 'key',
-        keystorePath: '/path',
-        keystorePassword: 'pass',
-        keyPassword: 'pass',
-      };
-
-      const config2 = androidBuilder.incrementVersionCode(config1);
-
-      expect(config2.versionCode).toBe(11);
-      expect(config2.versionName).toBe(config1.versionName);
-    });
-
-    test('should update version name', () => {
-      const config: AndroidBuildConfig = {
-        environment: 'production',
-        buildType: 'release',
-        versionCode: 10,
-        versionName: '1.0.0',
-        signingKeyAlias: 'key',
-        keystorePath: '/path',
-        keystorePassword: 'pass',
-        keyPassword: 'pass',
-      };
-
-      const updated = androidBuilder.updateVersionName(config, '1.1.0');
-
-      expect(updated.versionName).toBe('1.1.0');
-      expect(updated.versionCode).toBe(config.versionCode);
     });
   });
 });

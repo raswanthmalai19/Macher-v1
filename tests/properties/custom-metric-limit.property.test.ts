@@ -14,7 +14,14 @@ import { CloudWatchClient, PutMetricDataCommand } from '@aws-sdk/client-cloudwat
  */
 
 // Mock CloudWatch client
-jest.mock('@aws-sdk/client-cloudwatch');
+jest.mock('@aws-sdk/client-cloudwatch', () => {
+  // Automatic mocks forget what a command was built with; keep it so tests can check it
+  const mocked = jest.createMockFromModule<Record<string, any>>('@aws-sdk/client-cloudwatch');
+  for (const [name, value] of Object.entries(mocked)) {
+    if (name.endsWith('Command')) value.mockImplementation(function (this: any, input: unknown) { this.input = input; });
+  }
+  return mocked;
+});
 
 // Mock the logger to suppress console output during tests
 jest.mock('../../lib/monitoring/structured-logger', () => ({
@@ -65,10 +72,10 @@ describe('Custom Metric Limit Compliance Properties', () => {
         fc.array(
           fc.record({
             namespace: fc.constantFrom(
-              'VocalShield/BusinessKPIs',
-              'VocalShield/Mobile',
-              'VocalShield/Performance',
-              'VocalShield/Security'
+              'MACHER/BusinessKPIs',
+              'MACHER/Mobile',
+              'MACHER/Performance',
+              'MACHER/Security'
             ),
             metricName: fc.stringMatching(/^[A-Za-z][A-Za-z0-9]{0,19}$/), // Valid CloudWatch metric name
             value: fc.double({ min: 0, max: 10000, noNaN: true }),
@@ -95,10 +102,10 @@ describe('Custom Metric Limit Compliance Properties', () => {
           }
           
           // Flush to ensure all metrics are processed
-          await publisher.flush('VocalShield/BusinessKPIs');
-          await publisher.flush('VocalShield/Mobile');
-          await publisher.flush('VocalShield/Performance');
-          await publisher.flush('VocalShield/Security');
+          await publisher.flush('MACHER/BusinessKPIs');
+          await publisher.flush('MACHER/Mobile');
+          await publisher.flush('MACHER/Performance');
+          await publisher.flush('MACHER/Security');
           
           // Property: The unique metric count should never exceed 10
           const uniqueMetricCount = publisher.getUniqueMetricCount();
@@ -139,7 +146,7 @@ describe('Custom Metric Limit Compliance Properties', () => {
           // Publish metrics sequentially with unique names
           for (let i = 0; i < metricCount; i++) {
             await publisher.publishMetric(
-              'VocalShield/Test',
+              'MACHER/Test',
               `Metric${i}`, // Each metric has a unique name
               Math.random() * 100,
               MetricUnit.Count,
@@ -178,7 +185,7 @@ describe('Custom Metric Limit Compliance Properties', () => {
           // Publish the same metric with different dimensions
           for (const dimensions of dimensionSets) {
             await publisher.publishMetric(
-              'VocalShield/Test',
+              'MACHER/Test',
               'SameMetricName',
               Math.random() * 100,
               MetricUnit.Count,
@@ -263,7 +270,7 @@ describe('Custom Metric Limit Compliance Properties', () => {
           // Publish metrics from different namespaces
           for (const metricName of metricGroups.businessKPIs) {
             await publisher.publishMetric(
-              'VocalShield/BusinessKPIs',
+              'MACHER/BusinessKPIs',
               metricName,
               Math.random() * 100,
               MetricUnit.Count,
@@ -273,7 +280,7 @@ describe('Custom Metric Limit Compliance Properties', () => {
           
           for (const metricName of metricGroups.mobileMetrics) {
             await publisher.publishMetric(
-              'VocalShield/Mobile',
+              'MACHER/Mobile',
               metricName,
               Math.random() * 100,
               MetricUnit.Count,
@@ -283,7 +290,7 @@ describe('Custom Metric Limit Compliance Properties', () => {
           
           for (const metricName of metricGroups.performanceMetrics) {
             await publisher.publishMetric(
-              'VocalShield/Performance',
+              'MACHER/Performance',
               metricName,
               Math.random() * 100,
               MetricUnit.Milliseconds,
@@ -298,13 +305,13 @@ describe('Custom Metric Limit Compliance Properties', () => {
           // Calculate expected unique metrics
           const allMetricKeys = new Set<string>();
           for (const name of metricGroups.businessKPIs) {
-            allMetricKeys.add(`VocalShield/BusinessKPIs/${name}`);
+            allMetricKeys.add(`MACHER/BusinessKPIs/${name}`);
           }
           for (const name of metricGroups.mobileMetrics) {
-            allMetricKeys.add(`VocalShield/Mobile/${name}`);
+            allMetricKeys.add(`MACHER/Mobile/${name}`);
           }
           for (const name of metricGroups.performanceMetrics) {
-            allMetricKeys.add(`VocalShield/Performance/${name}`);
+            allMetricKeys.add(`MACHER/Performance/${name}`);
           }
           
           if (allMetricKeys.size > 10) {

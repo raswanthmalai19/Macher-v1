@@ -99,7 +99,7 @@ describe('CDK Infrastructure Snapshot Tests', () => {
       Object.values(tables).forEach((table: any) => {
         expect(table.Properties.Tags).toEqual(
           expect.arrayContaining([
-            expect.objectContaining({ Key: 'Project', Value: 'VocalShield' }),
+            expect.objectContaining({ Key: 'Project', Value: devConfig.tags.Project }),
             expect.objectContaining({ Key: 'Environment', Value: devConfig.tags.Environment })
           ])
         );
@@ -170,7 +170,7 @@ describe('CDK Infrastructure Snapshot Tests', () => {
         if (!tags) return false;
         
         const hasProjectTag = tags.some((tag: any) => 
-          tag.Key === 'Project' && tag.Value === 'VocalShield'
+          tag.Key === 'Project' && tag.Value === devConfig.tags.Project
         );
         const hasEnvironmentTag = tags.some((tag: any) => 
           tag.Key === 'Environment'
@@ -415,7 +415,7 @@ describe('CDK Infrastructure Snapshot Tests', () => {
           
           if (tags) {
             const hasProjectTag = tags.some((tag: any) => 
-              tag.Key === 'Project' && tag.Value === 'VocalShield'
+              tag.Key === 'Project' && tag.Value === devConfig.tags.Project
             );
             expect(hasProjectTag).toBe(true);
           }
@@ -573,19 +573,23 @@ describe('CDK Infrastructure Snapshot Tests', () => {
       expect(resourceTypes).toContain('AWS::SecretsManager::Secret');
     });
 
+    // Asset names are hashes of the packaged code, so they change with every edit
+    const withoutAssetHashes = (value: unknown) =>
+      JSON.parse(JSON.stringify(value).replace(/[0-9a-f]{64}/g, 'ASSET_HASH'));
+
     test('IAM policies match snapshot', () => {
       const roles = template.findResources('AWS::IAM::Role');
-      expect(roles).toMatchSnapshot();
+      expect(withoutAssetHashes(roles)).toMatchSnapshot();
     });
 
     test('Lambda configurations match snapshot', () => {
       const functions = template.findResources('AWS::Lambda::Function');
-      expect(functions).toMatchSnapshot();
+      expect(withoutAssetHashes(functions)).toMatchSnapshot();
     });
 
     test('DynamoDB configurations match snapshot', () => {
       const tables = template.findResources('AWS::DynamoDB::Table');
-      expect(tables).toMatchSnapshot();
+      expect(withoutAssetHashes(tables)).toMatchSnapshot();
     });
   });
 });

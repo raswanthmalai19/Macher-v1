@@ -21,7 +21,7 @@ describe('ParameterStoreConstruct', () => {
   describe('Parameter Creation', () => {
     test('creates fraud threshold parameter with correct name and value', () => {
       template.hasResourceProperties('AWS::SSM::Parameter', {
-        Name: '/vocalshield/dev/audio-processor/fraud-threshold',
+        Name: '/macher/dev/audio-processor/fraud-threshold',
         Description: 'Fraud detection threshold score (0-100). Scores above this trigger alerts.',
         Value: '70',
         Type: 'String',
@@ -31,7 +31,7 @@ describe('ParameterStoreConstruct', () => {
 
     test('creates max processing time parameter with correct name and value', () => {
       template.hasResourceProperties('AWS::SSM::Parameter', {
-        Name: '/vocalshield/dev/audio-processor/max-processing-time',
+        Name: '/macher/dev/audio-processor/max-processing-time',
         Description: 'Maximum audio processing time in milliseconds',
         Value: '3000',
         Type: 'String',
@@ -41,7 +41,7 @@ describe('ParameterStoreConstruct', () => {
 
     test('creates notifications enabled parameter with correct name and value', () => {
       template.hasResourceProperties('AWS::SSM::Parameter', {
-        Name: '/vocalshield/dev/notifications/enabled',
+        Name: '/macher/dev/notifications/enabled',
         Description: 'Whether Family Loop notifications are enabled',
         Value: 'true',
         Type: 'String',
@@ -51,7 +51,7 @@ describe('ParameterStoreConstruct', () => {
 
     test('creates wavelength enabled parameter with correct name and value', () => {
       template.hasResourceProperties('AWS::SSM::Parameter', {
-        Name: '/vocalshield/dev/features/wavelength-enabled',
+        Name: '/macher/dev/features/wavelength-enabled',
         Description: 'Whether AWS Wavelength Zone integration is enabled',
         Value: 'false',
         Type: 'String',
@@ -69,9 +69,9 @@ describe('ParameterStoreConstruct', () => {
       const parameters = template.findResources('AWS::SSM::Parameter');
       const parameterNames = Object.values(parameters).map((param: any) => param.Properties.Name);
       
-      // All parameters should start with /vocalshield/dev/
+      // All parameters should start with /macher/dev/
       parameterNames.forEach(name => {
-        expect(name).toMatch(/^\/vocalshield\/dev\//);
+        expect(name).toMatch(/^\/macher\/dev\//);
       });
     });
 
@@ -113,7 +113,7 @@ describe('ParameterStoreConstruct', () => {
     test('fraud threshold parameter has all required tags', () => {
       const parameters = template.findResources('AWS::SSM::Parameter', {
         Properties: {
-          Name: '/vocalshield/dev/audio-processor/fraud-threshold',
+          Name: '/macher/dev/audio-processor/fraud-threshold',
         },
       });
       
@@ -124,10 +124,10 @@ describe('ParameterStoreConstruct', () => {
       const tags = parameter.Properties.Tags;
       
       // CDK tags are stored as an object, not an array
-      expect(tags.Project).toBe('VocalShield');
+      expect(tags.Project).toBe('MACHER');
       expect(tags.Environment).toBe('dev');
       expect(tags.ManagedBy).toBe('CDK');
-      expect(tags.CostCenter).toBe('VocalShield-Infrastructure');
+      expect(tags.CostCenter).toBe('MACHER-Infrastructure');
     });
 
     test('all parameters have required tags', () => {
@@ -136,10 +136,10 @@ describe('ParameterStoreConstruct', () => {
       Object.values(parameters).forEach((param: any) => {
         const tags = param.Properties.Tags;
         
-        expect(tags.Project).toBe('VocalShield');
+        expect(tags.Project).toBe('MACHER');
         expect(tags.Environment).toBe('dev');
         expect(tags.ManagedBy).toBe('CDK');
-        expect(tags.CostCenter).toBe('VocalShield-Infrastructure');
+        expect(tags.CostCenter).toBe('MACHER-Infrastructure');
       });
     });
   });
@@ -157,7 +157,7 @@ describe('ParameterStoreConstruct', () => {
       const parameterNames = Object.values(parameters).map((param: any) => param.Properties.Name);
       
       parameterNames.forEach(name => {
-        expect(name).toMatch(/^\/vocalshield\/staging\//);
+        expect(name).toMatch(/^\/macher\/staging\//);
       });
     });
 
@@ -173,7 +173,7 @@ describe('ParameterStoreConstruct', () => {
       const parameterNames = Object.values(parameters).map((param: any) => param.Properties.Name);
       
       parameterNames.forEach(name => {
-        expect(name).toMatch(/^\/vocalshield\/production\//);
+        expect(name).toMatch(/^\/macher\/production\//);
       });
     });
   });
@@ -308,28 +308,28 @@ describe('ParameterStoreConstruct', () => {
   describe('Default Values', () => {
     test('fraud threshold defaults to 70', () => {
       template.hasResourceProperties('AWS::SSM::Parameter', {
-        Name: '/vocalshield/dev/audio-processor/fraud-threshold',
+        Name: '/macher/dev/audio-processor/fraud-threshold',
         Value: '70',
       });
     });
 
     test('max processing time defaults to 3000ms', () => {
       template.hasResourceProperties('AWS::SSM::Parameter', {
-        Name: '/vocalshield/dev/audio-processor/max-processing-time',
+        Name: '/macher/dev/audio-processor/max-processing-time',
         Value: '3000',
       });
     });
 
     test('notifications enabled defaults to true', () => {
       template.hasResourceProperties('AWS::SSM::Parameter', {
-        Name: '/vocalshield/dev/notifications/enabled',
+        Name: '/macher/dev/notifications/enabled',
         Value: 'true',
       });
     });
 
     test('wavelength enabled defaults to false', () => {
       template.hasResourceProperties('AWS::SSM::Parameter', {
-        Name: '/vocalshield/dev/features/wavelength-enabled',
+        Name: '/macher/dev/features/wavelength-enabled',
         Value: 'false',
       });
     });

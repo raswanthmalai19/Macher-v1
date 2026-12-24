@@ -107,7 +107,7 @@ describe('Property 22: Sensitive Data Access Logging', () => {
 
           // Verify metric was published
           expect(mockMetricPublisher.publishMetric).toHaveBeenCalledWith(
-            'VocalShield/Security',
+            'MACHER/Security',
             'SensitiveDataAccess',
             1,
             expect.any(String), // MetricUnit.Count
@@ -335,7 +335,7 @@ describe('Property 22: Sensitive Data Access Logging', () => {
 
           // Verify metric parameters
           const metricCall = mockMetricPublisher.publishMetric.mock.calls[0];
-          expect(metricCall[0]).toBe('VocalShield/Security');
+          expect(metricCall[0]).toBe('MACHER/Security');
           expect(metricCall[1]).toBe('SensitiveDataAccess');
           expect(metricCall[2]).toBe(1);
           expect(metricCall[3]).toBeDefined(); // MetricUnit

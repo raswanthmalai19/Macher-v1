@@ -16,7 +16,14 @@ import {
 } from '../../../lib/monitoring/log-insights-query-manager';
 
 // Mock AWS SDK
-jest.mock('@aws-sdk/client-cloudwatch-logs');
+jest.mock('@aws-sdk/client-cloudwatch-logs', () => {
+  // Automatic mocks forget what a command was built with; keep it so tests can check it
+  const mocked = jest.createMockFromModule<Record<string, any>>('@aws-sdk/client-cloudwatch-logs');
+  for (const [name, value] of Object.entries(mocked)) {
+    if (name.endsWith('Command')) value.mockImplementation(function (this: any, input: unknown) { this.input = input; });
+  }
+  return mocked;
+});
 
 describe('LogInsightsQueryManager', () => {
   let manager: LogInsightsQueryManager;
@@ -31,7 +38,7 @@ describe('LogInsightsQueryManager', () => {
       send: mockSend,
     }));
     
-    manager = new LogInsightsQueryManager('us-east-1');
+    manager = new LogInsightsQueryManager({ region: 'us-east-1' });
   });
 
   describe('listSavedQueries', () => {
@@ -43,8 +50,8 @@ describe('LogInsightsQueryManager', () => {
       const queryNames = queries.map(q => q.name);
       expect(queryNames).toContain('error-analysis');
       expect(queryNames).toContain('latency-analysis');
-      expect(queryNames).toContain('user-activity-analysis');
-      expect(queryNames).toContain('security-event-analysis');
+      expect(queryNames).toContain('user-activity');
+      expect(queryNames).toContain('security-events');
     });
 
     it('should include custom queries in the list', async () => {
@@ -103,35 +110,35 @@ describe('LogInsightsQueryManager', () => {
     });
 
     it('should throw error for empty query name', async () => {
-      await expect(
+      expect(() =>
         manager.createSavedQuery('', 'fields @timestamp', ['/aws/lambda/app'])
-      ).rejects.toThrow('Query name cannot be empty');
+      ).toThrow('Query name cannot be empty');
 
-      await expect(
+      expect(() =>
         manager.createSavedQuery('   ', 'fields @timestamp', ['/aws/lambda/app'])
-      ).rejects.toThrow('Query name cannot be empty');
+      ).toThrow('Query name cannot be empty');
     });
 
     it('should throw error for empty query string', async () => {
-      await expect(
+      expect(() =>
         manager.createSavedQuery('test', '', ['/aws/lambda/app'])
-      ).rejects.toThrow('Query string cannot be empty');
+      ).toThrow('Query string cannot be empty');
 
-      await expect(
+      expect(() =>
         manager.createSavedQuery('test', '   ', ['/aws/lambda/app'])
-      ).rejects.toThrow('Query string cannot be empty');
+      ).toThrow('Query string cannot be empty');
     });
 
     it('should throw error for empty log groups array', async () => {
-      await expect(
+      expect(() =>
         manager.createSavedQuery('test', 'fields @timestamp', [])
-      ).rejects.toThrow('At least one log group must be specified');
+      ).toThrow('At least one log group must be specified');
     });
 
     it('should throw error when trying to override built-in query', async () => {
-      await expect(
+      expect(() =>
         manager.createSavedQuery('error-analysis', 'fields @timestamp', ['/aws/lambda/app'])
-      ).rejects.toThrow('Cannot override built-in query: error-analysis');
+      ).toThrow('Cannot override built-in query: error-analysis');
     });
 
     it('should allow multiple custom queries', async () => {
@@ -297,7 +304,7 @@ describe('LogInsightsQueryManager', () => {
 
       await expect(
         manager.executeSavedQuery('error-analysis', timeRange)
-      ).rejects.toThrow('Failed to start query: no query ID returned');
+      ).rejects.toThrow('Failed to start query: no queryId returned');
     });
 
     it('should pass correct parameters to CloudWatch Logs API', async () => {
@@ -343,21 +350,21 @@ describe('LogInsightsQueryManager', () => {
       expect(latencyAnalysis?.queryString).toContain('pct(duration, 99)');
     });
 
-    it('should have user-activity-analysis query with user grouping', async () => {
+    it('should have user-activity query with user grouping', async () => {
       const queries = await manager.listSavedQueries();
-      const userActivity = queries.find(q => q.name === 'user-activity-analysis');
+      const userActivity = queries.find(q => q.name === 'user-activity');
 
       expect(userActivity).toBeDefined();
       expect(userActivity?.queryString).toContain('by userId');
       expect(userActivity?.queryString).toContain('limit 100');
     });
 
-    it('should have security-event-analysis query for failed auth', async () => {
+    it('should have security-events query for failed auth', async () => {
       const queries = await manager.listSavedQueries();
-      const securityEvents = queries.find(q => q.name === 'security-event-analysis');
+      const securityEvents = queries.find(q => q.name === 'security-events');
 
       expect(securityEvents).toBeDefined();
-      expect(securityEvents?.queryString).toContain('authenticateUser');
+      expect(securityEvents?.queryString).toContain('operation = "authenticate"');
       expect(securityEvents?.queryString).toContain('level = "ERROR"');
     });
   });

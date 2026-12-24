@@ -164,7 +164,7 @@ describe('AlarmManager - Alarm Configuration Validation', () => {
       const input = capturedInputs[0];
       expect(input.Tags).toEqual([
         { Key: 'Severity', Value: 'warning' },
-        { Key: 'Project', Value: 'VocalShield' }
+        { Key: 'Project', Value: 'MACHER' }
       ]);
     });
   });
@@ -178,7 +178,7 @@ describe('AlarmManager - Alarm Configuration Validation', () => {
       expect(mockSend).toHaveBeenCalledTimes(1);
       const input = capturedInputs[0];
       expect(input).toMatchObject({
-        AlarmName: 'VocalShield-dev-Lambda-test-function-Errors',
+        AlarmName: 'MACHER-dev-Lambda-test-function-Errors',
         AlarmDescription: 'Lambda function test-function error rate exceeds 5%',
         Namespace: 'AWS/Lambda',
         MetricName: 'Errors',
@@ -210,7 +210,7 @@ describe('AlarmManager - Alarm Configuration Validation', () => {
       expect(mockSend).toHaveBeenCalledTimes(1);
       const input = capturedInputs[0];
       expect(input).toMatchObject({
-        AlarmName: 'VocalShield-dev-APIGateway-test-api-5xxErrors',
+        AlarmName: 'MACHER-dev-APIGateway-test-api-5xxErrors',
         AlarmDescription: 'API Gateway test-api 5xx error rate exceeds 1%',
         Namespace: 'AWS/ApiGateway',
         MetricName: '5XXError',
@@ -242,7 +242,7 @@ describe('AlarmManager - Alarm Configuration Validation', () => {
       expect(mockSend).toHaveBeenCalledTimes(1);
       const input = capturedInputs[0];
       expect(input).toMatchObject({
-        AlarmName: 'VocalShield-dev-DynamoDB-test-table-Throttles',
+        AlarmName: 'MACHER-dev-DynamoDB-test-table-Throttles',
         AlarmDescription: 'DynamoDB table test-table is experiencing throttling',
         Namespace: 'AWS/DynamoDB',
         MetricName: 'UserErrors',
@@ -274,7 +274,7 @@ describe('AlarmManager - Alarm Configuration Validation', () => {
       expect(mockSend).toHaveBeenCalledTimes(1);
       const input = capturedInputs[0];
       expect(input).toMatchObject({
-        AlarmName: 'VocalShield-dev-APIGateway-test-api-HighLatency',
+        AlarmName: 'MACHER-dev-APIGateway-test-api-HighLatency',
         AlarmDescription: 'API Gateway test-api P99 latency exceeds 3000ms',
         Namespace: 'AWS/ApiGateway',
         MetricName: 'Latency',
@@ -306,9 +306,9 @@ describe('AlarmManager - Alarm Configuration Validation', () => {
       expect(mockSend).toHaveBeenCalledTimes(1);
       const input = capturedInputs[0];
       expect(input).toMatchObject({
-        AlarmName: 'VocalShield-dev-FreeTier-Lambda-Warning',
+        AlarmName: 'MACHER-dev-FreeTier-Lambda-Warning',
         AlarmDescription: 'Lambda Free Tier usage exceeds 80%',
-        Namespace: 'VocalShield/FreeTier',
+        Namespace: 'MACHER/FreeTier',
         MetricName: 'LambdaUsage',
         Statistic: 'Average',
         Period: 300, // 5 minutes
@@ -338,9 +338,9 @@ describe('AlarmManager - Alarm Configuration Validation', () => {
       expect(mockSend).toHaveBeenCalledTimes(1);
       const input = capturedInputs[0];
       expect(input).toMatchObject({
-        AlarmName: 'VocalShield-dev-FreeTier-Lambda-Critical',
+        AlarmName: 'MACHER-dev-FreeTier-Lambda-Critical',
         AlarmDescription: 'Lambda Free Tier usage exceeds 95%',
-        Namespace: 'VocalShield/FreeTier',
+        Namespace: 'MACHER/FreeTier',
         MetricName: 'LambdaUsage',
         Statistic: 'Average',
         Period: 300, // 5 minutes
@@ -466,11 +466,11 @@ describe('AlarmManager - Alarm Configuration Validation', () => {
   });
 
   describe('Alarm Naming Convention', () => {
-    test('should follow VocalShield naming convention', async () => {
+    test('should follow MACHER naming convention', async () => {
       await alarmManager.createLambdaErrorAlarm('test-func', 'arn:aws:sns:test', 'prod');
       
       const input = capturedInputs[0];
-      expect(input.AlarmName).toMatch(/^VocalShield-prod-Lambda-test-func-Errors$/);
+      expect(input.AlarmName).toMatch(/^MACHER-prod-Lambda-test-func-Errors$/);
     });
 
     test('should include environment in alarm name', async () => {
@@ -528,9 +528,9 @@ describe('AlarmManager - Alarm Configuration Validation', () => {
       expect(mockSend).toHaveBeenCalledTimes(1);
       const input = capturedInputs[0];
       expect(input).toMatchObject({
-        AlarmName: 'VocalShield-dev-Security-BruteForce',
+        AlarmName: 'MACHER-dev-Security-BruteForce',
         AlarmDescription: 'Potential brute force attack detected (>5 failed auth attempts in 5 minutes)',
-        Namespace: 'VocalShield/Security',
+        Namespace: 'MACHER/Security',
         MetricName: 'FailedAuthAttempts',
         Statistic: 'Sum',
         Period: 300, // 5 minutes

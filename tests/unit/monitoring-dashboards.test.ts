@@ -68,19 +68,19 @@ describe('Monitoring Dashboards Construct', () => {
 
     test('System Overview Dashboard is created with correct name', () => {
       template.hasResourceProperties('AWS::CloudWatch::Dashboard', {
-        DashboardName: 'VocalShield-Overview-dev',
+        DashboardName: 'MACHER-Overview-dev',
       });
     });
 
     test('Performance Dashboard is created with correct name', () => {
       template.hasResourceProperties('AWS::CloudWatch::Dashboard', {
-        DashboardName: 'VocalShield-Performance-dev',
+        DashboardName: 'MACHER-Performance-dev',
       });
     });
 
     test('Cost Dashboard is created with correct name', () => {
       template.hasResourceProperties('AWS::CloudWatch::Dashboard', {
-        DashboardName: 'VocalShield-Costs-dev',
+        DashboardName: 'MACHER-Costs-dev',
       });
     });
   });
@@ -89,7 +89,7 @@ describe('Monitoring Dashboards Construct', () => {
     test('Contains title widget', () => {
       const dashboards = template.findResources('AWS::CloudWatch::Dashboard');
       const overviewDashboard = Object.values(dashboards).find(
-        (d: any) => d.Properties.DashboardName === 'VocalShield-Overview-dev'
+        (d: any) => d.Properties.DashboardName === 'MACHER-Overview-dev'
       );
 
       expect(overviewDashboard).toBeDefined();
@@ -100,7 +100,7 @@ describe('Monitoring Dashboards Construct', () => {
     test('Contains Lambda invocation metrics', () => {
       const dashboards = template.findResources('AWS::CloudWatch::Dashboard');
       const overviewDashboard = Object.values(dashboards).find(
-        (d: any) => d.Properties.DashboardName === 'VocalShield-Overview-dev'
+        (d: any) => d.Properties.DashboardName === 'MACHER-Overview-dev'
       );
 
       const bodyString = JSON.stringify(overviewDashboard);
@@ -111,7 +111,7 @@ describe('Monitoring Dashboards Construct', () => {
     test('Contains Lambda error metrics', () => {
       const dashboards = template.findResources('AWS::CloudWatch::Dashboard');
       const overviewDashboard = Object.values(dashboards).find(
-        (d: any) => d.Properties.DashboardName === 'VocalShield-Overview-dev'
+        (d: any) => d.Properties.DashboardName === 'MACHER-Overview-dev'
       );
 
       const bodyString = JSON.stringify(overviewDashboard);
@@ -122,7 +122,7 @@ describe('Monitoring Dashboards Construct', () => {
     test('Contains Lambda duration metrics', () => {
       const dashboards = template.findResources('AWS::CloudWatch::Dashboard');
       const overviewDashboard = Object.values(dashboards).find(
-        (d: any) => d.Properties.DashboardName === 'VocalShield-Overview-dev'
+        (d: any) => d.Properties.DashboardName === 'MACHER-Overview-dev'
       );
 
       const bodyString = JSON.stringify(overviewDashboard);
@@ -134,7 +134,7 @@ describe('Monitoring Dashboards Construct', () => {
     test('Contains title widget', () => {
       const dashboards = template.findResources('AWS::CloudWatch::Dashboard');
       const perfDashboard = Object.values(dashboards).find(
-        (d: any) => d.Properties.DashboardName === 'VocalShield-Performance-dev'
+        (d: any) => d.Properties.DashboardName === 'MACHER-Performance-dev'
       );
 
       expect(perfDashboard).toBeDefined();
@@ -145,7 +145,7 @@ describe('Monitoring Dashboards Construct', () => {
     test('Contains latency percentile metrics (P50, P90, P99)', () => {
       const dashboards = template.findResources('AWS::CloudWatch::Dashboard');
       const perfDashboard = Object.values(dashboards).find(
-        (d: any) => d.Properties.DashboardName === 'VocalShield-Performance-dev'
+        (d: any) => d.Properties.DashboardName === 'MACHER-Performance-dev'
       );
 
       const bodyString = JSON.stringify(perfDashboard);
@@ -158,18 +158,18 @@ describe('Monitoring Dashboards Construct', () => {
     test('Contains cold start metrics', () => {
       const dashboards = template.findResources('AWS::CloudWatch::Dashboard');
       const perfDashboard = Object.values(dashboards).find(
-        (d: any) => d.Properties.DashboardName === 'VocalShield-Performance-dev'
+        (d: any) => d.Properties.DashboardName === 'MACHER-Performance-dev'
       );
 
       const bodyString = JSON.stringify(perfDashboard);
       expect(bodyString).toContain('Cold Starts');
-      expect(bodyString).toContain('VocalShield/Performance');
+      expect(bodyString).toContain('MACHER/Performance');
     });
 
     test('Has appropriate Y-axis configuration for latency', () => {
       const dashboards = template.findResources('AWS::CloudWatch::Dashboard');
       const perfDashboard = Object.values(dashboards).find(
-        (d: any) => d.Properties.DashboardName === 'VocalShield-Performance-dev'
+        (d: any) => d.Properties.DashboardName === 'MACHER-Performance-dev'
       );
 
       const bodyString = JSON.stringify(perfDashboard);
@@ -182,7 +182,7 @@ describe('Monitoring Dashboards Construct', () => {
     test('Contains title widget', () => {
       const dashboards = template.findResources('AWS::CloudWatch::Dashboard');
       const costDashboard = Object.values(dashboards).find(
-        (d: any) => d.Properties.DashboardName === 'VocalShield-Costs-dev'
+        (d: any) => d.Properties.DashboardName === 'MACHER-Costs-dev'
       );
 
       expect(costDashboard).toBeDefined();
@@ -193,19 +193,19 @@ describe('Monitoring Dashboards Construct', () => {
     test('Contains Free Tier usage metrics for Lambda', () => {
       const dashboards = template.findResources('AWS::CloudWatch::Dashboard');
       const costDashboard = Object.values(dashboards).find(
-        (d: any) => d.Properties.DashboardName === 'VocalShield-Costs-dev'
+        (d: any) => d.Properties.DashboardName === 'MACHER-Costs-dev'
       );
 
       const bodyString = JSON.stringify(costDashboard);
       expect(bodyString).toContain('LambdaInvocations');
       expect(bodyString).toContain('LambdaComputeTime');
-      expect(bodyString).toContain('VocalShield/FreeTier');
+      expect(bodyString).toContain('MACHER/FreeTier');
     });
 
     test('Contains Free Tier usage metrics for DynamoDB', () => {
       const dashboards = template.findResources('AWS::CloudWatch::Dashboard');
       const costDashboard = Object.values(dashboards).find(
-        (d: any) => d.Properties.DashboardName === 'VocalShield-Costs-dev'
+        (d: any) => d.Properties.DashboardName === 'MACHER-Costs-dev'
       );
 
       const bodyString = JSON.stringify(costDashboard);
@@ -215,7 +215,7 @@ describe('Monitoring Dashboards Construct', () => {
     test('Contains Free Tier usage metrics for CloudWatch Logs', () => {
       const dashboards = template.findResources('AWS::CloudWatch::Dashboard');
       const costDashboard = Object.values(dashboards).find(
-        (d: any) => d.Properties.DashboardName === 'VocalShield-Costs-dev'
+        (d: any) => d.Properties.DashboardName === 'MACHER-Costs-dev'
       );
 
       const bodyString = JSON.stringify(costDashboard);
@@ -225,7 +225,7 @@ describe('Monitoring Dashboards Construct', () => {
     test('Contains Free Tier usage metrics for API Gateway', () => {
       const dashboards = template.findResources('AWS::CloudWatch::Dashboard');
       const costDashboard = Object.values(dashboards).find(
-        (d: any) => d.Properties.DashboardName === 'VocalShield-Costs-dev'
+        (d: any) => d.Properties.DashboardName === 'MACHER-Costs-dev'
       );
 
       const bodyString = JSON.stringify(costDashboard);
@@ -235,7 +235,7 @@ describe('Monitoring Dashboards Construct', () => {
     test('Free Tier widgets have 0-100% Y-axis range', () => {
       const dashboards = template.findResources('AWS::CloudWatch::Dashboard');
       const costDashboard = Object.values(dashboards).find(
-        (d: any) => d.Properties.DashboardName === 'VocalShield-Costs-dev'
+        (d: any) => d.Properties.DashboardName === 'MACHER-Costs-dev'
       );
 
       const bodyString = JSON.stringify(costDashboard);
@@ -332,7 +332,7 @@ describe('Monitoring Dashboards Construct', () => {
       expect(allDashboards).toContain('AWS/Lambda');
       
       // Custom namespaces
-      expect(allDashboards).toContain('VocalShield');
+      expect(allDashboards).toContain('MACHER');
     });
   });
 

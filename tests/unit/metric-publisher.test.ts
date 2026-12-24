@@ -79,7 +79,7 @@ describe('MetricPublisher Batching and Error Handling', () => {
       // Publish exactly 20 metrics
       for (let i = 0; i < 20; i++) {
         await publisher.publishMetric(
-          'VocalShield/Test',
+          'MACHER/Test',
           `Metric${i}`,
           i,
           MetricUnit.Count,
@@ -93,7 +93,7 @@ describe('MetricPublisher Batching and Error Handling', () => {
       
       const command = capturedInputs[0];
       expect(command.MetricData).toHaveLength(20);
-      expect(command.Namespace).toBe('VocalShield/Test');
+      expect(command.Namespace).toBe('MACHER/Test');
     });
 
     it('should not send API call if batch is not full', async () => {
@@ -102,7 +102,7 @@ describe('MetricPublisher Batching and Error Handling', () => {
       // Publish only 10 metrics (less than batch size)
       for (let i = 0; i < 10; i++) {
         await publisher.publishMetric(
-          'VocalShield/Test',
+          'MACHER/Test',
           `Metric${i}`,
           i,
           MetricUnit.Count,
@@ -120,7 +120,7 @@ describe('MetricPublisher Batching and Error Handling', () => {
       // Publish 15 metrics (less than batch size)
       for (let i = 0; i < 15; i++) {
         await publisher.publishMetric(
-          'VocalShield/Test',
+          'MACHER/Test',
           `Metric${i}`,
           i,
           MetricUnit.Count,
@@ -129,7 +129,7 @@ describe('MetricPublisher Batching and Error Handling', () => {
       }
       
       // Explicitly flush
-      await publisher.flush('VocalShield/Test');
+      await publisher.flush('MACHER/Test');
       
       // Should send the 15 metrics
       expect(mockSend).toHaveBeenCalledTimes(1);
@@ -142,7 +142,7 @@ describe('MetricPublisher Batching and Error Handling', () => {
       // Publish 45 metrics (should trigger 2 full batches, 5 remaining)
       for (let i = 0; i < 45; i++) {
         await publisher.publishMetric(
-          'VocalShield/Test',
+          'MACHER/Test',
           `Metric${i}`,
           i,
           MetricUnit.Count,
@@ -154,7 +154,7 @@ describe('MetricPublisher Batching and Error Handling', () => {
       expect(mockSend).toHaveBeenCalledTimes(2);
       
       // Flush remaining
-      await publisher.flush('VocalShield/Test');
+      await publisher.flush('MACHER/Test');
       
       // Should have sent 3 batches total
       expect(mockSend).toHaveBeenCalledTimes(3);
@@ -171,7 +171,7 @@ describe('MetricPublisher Batching and Error Handling', () => {
       // Publish 20 metrics with varying dimensions
       for (let i = 0; i < 20; i++) {
         await publisher.publishMetric(
-          'VocalShield/Test',
+          'MACHER/Test',
           'Latency',
           100 + i,
           MetricUnit.Milliseconds,
@@ -197,7 +197,7 @@ describe('MetricPublisher Batching and Error Handling', () => {
       const publisher = new MetricPublisher({ maxCustomMetrics: 100, batchSize: 20 });
       
       // Flush without publishing any metrics
-      await publisher.flush('VocalShield/Test');
+      await publisher.flush('MACHER/Test');
       
       // Should not make any API calls
       expect(mockSend).not.toHaveBeenCalled();
@@ -209,7 +209,7 @@ describe('MetricPublisher Batching and Error Handling', () => {
       // Publish 5 metrics (custom batch size)
       for (let i = 0; i < 5; i++) {
         await publisher.publishMetric(
-          'VocalShield/Test',
+          'MACHER/Test',
           `Metric${i}`,
           i,
           MetricUnit.Count,
@@ -238,7 +238,7 @@ describe('MetricPublisher Batching and Error Handling', () => {
       // Publish 20 metrics to trigger flush
       for (let i = 0; i < 20; i++) {
         await publisher.publishMetric(
-          'VocalShield/Test',
+          'MACHER/Test',
           `Metric${i}`,
           i,
           MetricUnit.Count,
@@ -268,7 +268,7 @@ describe('MetricPublisher Batching and Error Handling', () => {
       // Publish 20 metrics to trigger flush
       for (let i = 0; i < 20; i++) {
         await publisher.publishMetric(
-          'VocalShield/Test',
+          'MACHER/Test',
           `Metric${i}`,
           i,
           MetricUnit.Count,
@@ -289,7 +289,7 @@ describe('MetricPublisher Batching and Error Handling', () => {
       // Publish 20 metrics to trigger flush
       for (let i = 0; i < 20; i++) {
         await publisher.publishMetric(
-          'VocalShield/Test',
+          'MACHER/Test',
           `Metric${i}`,
           i,
           MetricUnit.Count,
@@ -310,7 +310,7 @@ describe('MetricPublisher Batching and Error Handling', () => {
       // Publish 20 metrics to trigger flush
       for (let i = 0; i < 20; i++) {
         await publisher.publishMetric(
-          'VocalShield/Test',
+          'MACHER/Test',
           `Metric${i}`,
           i,
           MetricUnit.Count,
@@ -341,7 +341,7 @@ describe('MetricPublisher Batching and Error Handling', () => {
       // Publish 20 metrics to trigger flush
       for (let i = 0; i < 20; i++) {
         await publisher.publishMetric(
-          'VocalShield/Test',
+          'MACHER/Test',
           `Metric${i}`,
           i,
           MetricUnit.Count,
@@ -378,7 +378,7 @@ describe('MetricPublisher Batching and Error Handling', () => {
       // Publish 20 metrics to trigger flush
       for (let i = 0; i < 20; i++) {
         await publisher.publishMetric(
-          'VocalShield/Test',
+          'MACHER/Test',
           `Metric${i}`,
           i,
           MetricUnit.Count,
@@ -409,7 +409,7 @@ describe('MetricPublisher Batching and Error Handling', () => {
       // Publish 20 metrics to trigger first flush
       for (let i = 0; i < 20; i++) {
         await publisher.publishMetric(
-          'VocalShield/Test',
+          'MACHER/Test',
           `Metric${i}`,
           i,
           MetricUnit.Count,
@@ -421,7 +421,7 @@ describe('MetricPublisher Batching and Error Handling', () => {
       expect(mockSend).toHaveBeenCalledTimes(1);
       
       // Flush again (metrics should have been re-added to batch)
-      await publisher.flush('VocalShield/Test');
+      await publisher.flush('MACHER/Test');
       
       // Second flush should succeed with the same metrics
       expect(mockSend).toHaveBeenCalledTimes(2);
@@ -437,7 +437,7 @@ describe('MetricPublisher Batching and Error Handling', () => {
       // Publish 20 metrics to trigger flush
       for (let i = 0; i < 20; i++) {
         await publisher.publishMetric(
-          'VocalShield/Test',
+          'MACHER/Test',
           `Metric${i}`,
           i,
           MetricUnit.Count,
@@ -460,7 +460,7 @@ describe('MetricPublisher Batching and Error Handling', () => {
       // Publish first batch (will fail)
       for (let i = 0; i < 20; i++) {
         await publisher.publishMetric(
-          'VocalShield/Test',
+          'MACHER/Test',
           `Metric${i}`,
           i,
           MetricUnit.Count,
@@ -474,7 +474,7 @@ describe('MetricPublisher Batching and Error Handling', () => {
       // Publish second batch (should succeed)
       for (let i = 20; i < 40; i++) {
         await publisher.publishMetric(
-          'VocalShield/Test',
+          'MACHER/Test',
           `Metric${i}`,
           i,
           MetricUnit.Count,
@@ -493,7 +493,7 @@ describe('MetricPublisher Batching and Error Handling', () => {
       // Publish 10 metrics (less than batch size)
       for (let i = 0; i < 10; i++) {
         await publisher.publishMetric(
-          'VocalShield/Test',
+          'MACHER/Test',
           `Metric${i}`,
           i,
           MetricUnit.Count,
@@ -536,7 +536,7 @@ describe('MetricPublisher Batching and Error Handling', () => {
       
       for (const metric of testMetrics) {
         await publisher.publishMetric(
-          'VocalShield/Test',
+          'MACHER/Test',
           metric.name,
           metric.value,
           metric.unit,
@@ -545,7 +545,7 @@ describe('MetricPublisher Batching and Error Handling', () => {
       }
       
       // Flush to trigger retry
-      await publisher.flush('VocalShield/Test');
+      await publisher.flush('MACHER/Test');
       
       // Verify metric data integrity
       const metricData = capturedInputs[0].MetricData!;
@@ -564,14 +564,14 @@ describe('MetricPublisher Batching and Error Handling', () => {
       const publisher = new MetricPublisher({ maxCustomMetrics: 100, batchSize: 20 });
       
       await publisher.publishMetric(
-        'VocalShield/Test',
+        'MACHER/Test',
         'SingleMetric',
         42,
         MetricUnit.Count,
         { Test: 'true' }
       );
       
-      await publisher.flush('VocalShield/Test');
+      await publisher.flush('MACHER/Test');
       
       expect(mockSend).toHaveBeenCalledTimes(1);
       expect(capturedInputs[0].MetricData).toHaveLength(1);
@@ -581,14 +581,14 @@ describe('MetricPublisher Batching and Error Handling', () => {
       const publisher = new MetricPublisher({ maxCustomMetrics: 100, batchSize: 20 });
       
       await publisher.publishMetric(
-        'VocalShield/Test',
+        'MACHER/Test',
         'ZeroMetric',
         0,
         MetricUnit.Count,
         { Test: 'true' }
       );
       
-      await publisher.flush('VocalShield/Test');
+      await publisher.flush('MACHER/Test');
       
       expect(mockSend).toHaveBeenCalledTimes(1);
       const metricData = capturedInputs[0].MetricData!;
@@ -599,14 +599,14 @@ describe('MetricPublisher Batching and Error Handling', () => {
       const publisher = new MetricPublisher({ maxCustomMetrics: 100, batchSize: 20 });
       
       await publisher.publishMetric(
-        'VocalShield/Test',
+        'MACHER/Test',
         'NegativeMetric',
         -100,
         MetricUnit.Count,
         { Test: 'true' }
       );
       
-      await publisher.flush('VocalShield/Test');
+      await publisher.flush('MACHER/Test');
       
       expect(mockSend).toHaveBeenCalledTimes(1);
       const metricData = capturedInputs[0].MetricData!;
@@ -617,14 +617,14 @@ describe('MetricPublisher Batching and Error Handling', () => {
       const publisher = new MetricPublisher({ maxCustomMetrics: 100, batchSize: 20 });
       
       await publisher.publishMetric(
-        'VocalShield/Test',
+        'MACHER/Test',
         'LargeMetric',
         Number.MAX_SAFE_INTEGER,
         MetricUnit.Count,
         { Test: 'true' }
       );
       
-      await publisher.flush('VocalShield/Test');
+      await publisher.flush('MACHER/Test');
       
       expect(mockSend).toHaveBeenCalledTimes(1);
       const metricData = capturedInputs[0].MetricData!;
@@ -635,14 +635,14 @@ describe('MetricPublisher Batching and Error Handling', () => {
       const publisher = new MetricPublisher({ maxCustomMetrics: 100, batchSize: 20 });
       
       await publisher.publishMetric(
-        'VocalShield/Test',
+        'MACHER/Test',
         'NoDimensions',
         100,
         MetricUnit.Count,
         {}
       );
       
-      await publisher.flush('VocalShield/Test');
+      await publisher.flush('MACHER/Test');
       
       expect(mockSend).toHaveBeenCalledTimes(1);
       const metricData = capturedInputs[0].MetricData!;
@@ -658,14 +658,14 @@ describe('MetricPublisher Batching and Error Handling', () => {
       }
       
       await publisher.publishMetric(
-        'VocalShield/Test',
+        'MACHER/Test',
         'ManyDimensions',
         100,
         MetricUnit.Count,
         dimensions
       );
       
-      await publisher.flush('VocalShield/Test');
+      await publisher.flush('MACHER/Test');
       
       expect(mockSend).toHaveBeenCalledTimes(1);
       const metricData = capturedInputs[0].MetricData!;
@@ -678,7 +678,7 @@ describe('MetricPublisher Batching and Error Handling', () => {
       const customTimestamp = new Date('2024-01-01T00:00:00Z');
       
       await publisher.publishMetric(
-        'VocalShield/Test',
+        'MACHER/Test',
         'CustomTimestamp',
         100,
         MetricUnit.Count,
@@ -686,7 +686,7 @@ describe('MetricPublisher Batching and Error Handling', () => {
         customTimestamp
       );
       
-      await publisher.flush('VocalShield/Test');
+      await publisher.flush('MACHER/Test');
       
       expect(mockSend).toHaveBeenCalledTimes(1);
       const metricData = capturedInputs[0].MetricData!;
@@ -699,7 +699,7 @@ describe('MetricPublisher Batching and Error Handling', () => {
       // Publish 10 metrics
       for (let i = 0; i < 10; i++) {
         await publisher.publishMetric(
-          'VocalShield/Test',
+          'MACHER/Test',
           `Metric${i}`,
           i,
           MetricUnit.Count,
@@ -709,9 +709,9 @@ describe('MetricPublisher Batching and Error Handling', () => {
       
       // Call flush multiple times concurrently
       await Promise.all([
-        publisher.flush('VocalShield/Test'),
-        publisher.flush('VocalShield/Test'),
-        publisher.flush('VocalShield/Test'),
+        publisher.flush('MACHER/Test'),
+        publisher.flush('MACHER/Test'),
+        publisher.flush('MACHER/Test'),
       ]);
       
       // Should only send metrics once (first flush empties the batch)

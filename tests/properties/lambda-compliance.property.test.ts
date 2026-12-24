@@ -76,7 +76,10 @@ describe('Lambda Function Compliance Properties', () => {
         fc.constant(template),
         (tmpl) => {
           const policies = tmpl.findResources('AWS::IAM::Policy');
-          const policyKeys = Object.keys(policies);
+          // CDK's own upload helper writes the scam pattern files during deployment
+          // and never sees a call
+          const policyKeys = Object.keys(policies)
+            .filter((key) => !key.startsWith('CustomCDKBucketDeployment'));
 
           // Property: No IAM policy should grant S3 PutObject or similar audio storage permissions
           return policyKeys.every((key) => {
@@ -217,7 +220,9 @@ describe('Lambda Function Compliance Properties', () => {
         fc.constant(template),
         (tmpl) => {
           const lambdas = tmpl.findResources('AWS::Lambda::Function');
-          const lambdaKeys = Object.keys(lambdas);
+          // Functions without a name are helpers that CDK adds during deployment
+          const lambdaKeys = Object.keys(lambdas)
+            .filter((key) => lambdas[key].Properties.FunctionName);
 
           // Property: Runtime should be Node.js 20.x or compatible
           return lambdaKeys.every((key) => {

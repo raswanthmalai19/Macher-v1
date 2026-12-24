@@ -12,8 +12,8 @@
  * 5. Verify no audio data in notification
  */
 
-import * as AWS from 'aws-sdk';
-import * as WebSocket from 'ws';
+import { CloudFormationClient, DescribeStacksCommand } from '@aws-sdk/client-cloudformation';
+import WebSocket from 'ws';
 import { 
   EventBridgeClient, 
   PutEventsCommand,
@@ -56,12 +56,12 @@ describe('Fraud Detection Flow Integration Test', () => {
 
   beforeAll(async () => {
     // Get stack outputs
-    const cloudformation = new AWS.CloudFormation({ region: AWS_REGION });
+    const cloudformation = new CloudFormationClient({ region: AWS_REGION });
     
     try {
-      const stackResponse = await cloudformation.describeStacks({
-        StackName: STACK_NAME
-      }).promise();
+      const stackResponse = await cloudformation.send(
+        new DescribeStacksCommand({ StackName: STACK_NAME })
+      );
       
       const outputs = stackResponse.Stacks?.[0]?.Outputs || [];
       

@@ -151,7 +151,7 @@ describe('Alarm Notification Content Properties', () => {
           threshold: fc.double({ min: 0, max: 10000, noNaN: true }),
           dashboardName: fc.string({ minLength: 3, maxLength: 50 }).filter(s => s.trim().length > 0),
           region: fc.constantFrom('us-east-1', 'us-west-2', 'eu-west-1'),
-          topicArn: fc.constant('arn:aws:sns:us-east-1:123456789012:VocalShield-Alerts'),
+          topicArn: fc.constant('arn:aws:sns:us-east-1:123456789012:MACHER-Alerts'),
         }),
         async (config) => {
           const handler = new SNSNotificationHandler({ region: config.region });
@@ -170,7 +170,7 @@ describe('Alarm Notification Content Properties', () => {
           // Send notification (mocked)
           await handler.sendNotification(
             config.topicArn,
-            `VocalShield Alert: ${config.alarmName}`,
+            `MACHER Alert: ${config.alarmName}`,
             message
           );
 
@@ -208,12 +208,12 @@ describe('Alarm Notification Content Properties', () => {
     fc.assert(
       fc.property(
         fc.constantFrom(
-          { alarmName: 'VocalShield-Lambda-Errors-High', expectedKeywords: ['lambda', 'function'] },
-          { alarmName: 'VocalShield-APIGateway-5xx-Errors', expectedKeywords: ['api', 'gateway'] },
-          { alarmName: 'VocalShield-DynamoDB-Throttle-Events', expectedKeywords: ['dynamodb', 'table'] },
-          { alarmName: 'VocalShield-HighLatency-P99', expectedKeywords: ['latency', 'slow', 'performance'] },
-          { alarmName: 'VocalShield-FreeTier-Usage-Warning', expectedKeywords: ['free tier', 'usage', 'tier'] },
-          { alarmName: 'VocalShield-Security-BruteForce-Detected', expectedKeywords: ['security', 'authentication', 'auth'] },
+          { alarmName: 'MACHER-Lambda-Errors-High', expectedKeywords: ['lambda', 'function'] },
+          { alarmName: 'MACHER-APIGateway-5xx-Errors', expectedKeywords: ['api', 'gateway'] },
+          { alarmName: 'MACHER-DynamoDB-Throttle-Events', expectedKeywords: ['dynamodb', 'table'] },
+          { alarmName: 'MACHER-HighLatency-P99', expectedKeywords: ['latency', 'slow', 'performance'] },
+          { alarmName: 'MACHER-FreeTier-Usage-Warning', expectedKeywords: ['free tier', 'usage', 'tier'] },
+          { alarmName: 'MACHER-Security-BruteForce-Detected', expectedKeywords: ['security', 'authentication', 'auth'] },
         ),
         (config) => {
           const remediationSteps = SNSNotificationHandler.getRemediationSteps(config.alarmName);

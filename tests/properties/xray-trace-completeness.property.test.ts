@@ -194,7 +194,7 @@ function verifyTraceCompleteness(
 /**
  * Fast-check arbitrary for generating request flows
  * 
- * Generates realistic request flows through the VocalShield system:
+ * Generates realistic request flows through the MACHER system:
  * - All requests start with API Gateway
  * - All requests invoke at least one Lambda function
  * - Lambda functions may invoke DynamoDB, SNS, EventBridge, etc.

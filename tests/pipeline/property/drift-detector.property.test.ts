@@ -1,59 +1,45 @@
 /**
  * Property-Based Tests for Drift Detector
  * 
- * Requirements: 12.1, 12.4
+ * Requirements: 12.2
  */
 
 import * as fc from 'fast-check';
 import { DriftDetector } from '../../../pipeline/deploy/DriftDetector';
+import type { DriftResult, DriftStatus } from '../../../pipeline/types';
+
+jest.mock('../../../pipeline/logger', () => ({
+  logger: { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: jest.fn() },
+}));
 
 describe('Drift Detector Property Tests', () => {
-  let driftDetector: DriftDetector;
+  test('drift report should count every stack under its own status', () => {
+    const detector = new DriftDetector('us-east-1');
 
-  beforeEach(() => {
-    driftDetector = new DriftDetector('production', 'us-east-1');
-  });
+    fc.assert(
+      fc.property(
+        fc.array(fc.constantFrom<DriftStatus>('DRIFTED', 'IN_SYNC', 'UNKNOWN'), { maxLength: 20 }),
+        (statuses) => {
+          const results: DriftResult[] = statuses.map((driftStatus, i) => ({
+            stackName: `stack-${i}-end`,
+            driftStatus,
+            driftedResources: [],
+            detectionTime: new Date(),
+          }));
+          const count = (status: DriftStatus) => statuses.filter((s) => s === status).length;
 
-  /**
-   * Property 48: Post-deployment drift detection
-   * Validates: Requirements 12.1
-   */
-  describe('Property 48: Post-deployment drift detection', () => {
-    test('drift detection should run after every deployment', () => {
-      fc.assert(
-        fc.property(
-          fc.boolean(),
-          (deploymentSucceeded) => {
-            if (deploymentSucceeded) {
-              const shouldRunDriftDetection = true;
-              expect(shouldRunDriftDetection).toBe(true);
-            }
+          const report = detector.generateDriftReport(results);
+
+          expect(report).toContain(`Stacks Analyzed: ${statuses.length}\n`);
+          expect(report).toContain(`- Drifted: ${count('DRIFTED')}\n`);
+          expect(report).toContain(`- In Sync: ${count('IN_SYNC')}\n`);
+          expect(report).toContain(`- Unknown: ${count('UNKNOWN')}\n`);
+          for (const result of results.filter((r) => r.driftStatus !== 'UNKNOWN')) {
+            expect(report).toContain(result.stackName);
           }
-        ),
-        { numRuns: 100 }
-      );
-    });
-  });
-
-  /**
-   * Property 51: Scheduled drift detection
-   * Validates: Requirements 12.4
-   */
-  describe('Property 51: Scheduled drift detection', () => {
-    test('drift detection should run daily at configured time', () => {
-      fc.assert(
-        fc.property(
-          fc.integer({ min: 0, max: 23 }),
-          (hour) => {
-            const schedule = driftDetector.getSchedule();
-            
-            expect(schedule.frequency).toBe('daily');
-            expect(schedule.hour).toBeGreaterThanOrEqual(0);
-            expect(schedule.hour).toBeLessThan(24);
-          }
-        ),
-        { numRuns: 100 }
-      );
-    });
+        }
+      ),
+      { numRuns: 100 }
+    );
   });
 });

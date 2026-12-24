@@ -9,7 +9,6 @@
  * the query should complete within 30 seconds.
  */
 
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import fc from 'fast-check';
 import {
   LogInsightsQueryManager,
@@ -24,26 +23,33 @@ import {
 } from '@aws-sdk/client-cloudwatch-logs';
 
 // Mock AWS SDK
-vi.mock('@aws-sdk/client-cloudwatch-logs');
+jest.mock('@aws-sdk/client-cloudwatch-logs', () => {
+  // Automatic mocks forget what a command was built with; keep it so tests can check it
+  const mocked = jest.createMockFromModule<Record<string, any>>('@aws-sdk/client-cloudwatch-logs');
+  for (const [name, value] of Object.entries(mocked)) {
+    if (name.endsWith('Command')) value.mockImplementation(function (this: any, input: unknown) { this.input = input; });
+  }
+  return mocked;
+});
 
 describe('Property 33: Log Insights Query Performance', () => {
   let manager: LogInsightsQueryManager;
-  let mockSend: ReturnType<typeof vi.fn>;
+  let mockSend: ReturnType<typeof jest.fn>;
 
   beforeEach(() => {
-    mockSend = vi.fn();
-    (CloudWatchLogsClient as unknown as ReturnType<typeof vi.fn>).mockImplementation(() => ({
+    mockSend = jest.fn();
+    (CloudWatchLogsClient as unknown as ReturnType<typeof jest.fn>).mockImplementation(() => ({
       send: mockSend,
     }));
     
     manager = new LogInsightsQueryManager({
       queryTimeout: 30000,
-      pollInterval: 100,
+      pollInterval: 5,
     });
   });
 
   afterEach(() => {
-    vi.clearAllMocks();
+    jest.clearAllMocks();
   });
 
   it('should complete queries within 30 seconds for 24-hour time ranges', async () => {
@@ -113,7 +119,7 @@ describe('Property 33: Log Insights Query Performance', () => {
           expect(result.results.length).toBe(recordCount);
           expect(result.statistics.recordsMatched).toBe(recordCount);
           expect(result.statistics.recordsScanned).toBeGreaterThanOrEqual(recordCount);
-          expect(result.statistics.bytesScanned).toBeGreaterThan(0);
+          expect(result.statistics.bytesScanned).toBe(recordCount * 1024);
         }
       ),
       { numRuns: 100 }
@@ -179,7 +185,7 @@ describe('Property 33: Log Insights Query Performance', () => {
     );
   });
 
-  it('should timeout queries that exceed 30 seconds', async () => {
+  it('should stop queries that pass the time limit', async () => {
     await fc.assert(
       fc.asyncProperty(
         fc.constant(null),
@@ -201,9 +207,10 @@ describe('Property 33: Log Insights Query Performance', () => {
             })
           );
 
-          // Should throw timeout error
+          // Same limit as in real use, only shorter
+          const impatient = new LogInsightsQueryManager({ queryTimeout: 40, pollInterval: 5 });
           await expect(
-            manager.executeSavedQuery('error-analysis', timeRange)
+            impatient.executeSavedQuery('error-analysis', timeRange)
           ).rejects.toThrow(/timeout/i);
         }
       ),
@@ -216,6 +223,7 @@ describe('Property 33: Log Insights Query Performance', () => {
       fc.asyncProperty(
         fc.integer({ min: 2, max: 10 }),
         async (concurrentQueries) => {
+          mockSend.mockReset();
           const timeRange: TimeRange = {
             startTime: new Date(Date.now() - 24 * 60 * 60 * 1000),
             endTime: new Date(),
@@ -224,25 +232,23 @@ describe('Property 33: Log Insights Query Performance', () => {
           // Setup mocks for concurrent queries
           const queryPromises: Promise<QueryResult>[] = [];
 
+          // Answer by kind of request, because the queries overlap
+          let started = 0;
+          mockSend.mockImplementation(async (command: unknown) => {
+            if (command instanceof StartQueryCommand) return { queryId: `query-${started++}` };
+            const { queryId } = (command as GetQueryResultsCommand).input;
+            return {
+              status: QueryStatus.Complete,
+              results: [[{ field: 'count', value: queryId!.replace('query-', '') }]],
+              statistics: {
+                recordsMatched: 1,
+                recordsScanned: 1,
+                bytesScanned: 100,
+              },
+            };
+          });
+
           for (let i = 0; i < concurrentQueries; i++) {
-            const queryId = `query-${i}`;
-
-            // Mock start query
-            mockSend.mockImplementationOnce(() => Promise.resolve({ queryId }));
-
-            // Mock complete response
-            mockSend.mockImplementationOnce(() =>
-              Promise.resolve({
-                status: QueryStatus.Complete,
-                results: [[{ field: 'count', value: String(i) }]],
-                statistics: {
-                  recordsMatched: 1,
-                  recordsScanned: 1,
-                  bytesScanned: 100,
-                },
-              })
-            );
-
             queryPromises.push(
               manager.executeSavedQuery('error-analysis', timeRange)
             );
@@ -259,8 +265,8 @@ describe('Property 33: Log Insights Query Performance', () => {
           expect(totalDuration).toBeLessThan(30000);
 
           // Each result should be valid
-          results.forEach((result) => {
-            expect(result).toHaveProperty('results');
+          results.forEach((result, i) => {
+            expect(result.results[0].count).toBe(i);
             expect(result).toHaveProperty('statistics');
           });
         }

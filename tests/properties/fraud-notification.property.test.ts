@@ -50,7 +50,7 @@ describe('Property 9: Fraud Detection Notification', () => {
             };
             
             mockSnsPublish({
-              TopicArn: 'arn:aws:sns:us-east-1:123456789012:VocalShield-FamilyLoop',
+              TopicArn: 'arn:aws:sns:us-east-1:123456789012:MACHER-FamilyLoop',
               Message: JSON.stringify(message),
             });
           }
@@ -61,7 +61,7 @@ describe('Property 9: Fraud Detection Notification', () => {
             
             // Verify the message structure
             const callArgs = mockSnsPublish.mock.calls[0][0];
-            expect(callArgs.TopicArn).toContain('VocalShield-FamilyLoop');
+            expect(callArgs.TopicArn).toContain('MACHER-FamilyLoop');
             
             const message = JSON.parse(callArgs.Message);
             expect(message.sessionId).toBe(processingResult.sessionId);
@@ -98,7 +98,7 @@ describe('Property 9: Fraud Detection Notification', () => {
           
           if (shouldPublish) {
             mockSnsPublish({
-              TopicArn: 'arn:aws:sns:us-east-1:123456789012:VocalShield-FamilyLoop',
+              TopicArn: 'arn:aws:sns:us-east-1:123456789012:MACHER-FamilyLoop',
               Message: JSON.stringify(processingResult),
             });
           }
@@ -131,7 +131,7 @@ describe('Property 9: Fraud Detection Notification', () => {
           // Simulate Audio Processor behavior - should publish exactly once
           if (processingResult.fraudDetected) {
             mockSnsPublish({
-              TopicArn: 'arn:aws:sns:us-east-1:123456789012:VocalShield-FamilyLoop',
+              TopicArn: 'arn:aws:sns:us-east-1:123456789012:MACHER-FamilyLoop',
               Message: JSON.stringify(processingResult),
             });
           }

@@ -28,34 +28,34 @@ describe('CloudWatch Logs Configuration', () => {
   test('All Lambda functions are created', () => {
     // Verify Lambda functions exist (they have log retention configured in code)
     template.hasResourceProperties('AWS::Lambda::Function', {
-      FunctionName: 'VocalShield-ConnectHandler-dev',
+      FunctionName: 'MACHER-ConnectHandler-dev',
     });
 
     template.hasResourceProperties('AWS::Lambda::Function', {
-      FunctionName: 'VocalShield-DisconnectHandler-dev',
+      FunctionName: 'MACHER-DisconnectHandler-dev',
     });
 
     template.hasResourceProperties('AWS::Lambda::Function', {
-      FunctionName: 'VocalShield-AudioProcessor-dev',
+      FunctionName: 'MACHER-AudioProcessor-dev',
     });
   });
 
   test('Lambda functions have correct runtime and architecture', () => {
     // Verify our main Lambda functions use Node.js 20.x and ARM64
     template.hasResourceProperties('AWS::Lambda::Function', {
-      FunctionName: 'VocalShield-ConnectHandler-dev',
+      FunctionName: 'MACHER-ConnectHandler-dev',
       Runtime: 'nodejs20.x',
       Architectures: ['arm64'],
     });
 
     template.hasResourceProperties('AWS::Lambda::Function', {
-      FunctionName: 'VocalShield-DisconnectHandler-dev',
+      FunctionName: 'MACHER-DisconnectHandler-dev',
       Runtime: 'nodejs20.x',
       Architectures: ['arm64'],
     });
 
     template.hasResourceProperties('AWS::Lambda::Function', {
-      FunctionName: 'VocalShield-AudioProcessor-dev',
+      FunctionName: 'MACHER-AudioProcessor-dev',
       Runtime: 'nodejs20.x',
       Architectures: ['arm64'],
     });
@@ -64,7 +64,7 @@ describe('CloudWatch Logs Configuration', () => {
   test('Lambda functions have environment variables configured', () => {
     // Verify Lambda functions have environment variables (used for structured logging)
     template.hasResourceProperties('AWS::Lambda::Function', {
-      FunctionName: 'VocalShield-ConnectHandler-dev',
+      FunctionName: 'MACHER-ConnectHandler-dev',
       Environment: {
         Variables: {
           CONNECTIONS_TABLE_NAME: {},

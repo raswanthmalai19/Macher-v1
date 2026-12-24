@@ -21,7 +21,14 @@ import { AlarmConfig } from '../../lib/monitoring/types';
  */
 
 // Mock CloudWatch client
-jest.mock('@aws-sdk/client-cloudwatch');
+jest.mock('@aws-sdk/client-cloudwatch', () => {
+  // Automatic mocks forget what a command was built with; keep it so tests can check it
+  const mocked = jest.createMockFromModule<Record<string, any>>('@aws-sdk/client-cloudwatch');
+  for (const [name, value] of Object.entries(mocked)) {
+    if (name.endsWith('Command')) value.mockImplementation(function (this: any, input: unknown) { this.input = input; });
+  }
+  return mocked;
+});
 
 // Mock the logger to suppress console output during tests
 jest.mock('../../lib/monitoring/structured-logger', () => ({
@@ -193,7 +200,7 @@ describe('Alarm Triggering Logic Properties', () => {
             fc.double({ min: 0, max: 200, noNaN: true }),
             { minLength: 10, maxLength: 20 }
           ),
-          snsTopicArn: fc.constant('arn:aws:sns:us-east-1:123456789012:VocalShield-Alerts'),
+          snsTopicArn: fc.constant('arn:aws:sns:us-east-1:123456789012:MACHER-Alerts'),
         }),
         (config) => {
           const evaluator = new AlarmEvaluator({
@@ -345,7 +352,7 @@ describe('Alarm Triggering Logic Properties', () => {
           ),
         }),
         (config) => {
-          const snsTopicArn = 'arn:aws:sns:us-east-1:123456789012:VocalShield-Critical';
+          const snsTopicArn = 'arn:aws:sns:us-east-1:123456789012:MACHER-Critical';
           
           const evaluator = new AlarmEvaluator({
             threshold: config.threshold,
@@ -491,7 +498,7 @@ describe('Alarm Triggering Logic Properties', () => {
           const alarmConfig: AlarmConfig = {
             alarmName: `Test-Alarm-${Date.now()}`,
             description: 'Test alarm for property testing',
-            metricNamespace: 'VocalShield/Test',
+            metricNamespace: 'MACHER/Test',
             metricName: 'TestMetric',
             dimensions: { Environment: 'test' },
             statistic: 'Average',
@@ -558,9 +565,9 @@ describe('Alarm Triggering Logic Properties', () => {
           const manager = new AlarmManager({ region: 'us-east-1' });
           
           const alarmConfig: AlarmConfig = {
-            alarmName: `VocalShield-Test-${alarmSpec.type}`,
+            alarmName: `MACHER-Test-${alarmSpec.type}`,
             description: `Test ${alarmSpec.type} alarm`,
-            metricNamespace: 'VocalShield/Test',
+            metricNamespace: 'MACHER/Test',
             metricName: 'TestMetric',
             dimensions: { Type: alarmSpec.type },
             statistic: 'Sum',

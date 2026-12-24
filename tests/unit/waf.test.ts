@@ -1,5 +1,5 @@
 import * as cdk from 'aws-cdk-lib';
-import { Template } from 'aws-cdk-lib/assertions';
+import { Match, Template } from 'aws-cdk-lib/assertions';
 import { WafConstruct } from '../../lib/constructs/waf';
 import { devConfig } from '../../lib/config';
 
@@ -30,19 +30,19 @@ describe('AWS WAF', () => {
 
   test('Web ACL has rate limiting rule', () => {
     template.hasResourceProperties('AWS::WAFv2::WebACL', {
-      Rules: [
-        {
+      Rules: Match.arrayWith([
+        Match.objectLike({
           Name: 'RateLimitRule',
           Priority: 1,
           Statement: {
             RateBasedStatement: {
-              Limit: 100,
+              Limit: 500, // 100 requests a minute over the 5-minute window AWS counts
               AggregateKeyType: 'IP',
             },
           },
           Action: { Block: {} },
-        },
-      ],
+        }),
+      ]),
     });
   });
 

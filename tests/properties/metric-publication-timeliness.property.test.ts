@@ -14,7 +14,14 @@ import { CloudWatchClient, PutMetricDataCommand } from '@aws-sdk/client-cloudwat
  */
 
 // Mock CloudWatch client
-jest.mock('@aws-sdk/client-cloudwatch');
+jest.mock('@aws-sdk/client-cloudwatch', () => {
+  // Automatic mocks forget what a command was built with; keep it so tests can check it
+  const mocked = jest.createMockFromModule<Record<string, any>>('@aws-sdk/client-cloudwatch');
+  for (const [name, value] of Object.entries(mocked)) {
+    if (name.endsWith('Command')) value.mockImplementation(function (this: any, input: unknown) { this.input = input; });
+  }
+  return mocked;
+});
 
 // Mock the logger to suppress console output during tests
 jest.mock('../../lib/monitoring/structured-logger', () => ({
@@ -65,12 +72,12 @@ describe('Metric Publication Timeliness Properties', () => {
         // Generate random metric data with valid names (alphanumeric)
         fc.record({
           namespace: fc.constantFrom(
-            'VocalShield/Lambda',
-            'VocalShield/APIGateway',
-            'VocalShield/DynamoDB',
-            'VocalShield/Transcribe',
-            'VocalShield/Bedrock',
-            'VocalShield/BusinessKPIs'
+            'MACHER/Lambda',
+            'MACHER/APIGateway',
+            'MACHER/DynamoDB',
+            'MACHER/Transcribe',
+            'MACHER/Bedrock',
+            'MACHER/BusinessKPIs'
           ),
           metricName: fc.constant('TestMetric'), // Use constant name to avoid hitting custom metric limit
           value: fc.double({ min: 0, max: 10000, noNaN: true }),
@@ -87,6 +94,7 @@ describe('Metric Publication Timeliness Properties', () => {
           ),
         }),
         async (metricData) => {
+          mockSend.mockClear(); // look only at this run's calls
           const publisher = new MetricPublisher({ maxCustomMetrics: 100 }); // High limit to avoid hitting it
           
           // Record the time when metric is generated
@@ -171,7 +179,7 @@ describe('Metric Publication Timeliness Properties', () => {
             generationTimes.push(generationTime);
             
             await publisher.publishMetric(
-              'VocalShield/Performance',
+              'MACHER/Performance',
               'TestMetric',
               Math.random() * 100,
               MetricUnit.Count,
@@ -181,7 +189,7 @@ describe('Metric Publication Timeliness Properties', () => {
           }
           
           // Force flush to trigger publication
-          await publisher.flush('VocalShield/Performance');
+          await publisher.flush('MACHER/Performance');
           
           // Verify that CloudWatch API was called
           expect(mockSend).toHaveBeenCalled();
@@ -225,7 +233,7 @@ describe('Metric Publication Timeliness Properties', () => {
           // Publish metrics until batch is full
           for (let i = 0; i < count; i++) {
             await publisher.publishMetric(
-              'VocalShield/Test',
+              'MACHER/Test',
               `MetricA`, // Use same name to stay within custom metric limit
               Math.random() * 100,
               MetricUnit.Count,
@@ -267,6 +275,7 @@ describe('Metric Publication Timeliness Properties', () => {
           value: fc.double({ min: 0, max: 1, noNaN: true }),
         }),
         async (kpiData) => {
+          mockSend.mockClear(); // look only at this run's calls
           const publisher = new MetricPublisher({ maxCustomMetrics: 100 });
           
           const generationTime = new Date();
@@ -279,7 +288,7 @@ describe('Metric Publication Timeliness Properties', () => {
           );
           
           // Force flush
-          await publisher.flush('VocalShield/BusinessKPIs');
+          await publisher.flush('MACHER/BusinessKPIs');
           
           // Verify publication
           expect(mockSend).toHaveBeenCalled();
@@ -297,7 +306,7 @@ describe('Metric Publication Timeliness Properties', () => {
           expect(timeDifferenceSeconds).toBeLessThanOrEqual(60);
           
           // Property: KPI should be in correct namespace
-          expect(command.input.Namespace).toBe('VocalShield/BusinessKPIs');
+          expect(command.input.Namespace).toBe('MACHER/BusinessKPIs');
           expect(publishedMetric!.MetricName).toBe(kpiData.kpiName);
         }
       ),
@@ -317,6 +326,7 @@ describe('Metric Publication Timeliness Properties', () => {
           timestampOffsetMinutes: fc.integer({ min: 1, max: 20160 }), // 2 weeks in minutes
         }),
         async (metricData) => {
+          mockSend.mockClear(); // look only at this run's calls
           const publisher = new MetricPublisher({ maxCustomMetrics: 100 });
           
           // Create a timestamp in the past
@@ -325,7 +335,7 @@ describe('Metric Publication Timeliness Properties', () => {
           
           // Publish metric with custom timestamp
           await publisher.publishMetric(
-            'VocalShield/Test',
+            'MACHER/Test',
             'TestMetric',
             metricData.value,
             MetricUnit.Count,
@@ -333,7 +343,7 @@ describe('Metric Publication Timeliness Properties', () => {
             customTimestamp
           );
           
-          await publisher.flush('VocalShield/Test');
+          await publisher.flush('MACHER/Test');
           
           // Verify publication
           expect(mockSend).toHaveBeenCalled();
@@ -370,6 +380,7 @@ describe('Metric Publication Timeliness Properties', () => {
           failureCount: fc.integer({ min: 1, max: 2 }), // Fail 1-2 times before success
         }),
         async (metricData) => {
+          mockSend.mockClear(); // look only at this run's calls
           // Setup mock to fail first N times, then succeed
           let callCount = 0;
           mockSend.mockImplementation(() => {
@@ -388,7 +399,7 @@ describe('Metric Publication Timeliness Properties', () => {
           
           // Publish metric
           await publisher.publishMetric(
-            'VocalShield/Test',
+            'MACHER/Test',
             'TestMetric',
             metricData.value,
             MetricUnit.Count,
@@ -396,7 +407,7 @@ describe('Metric Publication Timeliness Properties', () => {
             generationTime
           );
           
-          await publisher.flush('VocalShield/Test');
+          await publisher.flush('MACHER/Test');
           
           // Property: Even with retries, publication should complete within 60 seconds
           const publicationTime = new Date();
@@ -431,7 +442,7 @@ describe('Metric Publication Timeliness Properties', () => {
           const publishPromises = [];
           for (let i = 0; i < metricCount; i++) {
             const promise = publisher.publishMetric(
-              'VocalShield/LoadTest',
+              'MACHER/LoadTest',
               'TestMetric',
               Math.random() * 100,
               MetricUnit.Count,
@@ -445,7 +456,7 @@ describe('Metric Publication Timeliness Properties', () => {
           await Promise.all(publishPromises);
           
           // Force flush any remaining metrics
-          await publisher.flush('VocalShield/LoadTest');
+          await publisher.flush('MACHER/LoadTest');
           
           // Property: All metrics should be published within 60 seconds
           const endTime = new Date();
