@@ -65,7 +65,7 @@ jobs:
         run: pytest lambda/fraud-detection/tests/unit --cov
       
       - name: Run property tests
-        run: pytest lambda/fraud-detection/tests/properties
+        run: pytest lambda/fraud-detection/tests/properties --cov-append
       
       - name: Upload coverage
         uses: codecov/codecov-action@v3
