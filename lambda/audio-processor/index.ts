@@ -1181,28 +1181,6 @@ async function processAudioTranscription(
 }
 
 /**
- * Clean up call session state
- * 
- * Requirements 2.3: Clean up state on disconnection or Lambda timeout
- * 
- * @param callSessionId - Unique call session identifier
- */
-function cleanupCallSession(callSessionId: string): void {
-  const session = callSessions.get(callSessionId);
-  
-  if (session) {
-    callSessions.delete(callSessionId);
-    
-    log({
-      level: 'INFO',
-      message: 'Call session cleaned up',
-      callSessionId,
-      connectionId: session.connectionId,
-    });
-  }
-}
-
-/**
  * Check if analysis threshold has been reached
  * 
  * Requirements 3.7: Trigger fraud analysis when transcription reaches 10 words OR 5 seconds of speech
