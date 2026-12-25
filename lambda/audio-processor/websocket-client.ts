@@ -35,7 +35,7 @@ function log(entry: Omit<LogEntry, 'timestamp' | 'component'>): void {
 /**
  * WebSocket client for sending messages to mobile clients via API Gateway Management API
  * 
- * Requirements 5.1, 5.3, 10.4: Send formatted fraud alert to mobile client via WebSocket,
+ * Send formatted fraud alert to mobile client via WebSocket,
  * handle disconnected clients gracefully, log message delivery with latency metrics
  */
 export class WebSocketClient {
@@ -49,7 +49,7 @@ export class WebSocketClient {
    */
   constructor(websocketEndpoint: string, _connectionTableName: string) {
     // Initialize API Gateway Management API client with X-Ray tracing
-    // Requirements 5.1: Initialize API Gateway Management API client
+    // Initialize API Gateway Management API client
     this.apiClient = captureAWSv3Client(
       new ApiGatewayManagementApiClient({
         endpoint: websocketEndpoint,
@@ -69,9 +69,9 @@ export class WebSocketClient {
   /**
    * Send message to mobile client via WebSocket
    * 
-   * Requirements 5.1: Send formatted fraud alert to mobile client via postToConnection
-   * Requirements 5.3: Handle disconnected clients gracefully (log and discard results)
-   * Requirements 10.4: Log message delivery with latency metrics
+   * - Send formatted fraud alert to mobile client via postToConnection
+   * - Handle disconnected clients gracefully (log and discard results)
+   * - Log message delivery with latency metrics
    * 
    * @param connectionId - WebSocket connection ID
    * @param message - Message to send (will be JSON stringified)
@@ -86,7 +86,7 @@ export class WebSocketClient {
     const startTime = Date.now();
 
     try {
-      // Requirements 5.1: Send formatted fraud alert to mobile client via postToConnection
+      // Send formatted fraud alert to mobile client via postToConnection
       const messageData = JSON.stringify(message);
       const messageSize = Buffer.byteLength(messageData, 'utf8');
 
@@ -106,7 +106,7 @@ export class WebSocketClient {
         })
       );
 
-      // Requirements 10.4: Log message delivery with latency metrics
+      // Log message delivery with latency metrics
       const duration = Date.now() - startTime;
 
       log({
@@ -123,7 +123,7 @@ export class WebSocketClient {
     } catch (error) {
       const duration = Date.now() - startTime;
 
-      // Requirements 5.3: Handle disconnected clients gracefully (log and discard results)
+      // Handle disconnected clients gracefully (log and discard results)
       if (error instanceof GoneException) {
         // Client has disconnected - this is expected and not an error
         log({
@@ -160,7 +160,7 @@ export class WebSocketClient {
    * 
    * Convenience method that combines connection lookup and message sending
    * 
-   * Requirements 5.1, 5.3, 5.4, 10.4: Complete WebSocket message delivery pipeline
+   * Complete WebSocket message delivery pipeline
    * 
    * @param connectionId - WebSocket connection ID (from call session state)
    * @param fraudAlert - Formatted fraud alert message
@@ -179,17 +179,17 @@ export class WebSocketClient {
       connectionId,
     });
 
-    // Requirements 5.4: Send results only to the Connection_ID associated with the Call_Session
+    // Send results only to the Connection_ID associated with the Call_Session
     // The connectionId is already validated from the call session state
     
-    // Requirements 5.1, 5.3, 10.4: Send message via WebSocket with error handling and metrics
+    // Send message via WebSocket with error handling and metrics
     return await this.sendMessage(connectionId, fraudAlert, callSessionId);
   }
 
   /**
    * Send error message to mobile client
    * 
-   * Requirements 8.5: Send error messages to mobile client via WebSocket
+   * Send error messages to mobile client via WebSocket
    * 
    * This method sends sanitized error messages to the mobile client when
    * validation errors, service failures, or other issues occur.
@@ -211,7 +211,7 @@ export class WebSocketClient {
       connectionId,
     });
 
-    // Requirements 8.5: Send sanitized error message via WebSocket
+    // Send sanitized error message via WebSocket
     // The error message has already been sanitized by formatErrorMessage()
     // to remove stack traces, AWS resource names, and internal details
     

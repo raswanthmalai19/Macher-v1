@@ -1,9 +1,7 @@
 /**
  * Property-Based Tests: Invalid Token Tracking
- * Feature: monitoring-and-observability
  * 
- * Property 20: Invalid Token Tracking
- * **Validates: Requirements 10.4**
+ * Invalid Token Tracking
  * 
  * For any API Gateway request with an invalid or missing authentication token,
  * the request should be logged and a metric should be incremented.
@@ -18,7 +16,7 @@ import { MetricPublisher } from '../../../lib/monitoring/metric-publisher';
 jest.mock('../../../lib/monitoring/structured-logger');
 jest.mock('../../../lib/monitoring/metric-publisher');
 
-describe('Property 20: Invalid Token Tracking', () => {
+describe('Invalid Token Tracking', () => {
   let mockLogger: jest.Mocked<StructuredLogger>;
   let mockMetricPublisher: jest.Mocked<MetricPublisher>;
 

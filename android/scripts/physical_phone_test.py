@@ -1,11 +1,12 @@
 import json
+import os
 import re
 import subprocess
 import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-ADB = "/Users/raswanthmalaisamy/Library/Android/sdk/platform-tools/adb"
+ADB = os.path.expanduser("~/Library/Android/sdk/platform-tools/adb")
 PKG = "com.macher.android"
 OUT = Path("/tmp/macher_phone_full")
 OUT.mkdir(parents=True, exist_ok=True)

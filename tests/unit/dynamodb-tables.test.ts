@@ -12,8 +12,6 @@ import { devConfig } from '../../lib/config';
  * - TTL is enabled on ttl attribute
  * - Point-in-time recovery is disabled (cost optimization)
  * - Table has correct partition and sort keys
- * 
- * Requirements: 4.1, 4.2, 4.5, 7.6
  */
 describe('DynamoDbTablesConstruct', () => {
   let app: cdk.App;

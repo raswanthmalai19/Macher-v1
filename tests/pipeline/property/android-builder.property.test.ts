@@ -3,8 +3,6 @@
  * 
  * These tests verify universal properties of the Android build system
  * using randomized test data to ensure correctness across all inputs.
- * 
- * Requirements: 5.2, 5.3, 5.6
  */
 
 import * as fc from 'fast-check';
@@ -48,10 +46,8 @@ describe('Android Builder Property Tests', () => {
   });
 
   /**
-   * Feature: deployment-cicd-pipeline, Property 22: signing keys
-   * Validates: Requirements 5.2, 5.3
    */
-  describe('Property 22: Signing keys', () => {
+  describe('Signing keys', () => {
     test('a release build should use exactly the keystore it was given', async () => {
       const output = path.join(project, 'app', 'build', 'outputs', 'apk', 'release');
       fs.mkdirSync(output, { recursive: true });
@@ -92,10 +88,8 @@ describe('Android Builder Property Tests', () => {
   });
 
   /**
-   * Feature: deployment-cicd-pipeline, Property 25: APK signature verification
-   * Validates: Requirements 5.6
    */
-  describe('Property 25: APK signature verification', () => {
+  describe('APK signature verification', () => {
     test('an APK should pass only when jarsigner verified it without signer errors', async () => {
       await fc.assert(
         fc.asyncProperty(

@@ -2,10 +2,8 @@ package com.macher.android.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// ═══════════════════════════════════════════════════════════════
 // MACHER - Premium Dark Color System
 // Deep navy base with electric cyan + violet neon accents
-// ═══════════════════════════════════════════════════════════════
 
 // Primary Brand - Deep navy to electric cyan
 val MacherNavy = Color(0xFF0A1628)
@@ -82,10 +80,8 @@ val GreenGlow = Color(0x4D00E676)
 val RedGlow = Color(0x4DFF1744)
 val YellowGlow = Color(0x4DFFD600)
 
-// ═══════════════════════════════════════════════════════════════
 // LIGHT THEME COLORS
 // Clean white/light-blue background with deep navy accents
-// ═══════════════════════════════════════════════════════════════
 val LightBackground = Color(0xFFF5F8FF)       // Very light blue-white
 val LightSurface = Color(0xFFFFFFFF)           // Pure white cards
 val LightSurfaceVariant = Color(0xFFECF2FF)    // Subtle blue-tint panels

@@ -22,12 +22,10 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * Unit tests for FallbackManager (Task 4.5)
+ * Unit tests for FallbackManager
  * 
  * Tests AWS availability checking, mode switching logic, timeout handling,
  * notification triggering, and health check scheduling.
- * 
- * Requirements: 5.1, 5.3, 5.5, 16.1
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class FallbackManagerTest {
@@ -227,7 +225,7 @@ class FallbackManagerTest {
         assertEquals(DetectionMode.REAL_FULL, fallbackManager.currentMode.value)
         coEvery { mockWebSocketClient.testConnection() } returns true
         
-        // Check availability — AWS is up, mode is already REAL_FULL
+        // Check availability, AWS is up, mode is already REAL_FULL
         val available = fallbackManager.checkAWSAvailability()
         assertTrue(available)
         

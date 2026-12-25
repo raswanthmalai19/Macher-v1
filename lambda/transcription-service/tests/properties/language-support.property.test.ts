@@ -1,11 +1,10 @@
 /**
  * Property-Based Tests: Language Support
- * Feature: real-time-audio-transcription
  * 
  * Properties:
- * - Property 10: Language Detection Metadata
- * - Property 11: Low-Confidence Language Warning
- * - Property 12: Language Persistence
+ * - Language Detection Metadata
+ * - Low-Confidence Language Warning
+ * - Language Persistence
  */
 
 import * as fc from 'fast-check';
@@ -13,13 +12,12 @@ import { TranscriptSegment, MetadataInfo } from '../../src/types';
 
 describe('Language Support Properties', () => {
   /**
-   * Property 10: Language Detection Metadata
-   * **Validates: Requirements 5.3**
+   * Language Detection Metadata
    * 
    * For any transcript segment, the output should include the detected language
    * code in the segment metadata.
    */
-  describe('Property 10: Language Detection Metadata', () => {
+  describe('Language Detection Metadata', () => {
     test('all transcript segments must include language code', () => {
       fc.assert(
         fc.property(
@@ -95,13 +93,12 @@ describe('Language Support Properties', () => {
   });
 
   /**
-   * Property 11: Low-Confidence Language Warning
-   * **Validates: Requirements 5.4**
+   * Low-Confidence Language Warning
    * 
    * For any language identification result with confidence below 0.7, the system
    * should log a warning but continue processing with the detected language.
    */
-  describe('Property 11: Low-Confidence Language Warning', () => {
+  describe('Low-Confidence Language Warning', () => {
     test('low confidence should trigger warning but not stop processing', () => {
       fc.assert(
         fc.property(
@@ -167,13 +164,12 @@ describe('Language Support Properties', () => {
   });
 
   /**
-   * Property 12: Language Persistence
-   * **Validates: Requirements 5.5**
+   * Language Persistence
    * 
    * For any transcription session, once a language is detected and set, it should
    * remain constant for all subsequent segments unless explicitly reconfigured.
    */
-  describe('Property 12: Language Persistence', () => {
+  describe('Language Persistence', () => {
     test('all segments in a session should have the same language', () => {
       fc.assert(
         fc.property(

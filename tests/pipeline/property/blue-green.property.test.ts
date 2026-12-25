@@ -1,7 +1,5 @@
 /**
  * Property-Based Tests for Blue-Green Deployment Manager
- * 
- * Requirements: 13.1, 13.4
  */
 
 import * as fc from 'fast-check';
@@ -21,10 +19,9 @@ describe('Blue-Green Deployment Property Tests', () => {
   });
 
   /**
-   * Property 54: Green environment creation
-   * Validates: Requirements 13.1
+   * Green environment creation
    */
-  describe('Property 54: Green environment creation', () => {
+  describe('Green environment creation', () => {
     test('green environment should never reuse the blue stack name', async () => {
       await fc.assert(
         fc.asyncProperty(fc.stringMatching(/^[A-Za-z][A-Za-z0-9-]{4,40}$/), async (blueStackName) => {
@@ -42,10 +39,9 @@ describe('Blue-Green Deployment Property Tests', () => {
   });
 
   /**
-   * Property 57: Automatic rollback on errors
-   * Validates: Requirements 13.4
+   * Automatic rollback on errors
    */
-  describe('Property 57: Automatic rollback on errors', () => {
+  describe('Automatic rollback on errors', () => {
     test('metrics should call for a rollback exactly when a threshold is passed', () => {
       fc.assert(
         fc.property(

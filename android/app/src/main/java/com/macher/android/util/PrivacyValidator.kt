@@ -7,7 +7,7 @@ package com.macher.android.util
  * being logged or stored inappropriately. All validation is done at runtime
  * to catch privacy violations during development and testing.
  * 
- * Privacy Rules (Requirements 15.1, 15.3):
+ * Privacy Rules:
  * 1. Never log raw phone numbers - always hash with SHA-256
  * 2. Never log transcription text - contains conversation content
  * 3. Never log caller names - always hash with SHA-256

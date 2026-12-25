@@ -12,7 +12,7 @@ import java.util.concurrent.TimeUnit
  * comprehensive display in call history and detail screens.
  * 
  * Note: Room @Relation annotations were removed because the actual
- * data loading is done manually via getCallHistory() queries —
+ * data loading is done manually via getCallHistory() queries,
  * the relations are assembled in code, not via Room's automatic join.
  */
 data class CallRecordWithRisk(

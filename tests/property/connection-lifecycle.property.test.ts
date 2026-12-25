@@ -1,11 +1,8 @@
 /**
- * Feature: competition-mvp-backend, Property 1: Connection Lifecycle Round Trip
  * 
  * For any valid WebSocket connection request with API key, establishing a connection
  * should store the Connection_ID in Connection_Store, and disconnecting should remove it,
  * returning the store to its original state.
- * 
- * Validates: Requirements 1.1, 1.2, 1.3
  */
 
 import * as fc from 'fast-check';
@@ -29,7 +26,7 @@ jest.mock('aws-xray-sdk-core', () => ({
   captureAWSv3Client: jest.fn((client) => client),
 }));
 
-describe('Property 1: Connection Lifecycle Round Trip', () => {
+describe('Connection Lifecycle Round Trip', () => {
   let mockSend: jest.Mock;
   let connectHandler: any;
   let disconnectHandler: any;

@@ -51,8 +51,6 @@ import kotlinx.coroutines.launch
  * Designed for simplicity and accessibility per product requirements.
  * Uses full-screen dialog for maximum readability on all device sizes.
  * 
- * Requirements: 8.3
- * 
  * @param record The call record with risk assessment and triggers
  * @param onDismiss Callback invoked when modal is dismissed
  */
@@ -312,7 +310,7 @@ private fun formatDuration(durationSeconds: Int): String {
 }
 
 /**
- * Report a scam call — blacklists the phone number in the local database.
+ * Report a scam call, blacklists the phone number in the local database.
  */
 private fun reportScam(context: Context, record: CallRecordWithRisk) {
     CoroutineScope(Dispatchers.IO).launch {
@@ -336,7 +334,7 @@ private fun reportScam(context: Context, record: CallRecordWithRisk) {
                 )
             }
         } catch (_: Exception) {
-            // Silently log — don't crash the UI
+            // Silently log, don't crash the UI
         }
     }
     CoroutineScope(Dispatchers.Main).launch {
@@ -345,7 +343,7 @@ private fun reportScam(context: Context, record: CallRecordWithRisk) {
 }
 
 /**
- * Block a phone number — opens the system blocked numbers manager.
+ * Block a phone number, opens the system blocked numbers manager.
  */
 private fun blockNumber(context: Context, phoneNumber: String) {
     try {

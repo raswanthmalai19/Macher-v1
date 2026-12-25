@@ -55,7 +55,7 @@ fun GuardianDashboardScreen(
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
 
-    // ── Live data from Room DB ──────────────────────────────────
+    // Live data from Room DB
     val context = LocalContext.current
     val db = remember { MacherDatabase.getDatabase(context) }
     val userPrefs = remember { UserPreferences(context) }

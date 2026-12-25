@@ -14,8 +14,6 @@
  * 
  * Environment Variables:
  * - SLACK_WEBHOOK_SECRET_NAME: Name of secret in Secrets Manager containing webhook URL
- * 
- * Requirements: 16.5
  */
 
 import { SNSEvent, SNSEventRecord } from 'aws-lambda';

@@ -1,10 +1,7 @@
 /**
  * Property-based tests for Cold Start Tracking
  * 
- * Feature: monitoring-and-observability
- * Property 12: Cold Start Tracking
- * 
- * Validates: Requirements 7.4
+ * Cold Start Tracking
  * 
  * Property: For any Lambda function invocation that is a cold start,
  * a metric should be published indicating cold start occurrence and duration.
@@ -18,7 +15,7 @@ import { MetricUnit } from '../../lib/monitoring/types';
 // Mock MetricPublisher
 jest.mock('../../lib/monitoring/metric-publisher');
 
-describe('Property 12: Cold Start Tracking', () => {
+describe('Cold Start Tracking', () => {
   let mockMetricPublisher: jest.Mocked<MetricPublisher>;
 
   beforeEach(() => {

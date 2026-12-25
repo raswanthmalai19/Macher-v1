@@ -19,7 +19,7 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * Unit tests for MonitoringManager state management (Task 2.4)
+ * Unit tests for MonitoringManager state management
  * 
  * Tests state flow emissions, risk breakdown creation, null handling,
  * and timestamp monotonicity.

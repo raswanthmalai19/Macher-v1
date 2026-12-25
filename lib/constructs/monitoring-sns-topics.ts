@@ -83,7 +83,7 @@ export class MonitoringSnsTopicsConstruct extends Construct {
       });
     }
 
-    // Create Slack webhook Lambda and subscribe to topics (Task 9.2)
+    // Create Slack webhook Lambda and subscribe to topics
     if (enableSlackNotifications) {
       this.slackWebhook = new SlackWebhookLambdaConstruct(this, 'SlackWebhook', {
         config,

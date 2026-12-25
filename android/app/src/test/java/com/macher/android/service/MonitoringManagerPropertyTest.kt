@@ -11,11 +11,11 @@ import io.kotest.property.checkAll
 import io.mockk.mockk
 
 /**
- * Property-based tests for MonitoringManager (Task 2.5)
+ * Property-based tests for MonitoringManager
  * 
  * Tests universal correctness properties:
- * - Property 3: Risk Breakdown Conservation - Sum of contributions equals total score
- * - Property 8: Trigger Score Additivity - Triggers contribute meaningfully to risk
+ * - Risk Breakdown Conservation - Sum of contributions equals total score
+ * - Trigger Score Additivity - Triggers contribute meaningfully to risk
  */
 class MonitoringManagerPropertyTest : StringSpec({
     
@@ -42,7 +42,7 @@ class MonitoringManagerPropertyTest : StringSpec({
         )
     }
     
-    "Property 3: Risk Breakdown Conservation - Sum of contributions equals total score" {
+    "Risk Breakdown Conservation - Sum of contributions equals total score" {
         checkAll(1000, arbRiskScore, arbRiskScore, arbRiskScore, arbConfidence) { 
             metadataScore, manipulationScore, historicalScore, confidence ->
             
@@ -121,7 +121,7 @@ class MonitoringManagerPropertyTest : StringSpec({
         }
     }
     
-    "Property 8: Trigger Score Additivity - Triggers contribute meaningfully to risk" {
+    "Trigger Score Additivity - Triggers contribute meaningfully to risk" {
         checkAll(1000, Arb.list(arbManipulationPattern, 1..5), arbConfidence) { 
             patterns, confidence ->
             

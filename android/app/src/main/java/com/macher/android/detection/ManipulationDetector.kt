@@ -118,7 +118,7 @@ class ManipulationDetector {
         var totalScore = 0
         val detectedPatterns = mutableListOf<ManipulationPattern>()
         
-        // Check urgency patterns — cap score per category to prevent inflation
+        // Check urgency patterns, cap score per category to prevent inflation
         val urgencyMatches = URGENCY_PATTERNS.found()
         if (urgencyMatches.isNotEmpty()) {
             val categoryScore = URGENCY_SCORE * urgencyMatches.size.coerceAtMost(3)

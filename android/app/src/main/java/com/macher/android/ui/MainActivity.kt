@@ -81,7 +81,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var monitoringManager: MonitoringManager
     private var callDetectionReceiver: BroadcastReceiver? = null
     private var phoneStateReceiver: BroadcastReceiver? = null
-    // TelephonyManager.listen() — primary MIUI-safe call detector (non-broadcast)
+    // TelephonyManager.listen(), primary MIUI-safe call detector (non-broadcast)
     private var telephonyManager: TelephonyManager? = null
     @Suppress("DEPRECATION")
     private var legacyPhoneStateListener: PhoneStateListener? = null
@@ -99,7 +99,7 @@ class MainActivity : ComponentActivity() {
             com.macher.android.util.Logger.warn("MainActivity", "Permissions denied: $denied")
             // Critical permission: RECORD_AUDIO is required for monitoring
             if (denied.contains(Manifest.permission.RECORD_AUDIO)) {
-                com.macher.android.util.Logger.error("MainActivity", "RECORD_AUDIO denied — monitoring will not work")
+                com.macher.android.util.Logger.error("MainActivity", "RECORD_AUDIO denied, monitoring will not work")
             }
         } else {
             com.macher.android.util.Logger.info("MainActivity", "All permissions granted")
@@ -117,7 +117,7 @@ class MainActivity : ComponentActivity() {
         registerTelephonyListener()
         
         setContent {
-            // Read theme preference from DataStore — recompose when it changes
+            // Read theme preference from DataStore, recompose when it changes
             val isDarkTheme by userPreferences.isDarkTheme.collectAsState(initial = true)
 
             MacherTheme(darkTheme = isDarkTheme) {
@@ -187,7 +187,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         // MIUI fix: immediately check current call state (catches already-active calls)
         val currentState = telephonyManager?.callState ?: TelephonyManager.CALL_STATE_IDLE
-        com.macher.android.util.Logger.info("MainActivity", "[Poll] onResume — callState=$currentState lastKnown=$lastCallState")
+        com.macher.android.util.Logger.info("MainActivity", "[Poll] onResume, callState=$currentState lastKnown=$lastCallState")
         if (currentState != lastCallState) {
             handleTelephonyCallState(currentState, "")
         }
@@ -289,7 +289,7 @@ class MainActivity : ComponentActivity() {
     }
     
     /**
-     * Register TelephonyManager listener — the PRIMARY and MOST RELIABLE method on MIUI/Xiaomi.
+     * Register TelephonyManager listener, the PRIMARY and MOST RELIABLE method on MIUI/Xiaomi.
      * Unlike ACTION_PHONE_STATE_CHANGED broadcasts (which MIUI blocks), this direct API call
      * always delivers call state changes to the app.
      *
@@ -300,10 +300,10 @@ class MainActivity : ComponentActivity() {
     private fun registerTelephonyListener() {
         telephonyManager = getSystemService(TelephonyManager::class.java)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            // API 31+ — TelephonyCallback (modern, non-deprecated)
+            // API 31+: TelephonyCallback (modern, non-deprecated)
             val callback = object : TelephonyCallback(), TelephonyCallback.CallStateListener {
                 override fun onCallStateChanged(state: Int) {
-                    // TelephonyCallback doesn't provide phone number — resolved via CallLog
+                    // TelephonyCallback doesn't provide phone number, resolved via CallLog
                     handleTelephonyCallState(state, "")
                 }
             }
@@ -313,7 +313,7 @@ class MainActivity : ComponentActivity() {
             modernCallCallback = callback
             com.macher.android.util.Logger.info("MainActivity", "TelephonyCallback registered (API 31+)")
         } else {
-            // API < 31 — PhoneStateListener (deprecated but works)
+            // API < 31: PhoneStateListener (deprecated but works)
             val listener = object : PhoneStateListener() {
                 override fun onCallStateChanged(state: Int, phoneNumber: String?) {
                     handleTelephonyCallState(state, phoneNumber ?: "")
@@ -344,7 +344,7 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Unified call state handler — called from BOTH TelephonyListener AND broadcast receiver.
+     * Unified call state handler, called from BOTH TelephonyListener AND broadcast receiver.
      * Guards against double-triggering with [lastCallState] check.
      *
      * On API 31+, phoneNumber will be empty (TelephonyCallback doesn't provide it).
@@ -361,11 +361,11 @@ class MainActivity : ComponentActivity() {
         when (state) {
             TelephonyManager.CALL_STATE_RINGING -> {
                 com.macher.android.util.Logger.info("MainActivity",
-                    "[TelephonyListener] RINGING — caller known: ${cachedCallerNumber.isNotEmpty()}")
+                    "[TelephonyListener] RINGING, caller known: ${cachedCallerNumber.isNotEmpty()}")
             }
             TelephonyManager.CALL_STATE_OFFHOOK -> {
                 com.macher.android.util.Logger.info("MainActivity",
-                    "[TelephonyListener] OFFHOOK — starting monitoring")
+                    "[TelephonyListener] OFFHOOK, starting monitoring")
                 // Auto-arm if shield wasn't pressed by the user yet
                 if (!monitoringManager.isMonitoring.value) {
                     com.macher.android.util.Logger.info("MainActivity",
@@ -379,7 +379,7 @@ class MainActivity : ComponentActivity() {
             TelephonyManager.CALL_STATE_IDLE -> {
                 if (lastCallState != TelephonyManager.CALL_STATE_IDLE) {
                     com.macher.android.util.Logger.info("MainActivity",
-                        "[TelephonyListener] IDLE — call ended")
+                        "[TelephonyListener] IDLE, call ended")
                     cachedCallerNumber = ""
                     if (monitoringManager.isActiveCall.value) {
                         monitoringManager.stopCallMonitoring()
@@ -418,14 +418,14 @@ fun MacherApp(monitoringManager: MonitoringManager) {
     val evidence by monitoringManager.evidence.collectAsState()
     val audioLevel by monitoringManager.audioLevel.collectAsState()
     
-    // NEW: Collect detection state flows for multi-layer detection UI (Task 8.1)
+    // Collect detection state flows for multi-layer detection UI
     val detectionState by monitoringManager.detectionState.collectAsState()
     val riskBreakdown by monitoringManager.riskBreakdown.collectAsState()
     val scenarioProgress by monitoringManager.scenarioProgress.collectAsState()
     val detectionMode by monitoringManager.detectionMode.collectAsState()
     val isActiveCall by monitoringManager.isActiveCall.collectAsState()
     
-    // Task 12.2: TalkBack announcements for threat level and detection mode changes
+    // TalkBack announcements for threat level and detection mode changes
     AnnounceThreatLevel(threatLevel = threatLevel.name)
     AnnounceDetectionMode(detectionMode = detectionMode.name)
     
@@ -500,9 +500,7 @@ fun MacherApp(monitoringManager: MonitoringManager) {
     }
 }
 
-// ═══════════════════════════════════════════════════════════════
 // AMBIENT BACKGROUND - Floating gradient orbs
-// ═══════════════════════════════════════════════════════════════
 @Composable
 fun AmbientBackground() {
     val infiniteTransition = rememberInfiniteTransition(label = "ambient")
@@ -543,9 +541,7 @@ fun AmbientBackground() {
     }
 }
 
-// ═══════════════════════════════════════════════════════════════
 // SPLASH SCREEN - Premium animated entrance
-// ═══════════════════════════════════════════════════════════════
 @Composable
 fun SplashScreen() {
     val scale = remember { Animatable(0.3f) }
@@ -655,9 +651,7 @@ fun SplashScreen() {
     }
 }
 
-// ═══════════════════════════════════════════════════════════════
 // MAIN CONTENT - The hero screen
-// ═══════════════════════════════════════════════════════════════
 @Composable
 fun MainContent(
     isMonitoring: Boolean,
@@ -701,7 +695,7 @@ fun MainContent(
     ) {
         Spacer(modifier = Modifier.height(48.dp))
         
-        // ── Premium Hero Header ──
+        // Premium Hero Header
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(24.dp),
@@ -793,7 +787,7 @@ fun MainContent(
         
         Spacer(modifier = Modifier.height(24.dp))
         
-        // ── Detection Mode Indicator (Task 8.1) ──
+        // Detection Mode Indicator
         DetectionModeIndicator(
             mode = detectionMode,
             isActiveCall = isActiveCall,
@@ -802,7 +796,7 @@ fun MainContent(
         
         Spacer(modifier = Modifier.height(16.dp))
         
-        // ── Quick Demo Button (Task 15.1) ──
+        // Quick Demo Button
         if (detectionMode == DetectionMode.DEMO && !isMonitoring) {
             QuickDemoButton(
                 onQuickDemo = {
@@ -824,7 +818,7 @@ fun MainContent(
             Spacer(modifier = Modifier.height(16.dp))
         }
         
-        // ── Scenario Selector (Demo Mode Only) (Task 8.1) ──
+        // Scenario Selector (Demo Mode Only)
         if (detectionMode == DetectionMode.DEMO && !isMonitoring) {
             ScenarioSelectorCard(
                 scenarios = monitoringManager.getDemoScenarios(),
@@ -837,7 +831,7 @@ fun MainContent(
             Spacer(modifier = Modifier.height(16.dp))
         }
         
-        // ── Scenario Progress (When Scenario Selected) (Task 8.1) ──
+        // Scenario Progress (When Scenario Selected)
         if (scenarioProgress != null) {
             ScenarioProgressCard(
                 progress = scenarioProgress,
@@ -849,7 +843,7 @@ fun MainContent(
             Spacer(modifier = Modifier.height(16.dp))
         }
         
-        // ── Threat Level Ring ──
+        // Threat Level Ring
         ThreatIndicator(
             threatLevel = threatLevel,
             isMonitoring = isMonitoring,
@@ -861,14 +855,14 @@ fun MainContent(
         
         Spacer(modifier = Modifier.height(36.dp))
         
-        // ── Monitoring Button ──
+        // Monitoring Button
         AnimatedMonitoringButton(
             isMonitoring = isMonitoring,
             threatLevel = threatLevel,
             onClick = onMonitoringToggle
         )
 
-        // ── Audio Waveform (visible when monitoring) ──
+        // Audio Waveform (visible when monitoring)
         AnimatedVisibility(
             visible = isMonitoring,
             enter = expandVertically(animationSpec = spring(stiffness = Spring.StiffnessLow)) + fadeIn(),
@@ -885,7 +879,7 @@ fun MainContent(
         
         Spacer(modifier = Modifier.height(24.dp))
         
-        // ── Status Cards Grid ──
+        // Status Cards Grid
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -898,7 +892,7 @@ fun MainContent(
                     connectionState == ConnectionState.CONNECTED -> "⚡"
                     connectionState == ConnectionState.CONNECTING -> "◎"
                     connectionState == ConnectionState.DISCONNECTING -> "◎"
-                    // Armed: monitoring is ON but no active call yet — no WS open, not an error
+                    // Armed: monitoring is ON but no active call yet, no WS open, not an error
                     isMonitoring && !isActiveCall && connectionState == ConnectionState.DISCONNECTED -> "🛡"
                     connectionState == ConnectionState.ERROR && !monitoringManager.webSocketClient.isReconnecting.value -> "⚠"
                     connectionState == ConnectionState.ERROR -> "◌"  // spinning retry
@@ -910,9 +904,9 @@ fun MainContent(
                     connectionState == ConnectionState.CONNECTED -> "Connected"
                     connectionState == ConnectionState.CONNECTING -> "Connecting..."
                     connectionState == ConnectionState.DISCONNECTING -> "Closing..."
-                    // Armed: show "Armed" — backend will connect when a call arrives
+                    // Armed: show "Armed", backend will connect when a call arrives
                     isMonitoring && !isActiveCall && connectionState == ConnectionState.DISCONNECTED -> "Armed"
-                    // ERROR while retrying — show Connecting, not Cloud Offline
+                    // ERROR while retrying, show Connecting, not Cloud Offline
                     connectionState == ConnectionState.ERROR && monitoringManager.webSocketClient.isReconnecting.value -> "Connecting..."
                     connectionState == ConnectionState.ERROR -> "Cloud Offline"
                     else -> "Offline"
@@ -922,9 +916,9 @@ fun MainContent(
                     connectionState == ConnectionState.CONNECTED -> SafeGreen
                     connectionState == ConnectionState.CONNECTING -> CautionYellow
                     connectionState == ConnectionState.DISCONNECTING -> CautionYellow
-                    // Armed: neutral cyan — app is ready, not broken
+                    // Armed: neutral cyan, app is ready, not broken
                     isMonitoring && !isActiveCall && connectionState == ConnectionState.DISCONNECTED -> MacherElectricCyan
-                    // Retrying — yellow like connecting, not alarming red/warning
+                    // Retrying, yellow like connecting, not alarming red/warning
                     connectionState == ConnectionState.ERROR && monitoringManager.webSocketClient.isReconnecting.value -> CautionYellow
                     connectionState == ConnectionState.ERROR -> CautionYellow
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
@@ -951,7 +945,7 @@ fun MainContent(
         
         Spacer(modifier = Modifier.height(16.dp))
         
-        // ── Live Transcription ──
+        // Live Transcription
         AnimatedVisibility(
             visible = isMonitoring && transcription.isNotEmpty() && Config.Features.ENABLE_TRANSCRIPTION_DISPLAY,
             enter = expandVertically(animationSpec = spring(stiffness = Spring.StiffnessLow)) + fadeIn(),
@@ -985,7 +979,7 @@ fun MainContent(
             }
         }
         
-        // ── Risk Breakdown Card (Task 8.1) ──
+        // Risk Breakdown Card
         if (riskBreakdown != null) {
             Spacer(modifier = Modifier.height(16.dp))
             RiskBreakdownCard(
@@ -994,7 +988,7 @@ fun MainContent(
             )
         }
         
-        // ── Demo Mode Card ──
+        // Demo Mode Card
         if (Config.DEMO_MODE) {
             Spacer(modifier = Modifier.height(16.dp))
             GlassCard(modifier = Modifier.fillMaxWidth()) {
@@ -1029,7 +1023,7 @@ fun MainContent(
             }
         }
         
-        // ── Demo Threat Controls (only visible in demo mode) ──
+        // Demo Threat Controls (only visible in demo mode)
         AnimatedVisibility(
             visible = isMonitoring && detectionMode == DetectionMode.DEMO,
             enter = expandVertically(animationSpec = spring(stiffness = Spring.StiffnessLow)) + fadeIn(),
@@ -1074,7 +1068,7 @@ fun MainContent(
         
         Spacer(modifier = Modifier.height(24.dp))
         
-        // ── Privacy Footer ──
+        // Privacy Footer
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
@@ -1205,7 +1199,7 @@ fun ThreatIndicator(
                 )
         )
         
-        // Inner circle — theme-aware
+        // Inner circle, theme-aware
         Box(
             modifier = Modifier
                 .size(188.dp)
@@ -1272,9 +1266,7 @@ fun ThreatIndicator(
     }
 }
 
-// ═══════════════════════════════════════════════════════════════
 // RING NOTE - Small explanation inside the threat ring
-// ═══════════════════════════════════════════════════════════════
 @Composable
 private fun RingNote(text: String, color: Color) {
     Text(
@@ -1286,9 +1278,7 @@ private fun RingNote(text: String, color: Color) {
     )
 }
 
-// ═══════════════════════════════════════════════════════════════
 // HERO MINI STAT - Compact stat for hero header
-// ═══════════════════════════════════════════════════════════════
 @Composable
 private fun HeroMiniStat(
     value: String,
@@ -1311,7 +1301,6 @@ private fun HeroMiniStat(
     }
 }// ═══════════════════════════════════════════════════════════════
 // AUDIO WAVEFORM - Live visualiser driven by audioLevel float
-// ═══════════════════════════════════════════════════════════════
 @Composable
 fun AudioWaveform(
     audioLevel: Float,
@@ -1354,9 +1343,7 @@ fun AudioWaveform(
     }
 }
 
-// ═══════════════════════════════════════════════════════════════
 // MONITORING BUTTON - Gradient with press animation
-// ═══════════════════════════════════════════════════════════════
 @Composable
 fun AnimatedMonitoringButton(
     isMonitoring: Boolean,
@@ -1425,9 +1412,7 @@ fun AnimatedMonitoringButton(
     }
 }
 
-// ═══════════════════════════════════════════════════════════════
 // STATUS MINI CARD - Compact info display
-// ═══════════════════════════════════════════════════════════════
 @Composable
 fun StatusMiniCard(
     modifier: Modifier = Modifier,
@@ -1471,9 +1456,7 @@ fun StatusMiniCard(
     }
 }
 
-// ═══════════════════════════════════════════════════════════════
 // THREAT BUTTON - Compact colored pill
-// ═══════════════════════════════════════════════════════════════
 @Composable
 fun ThreatButton(
     modifier: Modifier = Modifier,
@@ -1511,9 +1494,7 @@ fun ThreatButton(
     }
 }
 
-// ═══════════════════════════════════════════════════════════════
 // GLASS CARD - Theme-aware frosted glass panel
-// ═══════════════════════════════════════════════════════════════
 @Composable
 fun GlassCard(
     modifier: Modifier = Modifier,
@@ -1544,9 +1525,7 @@ enum class ThreatLevel {
     DANGER
 }
 
-// ═══════════════════════════════════════════════════════════════
-// QUICK DEMO BUTTON - One-click demo for judges (Task 15.1)
-// ═══════════════════════════════════════════════════════════════
+// QUICK DEMO BUTTON - One-click demo for judges
 @Composable
 fun QuickDemoButton(
     onQuickDemo: () -> Unit,

@@ -1,12 +1,11 @@
 /**
  * Property-Based Tests: API Integration
- * Feature: real-time-audio-transcription
  * 
  * Properties:
- * - Property 25: API Request Acceptance
- * - Property 26: JSON Response Format
- * - Property 27: Session ID Correlation
- * - Property 29: Concurrent Session Support
+ * - API Request Acceptance
+ * - JSON Response Format
+ * - Session ID Correlation
+ * - Concurrent Session Support
  */
 
 import * as fc from 'fast-check';
@@ -23,13 +22,12 @@ import {
 
 describe('API Integration Properties', () => {
   /**
-   * Property 25: API Request Acceptance
-   * **Validates: Requirements 9.1**
+   * API Request Acceptance
    * 
    * For any properly formatted API request from the Audio Processor (with valid
    * session ID and audio chunk), the system should accept and process it.
    */
-  describe('Property 25: API Request Acceptance', () => {
+  describe('API Request Acceptance', () => {
     test('valid start transcription request should be accepted', () => {
       fc.assert(
         fc.property(
@@ -119,13 +117,12 @@ describe('API Integration Properties', () => {
   });
 
   /**
-   * Property 26: JSON Response Format
-   * **Validates: Requirements 9.3**
+   * JSON Response Format
    * 
    * For any transcription result returned to the Audio Processor, the response
    * should be valid JSON with the expected structure (segments array, full text, metadata).
    */
-  describe('Property 26: JSON Response Format', () => {
+  describe('JSON Response Format', () => {
     test('start transcription response should be valid JSON', () => {
       fc.assert(
         fc.property(
@@ -241,13 +238,12 @@ describe('API Integration Properties', () => {
   });
 
   /**
-   * Property 27: Session ID Correlation
-   * **Validates: Requirements 9.4**
+   * Session ID Correlation
    * 
    * For any request or response, it should include the session ID to enable
    * correlation between audio chunks and transcription results.
    */
-  describe('Property 27: Session ID Correlation', () => {
+  describe('Session ID Correlation', () => {
     test('all requests should include session ID', () => {
       fc.assert(
         fc.property(
@@ -351,13 +347,12 @@ describe('API Integration Properties', () => {
   });
 
   /**
-   * Property 29: Concurrent Session Support
-   * **Validates: Requirements 9.6**
+   * Concurrent Session Support
    * 
    * For any set of concurrent transcription sessions, each session should operate
    * independently without interference, maintaining separate state and connections.
    */
-  describe('Property 29: Concurrent Session Support', () => {
+  describe('Concurrent Session Support', () => {
     test('multiple sessions should have unique session IDs', () => {
       fc.assert(
         fc.property(

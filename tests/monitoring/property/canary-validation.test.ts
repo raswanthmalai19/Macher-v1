@@ -1,10 +1,7 @@
 /**
  * Property Tests: Canary Validation and Success Rate
- * Feature: monitoring-and-observability
- * Property 23: Canary Validation Completeness
- * Property 24: Canary Success Rate Calculation
- * 
- * Validates: Requirements 11.5, 11.6
+ * - Canary Validation Completeness
+ * - Canary Success Rate Calculation
  */
 
 import fc from 'fast-check';
@@ -13,7 +10,7 @@ import {
   CanaryExecutionResult,
 } from '../../../lib/monitoring/canary-success-tracker';
 
-describe('Property 23: Canary Validation Completeness', () => {
+describe('Canary Validation Completeness', () => {
   it('should validate all required fields in canary execution', () => {
     fc.assert(
       fc.property(
@@ -66,7 +63,7 @@ describe('Property 23: Canary Validation Completeness', () => {
   });
 });
 
-describe('Property 24: Canary Success Rate Calculation', () => {
+describe('Canary Success Rate Calculation', () => {
   const tracker = new CanarySuccessTracker();
 
   it('should calculate success rate correctly for any execution history', () => {

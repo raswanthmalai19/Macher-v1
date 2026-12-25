@@ -16,8 +16,8 @@ import androidx.compose.ui.platform.LocalView
  * Provides voice announcements for critical events like threat level changes,
  * ensuring hearing-impaired and visually-impaired users can use MACHER.
  * 
- * Task 12.2: Implement TalkBack announcements for threat changes
- * Requirement 18.4: Announce risk level changes via TalkBack
+ * - Implement TalkBack announcements for threat changes
+ * - Announce risk level changes via TalkBack
  * 
  * @param context Android context for accessing accessibility services
  */

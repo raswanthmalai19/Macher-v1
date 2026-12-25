@@ -1,7 +1,5 @@
 /**
  * Property-Based Tests for Migration Manager
- * 
- * Requirements: 14.2, 14.3
  */
 
 import * as fc from 'fast-check';
@@ -22,10 +20,9 @@ const run = execSync as unknown as jest.Mock;
 
 describe('Migration Manager Property Tests', () => {
   /**
-   * Property 61: Migration execution ordering
-   * Validates: Requirements 14.2
+   * Migration execution ordering
    */
-  test('Property 61: pending migrations should be the newer ones, in version order', async () => {
+  test('Pending migrations should be the newer ones, in version order', async () => {
     await fc.assert(
       fc.asyncProperty(
         fc.uniqueArray(fc.integer({ min: 1, max: 100 }), { minLength: 1, maxLength: 10 }),
@@ -52,10 +49,9 @@ describe('Migration Manager Property Tests', () => {
   });
 
   /**
-   * Property 62: Migration failure safety
-   * Validates: Requirements 14.3
+   * Migration failure safety
    */
-  test('Property 62: a failed migration should be reported with its reason, never as a success', async () => {
+  test('A failed migration should be reported with its reason, never as a success', async () => {
     await fc.assert(
       fc.asyncProperty(fc.string({ minLength: 1 }), async (reason) => {
         run.mockImplementation(() => {

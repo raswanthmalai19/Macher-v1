@@ -1,16 +1,14 @@
 import * as fc from 'fast-check';
 
 /**
- * Property 9: Fraud Detection Notification
+ * Fraud Detection Notification
  * 
  * For any audio processing result where fraudDetected=true, 
  * the Audio_Processor SHALL publish a fraud alert message to the 
  * Family_Loop_Notifier SNS topic.
- * 
- * Validates: Requirements 9.2
  */
 
-describe('Property 9: Fraud Detection Notification', () => {
+describe('Fraud Detection Notification', () => {
   // Mock SNS client
   const mockSnsPublish = jest.fn();
   
@@ -19,7 +17,7 @@ describe('Property 9: Fraud Detection Notification', () => {
     mockSnsPublish.mockResolvedValue({ MessageId: 'test-message-id' });
   });
 
-  test('Property 9: Any fraud detection SHALL trigger SNS notification', () => {
+  test('Any fraud detection SHALL trigger SNS notification', () => {
     fc.assert(
       fc.property(
         // Generate random audio processing results with fraud detected
@@ -80,7 +78,7 @@ describe('Property 9: Fraud Detection Notification', () => {
     );
   });
 
-  test('Property 9: Non-fraud results SHALL NOT trigger SNS notification', () => {
+  test('Non-fraud results SHALL NOT trigger SNS notification', () => {
     fc.assert(
       fc.property(
         // Generate random audio processing results WITHOUT fraud
@@ -116,7 +114,7 @@ describe('Property 9: Fraud Detection Notification', () => {
     );
   });
 
-  test('Property 9: Notification SHALL be published exactly once per fraud detection', () => {
+  test('Notification SHALL be published exactly once per fraud detection', () => {
     fc.assert(
       fc.property(
         fc.record({

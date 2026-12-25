@@ -1,10 +1,7 @@
 /**
  * Property Test: X-Ray Trace Metadata
  * 
- * Feature: monitoring-and-observability
- * Property 8: X-Ray Trace Metadata
- * 
- * Validates: Requirements 4.5, 4.7
+ * X-Ray Trace Metadata
  * 
  * For any X-Ray trace segment, it should contain metadata including request
  * parameters (for API Gateway), response codes, and error information (when
@@ -513,7 +510,7 @@ const traceWithMetadataArbitrary = fc.record({
 });
 
 describe('Property Test: X-Ray Trace Metadata', () => {
-  test('Property 8: For any X-Ray segment, it contains appropriate metadata based on service type', () => {
+  test('For any X-Ray segment, it contains appropriate metadata based on service type', () => {
     fc.assert(
       fc.property(
         segmentWithMetadataArbitrary,
@@ -563,7 +560,7 @@ describe('Property Test: X-Ray Trace Metadata', () => {
     );
   });
 
-  test('Property 8: For any trace, all segments have valid metadata', () => {
+  test('For any trace, all segments have valid metadata', () => {
     fc.assert(
       fc.property(
         traceWithMetadataArbitrary,
@@ -579,7 +576,7 @@ describe('Property Test: X-Ray Trace Metadata', () => {
     );
   });
 
-  test('Property 8 (API Gateway): API Gateway segments contain HTTP request parameters', () => {
+  test('API Gateway segments contain HTTP request parameters', () => {
     fc.assert(
       fc.property(
         fc.record({
@@ -607,7 +604,7 @@ describe('Property Test: X-Ray Trace Metadata', () => {
     );
   });
 
-  test('Property 8 (Response Codes): All segments contain response status codes', () => {
+  test('All segments contain response status codes', () => {
     fc.assert(
       fc.property(
         fc.constantFrom(...Object.values(ServiceType)),
@@ -630,7 +627,7 @@ describe('Property Test: X-Ray Trace Metadata', () => {
     );
   });
 
-  test('Property 8 (Errors): Error segments contain error details and stack traces', () => {
+  test('Error segments contain error details and stack traces', () => {
     fc.assert(
       fc.property(
         fc.constantFrom(...Object.values(ServiceType)),
@@ -663,7 +660,7 @@ describe('Property Test: X-Ray Trace Metadata', () => {
     );
   });
 
-  test('Property 8 (Edge Case): Segments without errors do not have error metadata', () => {
+  test('Segments without errors do not have error metadata', () => {
     fc.assert(
       fc.property(
         fc.constantFrom(...Object.values(ServiceType)),
@@ -686,7 +683,7 @@ describe('Property Test: X-Ray Trace Metadata', () => {
     );
   });
 
-  test('Property 8 (Edge Case): HTTP status codes are within valid range', () => {
+  test('HTTP status codes are within valid range', () => {
     fc.assert(
       fc.property(
         segmentWithMetadataArbitrary,
@@ -704,7 +701,7 @@ describe('Property Test: X-Ray Trace Metadata', () => {
     );
   });
 
-  test('Property 8 (Real-world scenario): Audio processing request has complete metadata', () => {
+  test('Audio processing request has complete metadata', () => {
     // Typical audio processing flow with metadata
     const apiGatewaySegment = createSegmentWithMetadata(
       ServiceType.APIGateway,
@@ -760,7 +757,7 @@ describe('Property Test: X-Ray Trace Metadata', () => {
     expect(bedrockSegment.aws?.operation).toBe('InvokeModel');
   });
 
-  test('Property 8 (Real-world scenario): Error in Lambda function has complete error metadata', () => {
+  test('Error in Lambda function has complete error metadata', () => {
     const errorSegment = createSegmentWithMetadata(
       ServiceType.Lambda,
       Date.now(),
@@ -779,7 +776,7 @@ describe('Property Test: X-Ray Trace Metadata', () => {
     expect(errorSegment.http?.response?.status).toBe(500);
   });
 
-  test('Property 8 (Real-world scenario): DynamoDB throttling error has proper metadata', () => {
+  test('DynamoDB throttling error has proper metadata', () => {
     const throttleSegment = createSegmentWithMetadata(
       ServiceType.DynamoDB,
       Date.now(),
@@ -797,7 +794,7 @@ describe('Property Test: X-Ray Trace Metadata', () => {
     expect(throttleSegment.http?.response?.status).toBe(400);
   });
 
-  test('Property 8 (Real-world scenario): WebSocket connection has API Gateway metadata', () => {
+  test('WebSocket connection has API Gateway metadata', () => {
     const connectSegment = createSegmentWithMetadata(
       ServiceType.APIGateway,
       Date.now(),
@@ -815,7 +812,7 @@ describe('Property Test: X-Ray Trace Metadata', () => {
     expect(connectSegment.http?.response?.status).toBe(200);
   });
 
-  test('Property 8 (Validation): AWS request IDs are present and non-empty', () => {
+  test('AWS request IDs are present and non-empty', () => {
     fc.assert(
       fc.property(
         fc.constantFrom(
@@ -841,7 +838,7 @@ describe('Property Test: X-Ray Trace Metadata', () => {
     );
   });
 
-  test('Property 8 (Validation): AWS regions are valid', () => {
+  test('AWS regions are valid', () => {
     fc.assert(
       fc.property(
         fc.constantFrom(
@@ -865,7 +862,7 @@ describe('Property Test: X-Ray Trace Metadata', () => {
     );
   });
 
-  test('Property 8 (Invariant): Error segments always have 4xx or 5xx status codes', () => {
+  test('Error segments always have 4xx or 5xx status codes', () => {
     fc.assert(
       fc.property(
         fc.constantFrom(...Object.values(ServiceType)),
@@ -888,7 +885,7 @@ describe('Property Test: X-Ray Trace Metadata', () => {
     );
   });
 
-  test('Property 8 (Invariant): Non-error segments have 2xx or 3xx status codes', () => {
+  test('Non-error segments have 2xx or 3xx status codes', () => {
     fc.assert(
       fc.property(
         fc.constantFrom(...Object.values(ServiceType)),
@@ -911,7 +908,7 @@ describe('Property Test: X-Ray Trace Metadata', () => {
     );
   });
 
-  test('Property 8 (Negative case): Missing HTTP metadata is detected for API Gateway', () => {
+  test('Missing HTTP metadata is detected for API Gateway', () => {
     const segment = createSegmentWithMetadata(
       ServiceType.APIGateway,
       Date.now(),
@@ -927,7 +924,7 @@ describe('Property Test: X-Ray Trace Metadata', () => {
     expect(result.errors.some(e => e.includes('missing http metadata'))).toBe(true);
   });
 
-  test('Property 8 (Negative case): Missing AWS metadata is detected for AWS services', () => {
+  test('Missing AWS metadata is detected for AWS services', () => {
     const segment = createSegmentWithMetadata(
       ServiceType.Lambda,
       Date.now(),
@@ -943,7 +940,7 @@ describe('Property Test: X-Ray Trace Metadata', () => {
     expect(result.errors.some(e => e.includes('missing aws metadata'))).toBe(true);
   });
 
-  test('Property 8 (Negative case): Missing error details are detected for error segments', () => {
+  test('Missing error details are detected for error segments', () => {
     const segment = createSegmentWithMetadata(
       ServiceType.Lambda,
       Date.now(),
@@ -960,7 +957,7 @@ describe('Property Test: X-Ray Trace Metadata', () => {
     expect(result.errors.some(e => e.includes('missing cause information'))).toBe(true);
   });
 
-  test('Property 8 (Negative case): Empty stack trace is detected', () => {
+  test('Empty stack trace is detected', () => {
     const segment = createSegmentWithMetadata(
       ServiceType.Lambda,
       Date.now(),

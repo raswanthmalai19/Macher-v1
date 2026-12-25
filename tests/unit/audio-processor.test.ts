@@ -1,8 +1,7 @@
 /**
  * Unit tests for Audio Processor Lambda function
  * 
- * Task 5.1: Create audio message handler and validation
- * Requirements 2.2, 2.5, 10.1, 10.2, 12.6
+ * Create audio message handler and validation
  * 
  * Tests the Audio Processor Lambda to ensure it properly:
  * - Parses WebSocket audio message (action, callSessionId, timestamp, audioData, sequenceNumber)
@@ -163,8 +162,8 @@ describe('Audio Processor Lambda', () => {
     });
   });
 
-  describe('Task 5.1: Audio Message Parsing and Validation', () => {
-    describe('Message Format Validation (Requirement 12.6)', () => {
+  describe('Audio Message Parsing and Validation', () => {
+    describe('Message Format Validation', () => {
       it('should successfully parse valid audio message', async () => {
         const validMessage = createValidAudioMessage();
         const event = createAudioEvent('test-connection-123', validMessage);
@@ -374,7 +373,7 @@ describe('Audio Processor Lambda', () => {
       });
     });
 
-    describe('Base64 Audio Decoding (Requirements 2.2, 2.5)', () => {
+    describe('Base64 Audio Decoding', () => {
       it('should successfully decode valid Base64 audio data', async () => {
         const validMessage = createValidAudioMessage();
         const event = createAudioEvent('test-connection-123', validMessage);
@@ -426,7 +425,7 @@ describe('Audio Processor Lambda', () => {
       });
     });
 
-    describe('Audio Format Validation (Requirements 2.2, 2.5)', () => {
+    describe('Audio Format Validation', () => {
       it('should accept valid PCM 16kHz 16-bit mono audio (0.5 seconds)', async () => {
         const validMessage = createValidAudioMessage();
         // 16kHz * 2 bytes * 1 channel * 0.5 seconds = 16000 bytes
@@ -494,7 +493,7 @@ describe('Audio Processor Lambda', () => {
       });
     });
 
-    describe('Structured Logging (Requirements 10.1, 10.2)', () => {
+    describe('Structured Logging', () => {
       it('should log audio receipt with all required fields', async () => {
         const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
         

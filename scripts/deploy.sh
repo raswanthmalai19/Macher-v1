@@ -69,8 +69,8 @@ if ! aws sts get-caller-identity &> /dev/null; then
 fi
 
 ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
-echo -e "${GREEN}✓ AWS Account: $ACCOUNT_ID${NC}"
-echo -e "${GREEN}✓ Prerequisites validated${NC}"
+echo -e "${GREEN}AWS Account: $ACCOUNT_ID${NC}"
+echo -e "${GREEN}Prerequisites validated${NC}"
 echo ""
 
 # Install dependencies
@@ -84,7 +84,7 @@ fi
 # Install Lambda dependencies (required for CDK Code.fromAsset bundling)
 echo -e "${YELLOW}Installing Lambda dependencies...${NC}"
 (cd lambda/audio-processor && npm install --production)
-echo -e "${GREEN}✓ Dependencies ready${NC}"
+echo -e "${GREEN}Dependencies ready${NC}"
 echo ""
 
 # Run tests (unless skipped)
@@ -94,31 +94,31 @@ if [ "$SKIP_TESTS" != "true" ]; then
     # Run unit tests
     echo "  Running unit tests..."
     npm run test:unit -- --silent || {
-        echo -e "${RED}✗ Unit tests failed${NC}"
+        echo -e "${RED}Unit tests failed${NC}"
         exit 1
     }
     
     # Run property tests
     echo "  Running property tests..."
     npm run test:properties -- --silent || {
-        echo -e "${RED}✗ Property tests failed${NC}"
+        echo -e "${RED}Property tests failed${NC}"
         exit 1
     }
     
-    echo -e "${GREEN}✓ All tests passed${NC}"
+    echo -e "${GREEN}All tests passed${NC}"
     echo ""
 else
-    echo -e "${YELLOW}⚠️  Skipping tests (SKIP_TESTS=true)${NC}"
+    echo -e "${YELLOW}Skipping tests (SKIP_TESTS=true)${NC}"
     echo ""
 fi
 
 # Build TypeScript
 echo -e "${YELLOW}Building TypeScript...${NC}"
 npm run build || {
-    echo -e "${RED}✗ Build failed${NC}"
+    echo -e "${RED}Build failed${NC}"
     exit 1
 }
-echo -e "${GREEN}✓ Build successful${NC}"
+echo -e "${GREEN}Build successful${NC}"
 echo ""
 
 # Bootstrap CDK (if needed)
@@ -126,7 +126,7 @@ echo -e "${YELLOW}Checking CDK bootstrap...${NC}"
 if ! aws cloudformation describe-stacks --stack-name CDKToolkit --region "$REGION" &> /dev/null; then
     echo "  Bootstrapping CDK..."
     cdk bootstrap aws://$ACCOUNT_ID/$REGION
-    echo -e "${GREEN}✓ CDK bootstrapped${NC}"
+    echo -e "${GREEN}CDK bootstrapped${NC}"
 else
     echo "  CDK already bootstrapped"
 fi
@@ -135,10 +135,10 @@ echo ""
 # Synthesize CloudFormation template
 echo -e "${YELLOW}Synthesizing CloudFormation template...${NC}"
 cdk synth -c environment="$ENVIRONMENT" > /dev/null || {
-    echo -e "${RED}✗ Synthesis failed${NC}"
+    echo -e "${RED}Synthesis failed${NC}"
     exit 1
 }
-echo -e "${GREEN}✓ Template synthesized${NC}"
+echo -e "${GREEN}Template synthesized${NC}"
 echo ""
 
 # Show diff
@@ -160,7 +160,7 @@ fi
 
 # Confirm deployment for production
 if [ "$ENVIRONMENT" = "production" ] && [ "$AUTO_APPROVE" != "true" ]; then
-    echo -e "${RED}⚠️  WARNING: You are about to deploy to PRODUCTION${NC}"
+    echo -e "${RED}WARNING: You are about to deploy to PRODUCTION${NC}"
     echo ""
     read -p "Are you sure you want to continue? (yes/no) " -r
     echo
@@ -181,7 +181,7 @@ fi
 
 cdk deploy $DEPLOY_ARGS || {
     echo ""
-    echo -e "${RED}✗ Deployment failed${NC}"
+    echo -e "${RED}Deployment failed${NC}"
     echo ""
     echo "Troubleshooting tips:"
     echo "  • Check CloudFormation console for detailed error messages"
@@ -192,7 +192,7 @@ cdk deploy $DEPLOY_ARGS || {
 }
 
 echo ""
-echo -e "${GREEN}✓ Deployment successful!${NC}"
+echo -e "${GREEN}Deployment successful!${NC}"
 echo ""
 
 # Display stack outputs
@@ -216,4 +216,3 @@ echo "  3. Test WebSocket connectivity:"
 echo "  4. Monitor the deployment:"
     echo "     aws cloudformation describe-stack-events --stack-name MACHER-$ENVIRONMENT"
 echo ""
-echo -e "${BLUE}Happy coding! 🚀${NC}"

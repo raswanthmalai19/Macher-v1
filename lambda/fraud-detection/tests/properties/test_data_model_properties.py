@@ -65,19 +65,16 @@ def analysis_result_strategy(draw):
     )
 
 
-# Property 3: Fraud Score Range Validity
-# **Validates: Requirements 4.1, 5.1**
+# Fraud Score Range Validity
 
 @pytest.mark.property
 @given(analysis_result_strategy())
-def test_property_3_fraud_score_range_validity(analysis_result):
+def test_fraud_score_range_validity(analysis_result):
     """
-    Property 3: Fraud Score Range Validity
+    Fraud Score Range Validity
     
     For any transcript segment analysis, the fraud score should be between 0 and 100 
     (inclusive), and a valid threat level (Safe, Caution, or Danger) should be assigned.
-    
-    **Validates: Requirements 4.1, 5.1**
     """
     # Verify fraud score is within valid range
     assert 0 <= analysis_result.fraud_score <= 100, \
@@ -97,14 +94,12 @@ def test_property_3_fraud_score_range_validity(analysis_result):
     fraud_score=st.integers(min_value=0, max_value=100),
     confidence_score=st.integers(min_value=0, max_value=100)
 )
-def test_property_3_fraud_score_range_validity_with_arbitrary_scores(fraud_score, confidence_score):
+def test_fraud_score_range_validity_with_arbitrary_scores(fraud_score, confidence_score):
     """
-    Property 3: Fraud Score Range Validity (Alternative formulation)
+    Fraud Score Range Validity (Alternative formulation)
     
     For any fraud score and confidence score in the valid range [0, 100], 
     creating an AnalysisResult should succeed and maintain valid values.
-    
-    **Validates: Requirements 4.1, 5.1**
     """
     # Determine correct threat level based on fraud score
     if fraud_score <= 30:
@@ -137,14 +132,12 @@ def test_property_3_fraud_score_range_validity_with_arbitrary_scores(fraud_score
 
 @pytest.mark.property
 @given(analysis_result_strategy())
-def test_property_3_serialization_preserves_validity(analysis_result):
+def test_serialization_preserves_validity(analysis_result):
     """
-    Property 3: Fraud Score Range Validity (Serialization invariant)
+    Fraud Score Range Validity (Serialization invariant)
     
     For any valid AnalysisResult, serializing to dict and back should preserve
     the fraud score range validity and threat level validity.
-    
-    **Validates: Requirements 4.1, 5.1**
     """
     # Serialize to dictionary
     result_dict = analysis_result.to_dict()
@@ -162,21 +155,18 @@ def test_property_3_serialization_preserves_validity(analysis_result):
     assert result_dict["threat_level"] == analysis_result.threat_level.value
 
 
-# Property 4: Threat Level Mapping Correctness
-# **Validates: Requirements 5.2, 5.3, 5.4**
+# Threat Level Mapping Correctness
 
 @pytest.mark.property
 @given(fraud_score=st.integers(min_value=0, max_value=100))
-def test_property_4_threat_level_mapping_correctness(fraud_score):
+def test_threat_level_mapping_correctness(fraud_score):
     """
-    Property 4: Threat Level Mapping Correctness
+    Threat Level Mapping Correctness
     
     For any fraud score, the threat level should be correctly mapped:
     - Safe for scores 0-30
     - Caution for scores 31-60
     - Danger for scores 61-100
-    
-    **Validates: Requirements 5.2, 5.3, 5.4**
     """
     # Determine expected threat level based on requirements
     if fraud_score <= 30:
@@ -205,13 +195,11 @@ def test_property_4_threat_level_mapping_correctness(fraud_score):
 
 @pytest.mark.property
 @given(fraud_score=st.integers(min_value=0, max_value=30))
-def test_property_4_safe_range_mapping(fraud_score):
+def test_safe_range_mapping(fraud_score):
     """
-    Property 4: Threat Level Mapping Correctness (Safe range)
+    Threat Level Mapping Correctness (Safe range)
     
     For any fraud score in the range [0, 30], the threat level must be Safe.
-    
-    **Validates: Requirements 5.2**
     """
     result = AnalysisResult(
         call_id="test-call",
@@ -229,13 +217,11 @@ def test_property_4_safe_range_mapping(fraud_score):
 
 @pytest.mark.property
 @given(fraud_score=st.integers(min_value=31, max_value=60))
-def test_property_4_caution_range_mapping(fraud_score):
+def test_caution_range_mapping(fraud_score):
     """
-    Property 4: Threat Level Mapping Correctness (Caution range)
+    Threat Level Mapping Correctness (Caution range)
     
     For any fraud score in the range [31, 60], the threat level must be Caution.
-    
-    **Validates: Requirements 5.3**
     """
     result = AnalysisResult(
         call_id="test-call",
@@ -253,13 +239,11 @@ def test_property_4_caution_range_mapping(fraud_score):
 
 @pytest.mark.property
 @given(fraud_score=st.integers(min_value=61, max_value=100))
-def test_property_4_danger_range_mapping(fraud_score):
+def test_danger_range_mapping(fraud_score):
     """
-    Property 4: Threat Level Mapping Correctness (Danger range)
+    Threat Level Mapping Correctness (Danger range)
     
     For any fraud score in the range [61, 100], the threat level must be Danger.
-    
-    **Validates: Requirements 5.4**
     """
     result = AnalysisResult(
         call_id="test-call",
@@ -277,14 +261,12 @@ def test_property_4_danger_range_mapping(fraud_score):
 
 @pytest.mark.property
 @given(fraud_score=st.integers(min_value=0, max_value=100))
-def test_property_4_boundary_conditions(fraud_score):
+def test_boundary_conditions(fraud_score):
     """
-    Property 4: Threat Level Mapping Correctness (Boundary verification)
+    Threat Level Mapping Correctness (Boundary verification)
     
     Verify that boundary values (0, 30, 31, 60, 61, 100) are correctly mapped
     and that the mapping is consistent across all values.
-    
-    **Validates: Requirements 5.2, 5.3, 5.4**
     """
     # Calculate expected threat level using the same logic as the system
     if fraud_score <= 30:

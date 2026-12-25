@@ -1,7 +1,7 @@
 /**
  * Unit tests for transcription error handling with retry logic
  * 
- * Requirements 3.5, 8.1, 8.4: Test retry with exponential backoff
+ * Test retry with exponential backoff
  * 
  * These tests verify:
  * - Retry up to 3 times with exponential backoff (1s, 2s, 4s)
@@ -13,7 +13,7 @@
 describe('Transcription Error Handling with Retry', () => {
   describe('Exponential Backoff Delays', () => {
     it('should use correct backoff delays: 1s, 2s, 4s', () => {
-      // Requirements 8.1: Verify exponential backoff delays
+      // Verify exponential backoff delays
       const backoffDelays = [1000, 2000, 4000];
       
       expect(backoffDelays[0]).toBe(1000); // First retry: 1 second
@@ -22,7 +22,7 @@ describe('Transcription Error Handling with Retry', () => {
     });
 
     it('should have exactly 3 retry attempts', () => {
-      // Requirements 8.1: Verify maximum retry count
+      // Verify maximum retry count
       const maxRetries = 3;
       
       expect(maxRetries).toBe(3);
@@ -31,7 +31,7 @@ describe('Transcription Error Handling with Retry', () => {
 
   describe('Retry Logic Flow', () => {
     it('should attempt operation up to 4 times total (1 initial + 3 retries)', () => {
-      // Requirements 8.1: Verify total attempt count
+      // Verify total attempt count
       const maxRetries = 3;
       const totalAttempts = maxRetries + 1; // Initial attempt + retries
       
@@ -39,7 +39,7 @@ describe('Transcription Error Handling with Retry', () => {
     });
 
     it('should log retry count with each attempt', () => {
-      // Requirements 8.4: Verify retry count is logged
+      // Verify retry count is logged
       const retryAttempts = [0, 1, 2, 3];
       
       retryAttempts.forEach((retryCount) => {
@@ -51,7 +51,7 @@ describe('Transcription Error Handling with Retry', () => {
 
   describe('Error Context Logging', () => {
     it('should include required context fields in error logs', () => {
-      // Requirements 8.4: Verify error logging includes context
+      // Verify error logging includes context
       const errorContext = {
         callSessionId: 'test-session-123',
         sequenceNumber: 42,
@@ -68,7 +68,7 @@ describe('Transcription Error Handling with Retry', () => {
     });
 
     it('should log WARN level for retryable errors', () => {
-      // Requirements 8.4: Verify log level for retryable errors
+      // Verify log level for retryable errors
       const retryCount = 1;
       const maxRetries = 3;
       const logLevel = retryCount < maxRetries ? 'WARN' : 'ERROR';
@@ -77,7 +77,7 @@ describe('Transcription Error Handling with Retry', () => {
     });
 
     it('should log ERROR level when all retries exhausted', () => {
-      // Requirements 8.4: Verify log level when retries exhausted
+      // Verify log level when retries exhausted
       const retryCount = 3;
       const maxRetries = 3;
       const logLevel = retryCount < maxRetries ? 'WARN' : 'ERROR';
@@ -88,7 +88,7 @@ describe('Transcription Error Handling with Retry', () => {
 
   describe('Continuation After Error', () => {
     it('should continue processing subsequent audio chunks after error', () => {
-      // Requirements 3.5: Verify processing continues after error
+      // Verify processing continues after error
       // This is verified by the handler catching the error and continuing
       const shouldContinue = true;
       
@@ -96,7 +96,7 @@ describe('Transcription Error Handling with Retry', () => {
     });
 
     it('should return CAUTION response when all retries fail', () => {
-      // Requirements 8.1: Verify CAUTION response on failure
+      // Verify CAUTION response on failure
       const allRetriesFailed = true;
       const expectedResponse = 'CAUTION';
       
@@ -108,7 +108,7 @@ describe('Transcription Error Handling with Retry', () => {
 
   describe('Timing Verification', () => {
     it('should wait specified delay before each retry', async () => {
-      // Requirements 8.1: Verify delays are applied
+      // Verify delays are applied
       const delays = [1000, 2000, 4000];
       const startTime = Date.now();
       
@@ -125,7 +125,7 @@ describe('Transcription Error Handling with Retry', () => {
     });
 
     it('should track total duration across all retries', () => {
-      // Requirements 8.4: Verify total duration is logged
+      // Verify total duration is logged
       const totalDuration = 1000 + 2000 + 4000; // Sum of all delays
       
       expect(totalDuration).toBe(7000); // 7 seconds total

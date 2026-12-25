@@ -1,6 +1,5 @@
 /**
  * Integration Test for CD Workflow
- * Requirements: 2.2, 4.2, 4.3, 7.1, 15.1, 15.2, 15.3, 15.4
  */
 
 describe('CD Workflow Integration Test', () => {

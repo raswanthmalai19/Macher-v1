@@ -6,9 +6,7 @@
  * - Throttling and retry behavior with exponential backoff
  * - Error handling and recovery
  * 
- * Feature: monitoring-and-observability
  * Task: 3.4 Write unit tests for batching and error handling
- * Validates: Requirements 1.6
  */
 
 import { MetricPublisher } from '../../lib/monitoring/metric-publisher';

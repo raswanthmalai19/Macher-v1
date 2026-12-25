@@ -26,9 +26,7 @@ import com.macher.android.ui.theme.*
  * Canonical MACHER-themed UI building blocks used across multiple screens.
  */
 
-// ═══════════════════════════════════════════════════════════════
-// SETTINGS SECTION CARD — Groups related settings with icon header
-// ═══════════════════════════════════════════════════════════════
+// SETTINGS SECTION CARD: Groups related settings with icon header
 @Composable
 fun MSettingsSection(
     title: String,
@@ -78,9 +76,7 @@ fun MSettingsSection(
     }
 }
 
-// ═══════════════════════════════════════════════════════════════
-// SETTINGS TOGGLE ROW — Toggle with title, description, and switch
-// ═══════════════════════════════════════════════════════════════
+// SETTINGS TOGGLE ROW: Toggle with title, description, and switch
 @Composable
 fun MSettingsToggle(
     title: String,
@@ -123,9 +119,7 @@ fun MSettingsToggle(
     }
 }
 
-// ═══════════════════════════════════════════════════════════════
-// SETTINGS BUTTON ROW — Action button with icon, title, description
-// ═══════════════════════════════════════════════════════════════
+// SETTINGS BUTTON ROW: Action button with icon, title, description
 @Composable
 fun MSettingsButton(
     title: String,
@@ -191,9 +185,7 @@ fun MSettingsButton(
     }
 }
 
-// ═══════════════════════════════════════════════════════════════
-// INFO ROW — Simple key/value pair row
-// ═══════════════════════════════════════════════════════════════
+// INFO ROW: Simple key/value pair row
 @Composable
 fun MInfoRow(
     label: String,
@@ -219,9 +211,7 @@ fun MInfoRow(
     }
 }
 
-// ═══════════════════════════════════════════════════════════════
-// EMPTY STATE — Centered icon + message for empty lists
-// ═══════════════════════════════════════════════════════════════
+// EMPTY STATE: Centered icon + message for empty lists
 @Composable
 fun MEmptyState(
     icon: ImageVector = Icons.Default.Inbox,
@@ -280,9 +270,7 @@ fun MEmptyState(
     }
 }
 
-// ═══════════════════════════════════════════════════════════════
-// GLASS CARD — Standard MACHER glassmorphism card container
-// ═══════════════════════════════════════════════════════════════
+// GLASS CARD: Standard MACHER glassmorphism card container
 @Composable
 fun MGlassCard(
     modifier: Modifier = Modifier,

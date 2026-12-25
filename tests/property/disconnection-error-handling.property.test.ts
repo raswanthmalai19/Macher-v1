@@ -4,7 +4,6 @@ import { ApiGatewayManagementApiClient, PostToConnectionCommand, GoneException }
 import { mockClient } from 'aws-sdk-client-mock';
 
 /**
- * Feature: competition-mvp-backend, Property 15: Disconnection Error Handling
  * 
  * For any fraud analysis result, if the WebSocket connection is disconnected, the Audio_Processor
  * should log the error and discard the results without crashing or retrying indefinitely.
@@ -15,10 +14,8 @@ import { mockClient } from 'aws-sdk-client-mock';
  * 3. System continues processing (no crash)
  * 4. Appropriate warning logs are generated
  * 5. No data loss for other active connections
- * 
- * Validates: Requirements 5.3
  */
-describe('Property 15: Disconnection Error Handling', () => {
+describe('Disconnection Error Handling', () => {
   let apiGatewayMock: any;
 
   beforeEach(() => {

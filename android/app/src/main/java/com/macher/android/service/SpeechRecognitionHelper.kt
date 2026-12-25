@@ -114,18 +114,18 @@ class SpeechRecognitionHelper(private val context: Context) {
             when (error) {
                 SpeechRecognizer.ERROR_NO_MATCH,
                 SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> {
-                    // Normal during silence — restart quickly
+                    // Normal during silence, restart quickly
                     Logger.debug("SpeechHelper", "No speech detected, restarting...")
                     scheduleRestart()
                 }
                 SpeechRecognizer.ERROR_AUDIO -> {
-                    // Mic locked by telephony — avoid 500ms busy loop, retry after 5s
-                    Logger.warn("SpeechHelper", "Mic unavailable (ERROR_AUDIO) — retry in 5s")
+                    // Mic locked by telephony, avoid 500ms busy loop, retry after 5s
+                    Logger.warn("SpeechHelper", "Mic unavailable (ERROR_AUDIO), retry in 5s")
                     if (running) mainHandler.postDelayed({ startInternal() }, 5000L)
                 }
                 SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> {
-                    // Recognizer busy — wait a bit longer
-                    Logger.warn("SpeechHelper", "Recognizer busy — retry in 2s")
+                    // Recognizer busy, wait a bit longer
+                    Logger.warn("SpeechHelper", "Recognizer busy, retry in 2s")
                     if (running) mainHandler.postDelayed({ startInternal() }, 2000L)
                 }
                 else -> {

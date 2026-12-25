@@ -85,7 +85,7 @@ const EVENT_BUS_NAME = process.env.EVENT_BUS_NAME;
 const ENVIRONMENT = process.env.ENVIRONMENT || 'dev';
 
 // Initialize WebSocket client for sending messages to mobile clients
-// Requirements 5.1, 5.3, 10.4: WebSocket message delivery
+// WebSocket message delivery
 let websocketClient: WebSocketClient | null = null;
 
 function getWebSocketClient(): WebSocketClient {
@@ -179,7 +179,7 @@ interface AudioProcessingResult {
 
 /**
  * Fraud alert message interface for WebSocket delivery
- * Requirements 5.2: Format results as JSON containing Risk_Score, Threat_Level, fraud indicators, and timestamp
+ * Format results as JSON containing Risk_Score, Threat_Level, fraud indicators, and timestamp
  */
 export interface FraudAlertMessage {
   type: 'fraud_analysis';
@@ -198,7 +198,7 @@ export interface FraudAlertMessage {
 
 /**
  * Error message interface for WebSocket delivery
- * Requirements 8.5: Format error messages (type: "error", code, message, timestamp, requestId)
+ * Format error messages (type: "error", code, message, timestamp, requestId)
  */
 export interface ErrorMessage {
   type: 'error';
@@ -210,7 +210,7 @@ export interface ErrorMessage {
 
 /**
  * Call metadata record interface for DynamoDB storage
- * Requirements 6.1, 6.2, 6.3, 6.6: Store call metadata with privacy constraints
+ * Store call metadata with privacy constraints
  */
 export interface CallMetadata {
   callSessionId: string; // Partition key
@@ -238,7 +238,7 @@ function log(entry: Omit<LogEntry, 'timestamp' | 'component'>): void {
 /**
  * Redact PII from text using regex patterns
  * 
- * Requirements 6.3, 6.6: Redact all PII from transcription snippet before storage
+ * Redact all PII from transcription snippet before storage
  * 
  * This function removes personally identifiable information (PII) from text
  * to ensure privacy compliance. It uses regex patterns to detect and replace:
@@ -343,7 +343,7 @@ export function redactPII(text: string): string {
 /**
  * Build call metadata record for DynamoDB storage
  * 
- * Requirements 6.1, 6.2, 6.3, 6.6: Store call metadata with privacy constraints
+ * Store call metadata with privacy constraints
  * 
  * This function creates a metadata record for a call session that:
  * - Contains only essential fraud detection information
@@ -366,22 +366,22 @@ export function buildCallMetadata(
   session: CallSessionState,
   analysisResult: FraudAnalysisResult
 ): CallMetadata {
-  // Requirements 6.1: Build metadata record with required fields
+  // Build metadata record with required fields
   const timestamp = Date.now();
   
-  // Requirements 6.6: Set TTL to 24 hours from current time
+  // Set TTL to 24 hours from current time
   // DynamoDB TTL expects Unix timestamp in seconds (not milliseconds)
   const ttl = Math.floor(timestamp / 1000) + (24 * 60 * 60); // 24 hours in seconds
 
-  // Requirements 6.3: Create transcription snippet from buffer
+  // Create transcription snippet from buffer
   // Join transcription buffer into a single string
   const fullTranscription = session.transcriptionBuffer.join(' ');
   
-  // Requirements 6.3: Redact all PII from transcription snippet
+  // Redact all PII from transcription snippet
   // This ensures no personally identifiable information is stored
   let redactedSnippet = redactPII(fullTranscription);
   
-  // Requirements 6.3: Truncate snippet to maximum 200 characters
+  // Truncate snippet to maximum 200 characters
   // This limits data exposure and ensures consistent storage size
   if (redactedSnippet.length > 200) {
     redactedSnippet = redactedSnippet.substring(0, 197) + '...';
@@ -393,11 +393,11 @@ export function buildCallMetadata(
     });
   }
 
-  // Requirements 6.1: Extract fraud indicators from analysis result
+  // Extract fraud indicators from analysis result
   // Store only the indicator types (not full descriptions or confidence scores)
   const fraudIndicators = analysisResult.fraudIndicators.map(indicator => indicator.type);
 
-  // Requirements 6.1, 6.2, 6.3, 6.6: Create metadata record
+  // Create metadata record
   const metadata: CallMetadata = {
     callSessionId: session.callSessionId,
     timestamp,
@@ -420,7 +420,7 @@ export function buildCallMetadata(
     ttl,
   });
 
-  // Requirements 6.2: Ensure NO raw audio or complete transcriptions are included
+  // Ensure NO raw audio or complete transcriptions are included
   // This is enforced by the interface definition - only redactedSnippet is stored
   // The function does not have access to raw audio data (it's never passed in)
   // The full transcription is redacted and truncated before storage
@@ -431,8 +431,8 @@ export function buildCallMetadata(
 /**
  * Format error message for WebSocket delivery to mobile client
  * 
- * Requirements 8.5: Format error messages (type: "error", code, message, timestamp, requestId)
- * Requirements 8.5: Sanitize error messages (no stack traces, internal details, or AWS resource names)
+ * - Format error messages (type: "error", code, message, timestamp, requestId)
+ * - Sanitize error messages (no stack traces, internal details, or AWS resource names)
  * 
  * This function takes an error and formats it as a sanitized JSON message
  * suitable for delivery to the mobile client via WebSocket.
@@ -462,10 +462,10 @@ export function formatErrorMessage(
     errorMessage = error.message || 'An error occurred';
   }
 
-  // Requirements 8.5: Sanitize error message - remove stack traces
+  // Sanitize error message - remove stack traces
   // Stack traces contain internal implementation details that should not be exposed
   
-  // Requirements 8.5: Sanitize error message - remove AWS resource names
+  // Sanitize error message - remove AWS resource names
   // Replace common AWS resource patterns with generic placeholders
   errorMessage = errorMessage
     // Remove Lambda function ARNs
@@ -481,7 +481,7 @@ export function formatErrorMessage(
     // Remove region names in ARNs
     .replace(/us-east-1|us-west-2|eu-west-1/g, '[Region]');
 
-  // Requirements 8.5: Sanitize error message - remove internal details
+  // Sanitize error message - remove internal details
   // Replace internal Lambda/AWS terminology with user-friendly terms
   errorMessage = errorMessage
     .replace(/Lambda/gi, 'service')
@@ -495,7 +495,7 @@ export function formatErrorMessage(
     errorMessage = errorMessage.substring(0, 197) + '...';
   }
 
-  // Requirements 8.5: Create sanitized error message with generic error code
+  // Create sanitized error message with generic error code
   const message: ErrorMessage = {
     type: 'error',
     code: errorCode,
@@ -516,7 +516,7 @@ export function formatErrorMessage(
 /**
  * Format fraud analysis result as WebSocket message for mobile client
  * 
- * Requirements 5.2: Format FraudAnalysisResponse as JSON (type: "fraud_analysis", 
+ * Format FraudAnalysisResponse as JSON (type: "fraud_analysis", 
  * callSessionId, timestamp, riskScore, threatLevel, fraudIndicators, reasoning)
  * 
  * This function takes the fraud analysis result from Bedrock and formats it
@@ -536,7 +536,7 @@ export function formatFraudAlertMessage(
   analysisResult: FraudAnalysisResult,
   callSessionId: string
 ): FraudAlertMessage {
-  // Requirements 5.2: Ensure all required fields are present and valid
+  // Ensure all required fields are present and valid
   
   // Validate and normalize risk score (0-100)
   let riskScore = analysisResult.riskScore;
@@ -562,7 +562,7 @@ export function formatFraudAlertMessage(
     threatLevel = 'CAUTION'; // Default to CAUTION
   }
 
-  // Requirements 5.2: Truncate reasoning to 200 characters for mobile display
+  // Truncate reasoning to 200 characters for mobile display
   // This ensures the message fits on mobile screens and doesn't overwhelm users
   let reasoning = analysisResult.reasoning || 'Analysis completed';
   if (reasoning.length > 200) {
@@ -575,7 +575,7 @@ export function formatFraudAlertMessage(
     });
   }
 
-  // Requirements 5.2: Format fraud indicators for mobile client
+  // Format fraud indicators for mobile client
   // Simplify indicators by removing confidence scores (internal metric)
   // and keeping only type and description for user-facing display
   const fraudIndicators = (analysisResult.fraudIndicators || []).map(indicator => ({
@@ -592,7 +592,7 @@ export function formatFraudAlertMessage(
     });
   }
 
-  // Requirements 5.2: Create formatted message with all required fields
+  // Create formatted message with all required fields
   const message: FraudAlertMessage = {
     type: 'fraud_analysis', // Message type for client-side routing
     callSessionId,
@@ -722,7 +722,7 @@ function parseAudioMessage(body: string | undefined, connectionId: string): Audi
 /**
  * Decode Base64 audio data to Buffer
  * 
- * Requirements 2.2, 2.5: Decode Base64 audioData to Buffer for audio processing
+ * Decode Base64 audioData to Buffer for audio processing
  * 
  * @param audioData - Base64-encoded audio data
  * @returns Decoded audio buffer
@@ -753,7 +753,7 @@ function decodeBase64AudioData(audioData: string): Buffer {
 /**
  * Validate PCM audio format (16kHz, 16-bit, mono)
  * 
- * Requirements 2.2, 2.5: Audio must be PCM format with 16kHz sample rate, 16-bit depth, mono channel
+ * Audio must be PCM format with 16kHz sample rate, 16-bit depth, mono channel
  * 
  * Note: This is a basic validation based on buffer size heuristics.
  * Full WAV header parsing would be more robust but adds complexity.
@@ -823,7 +823,7 @@ function validateAudioFormat(audioBuffer: Buffer): AudioFormatValidation {
 /**
  * Initialize or retrieve call session state
  * 
- * Requirements 2.3, 3.6: Manage call session state for transcription accumulation
+ * Manage call session state for transcription accumulation
  * 
  * @param callSessionId - Unique call session identifier
  * @param connectionId - WebSocket connection ID
@@ -956,7 +956,7 @@ async function saveSessionToDynamoDB(session: CallSessionState): Promise<void> {
 /**
  * Process audio chunks through Amazon Transcribe for speech-to-text conversion
  * 
- * Requirements 3.1, 3.2, 3.3: Transcribe streaming PCM audio to text with
+ * Transcribe streaming PCM audio to text with
  * 16kHz sample rate, 16-bit depth, mono channel, and partial results stabilization
  * 
  * @param session - Call session state
@@ -1132,7 +1132,7 @@ async function processAudioTranscription(
     const duration = Date.now() - transcriptionStartTime;
     const errorMsg = (error as Error).message || '';
     
-    // Check if Transcribe subscription is missing — log as WARN, don't alarm client
+    // Check if Transcribe subscription is missing, log as WARN, don't alarm client
     const isSubscriptionError = errorMsg.includes('subscription') || 
       errorMsg.includes('Subscription') ||
       errorMsg.includes('SubscriptionRequired');
@@ -1140,11 +1140,11 @@ async function processAudioTranscription(
     if (isSubscriptionError) {
       log({
         level: 'WARN',
-        message: 'Amazon Transcribe not enabled for this account — using client-side transcription. Enable Transcribe at https://console.aws.amazon.com/transcribe',
+        message: 'Amazon Transcribe not enabled for this account, using client-side transcription. Enable Transcribe at https://console.aws.amazon.com/transcribe',
         callSessionId: session.callSessionId,
         duration,
       });
-      // Don't send error to client — the app is using on-device SpeechHelper as fallback
+      // Don't send error to client, the app is using on-device SpeechHelper as fallback
       return;
     }
 
@@ -1161,7 +1161,7 @@ async function processAudioTranscription(
     });
 
     // Only send transcription error to client for non-subscription errors
-    // (subscription errors are handled silently — client falls back to on-device SR)
+    // (subscription errors are handled silently, client falls back to on-device SR)
     try {
       const wsClient = getWebSocketClient();
       await wsClient.sendErrorMessage(
@@ -1183,7 +1183,7 @@ async function processAudioTranscription(
 /**
  * Check if analysis threshold has been reached
  * 
- * Requirements 3.7: Trigger fraud analysis when transcription reaches 10 words OR 5 seconds of speech
+ * Trigger fraud analysis when transcription reaches 10 words OR 5 seconds of speech
  * 
  * @param session - Call session state
  * @returns True if analysis should be triggered, false otherwise
@@ -1217,9 +1217,9 @@ export function applyCallMemory(result: FraudAnalysisResult, peakRiskScore: numb
 /**
  * Trigger fraud analysis for accumulated transcription
  * 
- * Requirements 3.7: Trigger fraud analysis when threshold is met
- * Requirements 4.1, 11.4: Send transcription to Bedrock Agent for fraud analysis
- * Requirements 4.2: Guardrails redact PII before analysis (configured in Bedrock Agent)
+ * - Trigger fraud analysis when threshold is met
+ * - Send transcription to Bedrock Agent for fraud analysis
+ * - Guardrails redact PII before analysis (configured in Bedrock Agent)
  * 
  * @param session - Call session state
  */
@@ -1236,7 +1236,7 @@ export async function triggerFraudAnalysis(session: CallSessionState): Promise<v
   });
 
   try {
-    // Requirements 4.1, 11.4: Send accumulated transcription to Bedrock Agent
+    // Send accumulated transcription to Bedrock Agent
     // Join transcription buffer into a single string
     const transcription = session.transcriptionBuffer.join(' ');
 
@@ -1288,11 +1288,11 @@ export async function triggerFraudAnalysis(session: CallSessionState): Promise<v
       outputTokens: analysisResult.tokenUsage.outputTokens,
     });
 
-    // Requirements 5.2: Format fraud analysis result for WebSocket delivery
+    // Format fraud analysis result for WebSocket delivery
     const fraudAlertMessage = formatFraudAlertMessage(analysisResult, session.callSessionId);
 
-    // Requirements 5.1, 5.3, 10.4: Send formatted message to mobile client via WebSocket
-    // Task 10.3: WebSocket message sending implementation
+    // Send formatted message to mobile client via WebSocket
+    // WebSocket message sending implementation
     try {
       const wsClient = getWebSocketClient();
       const messageSent = await wsClient.sendFraudAlert(
@@ -1309,7 +1309,7 @@ export async function triggerFraudAnalysis(session: CallSessionState): Promise<v
           connectionId: session.connectionId,
         });
       } else {
-        // Requirements 5.3: Handle disconnected clients gracefully (log and discard results)
+        // Handle disconnected clients gracefully (log and discard results)
         log({
           level: 'WARN',
           message: 'Failed to deliver fraud alert (client may be disconnected)',
@@ -1332,8 +1332,8 @@ export async function triggerFraudAnalysis(session: CallSessionState): Promise<v
       });
     }
     
-    // Requirements 6.1, 6.2, 6.3, 6.6: Build call metadata record for storage
-    // Task 11.1: Create call metadata record with PII redaction and privacy constraints
+    // Build call metadata record for storage
+    // Create call metadata record with PII redaction and privacy constraints
     const callMetadata = buildCallMetadata(session, analysisResult);
     
     log({
@@ -1346,8 +1346,8 @@ export async function triggerFraudAnalysis(session: CallSessionState): Promise<v
       snippetLength: callMetadata.redactedSnippet.length,
     });
     
-    // Requirements 6.1, 8.3: Store metadata in DynamoDB
-    // Task 11.3: Store call metadata using PutItem
+    // Store metadata in DynamoDB
+    // Store call metadata using PutItem
     // Handle errors gracefully - log but don't block fraud detection
     try {
       await docClient.send(
@@ -1364,7 +1364,7 @@ export async function triggerFraudAnalysis(session: CallSessionState): Promise<v
         ttl: callMetadata.ttl,
       });
     } catch (storageError) {
-      // Requirements 8.3: Handle DynamoDB errors gracefully
+      // Handle DynamoDB errors gracefully
       // Log error but don't throw - metadata storage failure should not block fraud detection
       log({
         level: 'ERROR',
@@ -1380,7 +1380,7 @@ export async function triggerFraudAnalysis(session: CallSessionState): Promise<v
       // Don't re-throw - continue with fraud detection delivery
     }
 
-    // Requirements 3.7: Clear transcription buffer after analysis (prevent memory overflow)
+    // Clear transcription buffer after analysis (prevent memory overflow)
     session.transcriptionBuffer = [];
     session.wordCount = 0;
     session.speechDuration = 0;
@@ -1407,14 +1407,14 @@ export async function triggerFraudAnalysis(session: CallSessionState): Promise<v
       },
     });
 
-    // Requirements 8.2: Return default CAUTION response on Bedrock failure
+    // Return default CAUTION response on Bedrock failure
     // Update session with default CAUTION values
     session.currentRiskScore = 50; // Middle of CAUTION range (34-66)
     session.currentThreatLevel = 'CAUTION';
     session.lastAnalysisTime = Date.now();
     session.analysisCount += 1;
 
-    // Requirements 3.7: Clear buffer even on error to prevent memory overflow
+    // Clear buffer even on error to prevent memory overflow
     session.transcriptionBuffer = [];
     session.wordCount = 0;
     session.speechDuration = 0;
@@ -1427,7 +1427,7 @@ export async function triggerFraudAnalysis(session: CallSessionState): Promise<v
       threatLevel: session.currentThreatLevel,
     });
 
-    // Requirements 8.5: Send error message to mobile client via WebSocket
+    // Send error message to mobile client via WebSocket
     try {
       const wsClient = getWebSocketClient();
       const errorMessage = formatErrorMessage(
@@ -1687,7 +1687,7 @@ async function publishEvent(result: AudioProcessingResult, connectionId: string)
 /**
  * Lambda handler for audio processing
  * 
- * Requirements 2.2, 2.5, 10.1, 10.2, 12.6: Parse and validate WebSocket audio messages
+ * Parse and validate WebSocket audio messages
  * 
  * Processes audio data, detects fraud, stores metadata, and publishes events.
  * 
@@ -1839,7 +1839,7 @@ export async function handler(
       return { statusCode: 200, body: JSON.stringify(result) };
     }
 
-    // Branch: Handle audio messages — decode, validate, buffer, and transcribe
+    // Branch: Handle audio messages: decode, validate, buffer, and transcribe
     const audioMessage = parsedMessage as AudioMessage;
     const audioBuffer = decodeBase64AudioData(audioMessage.audioData);
     const formatValidation = validateAudioFormat(audioBuffer);
@@ -1885,7 +1885,7 @@ export async function handler(
       throw new Error('Failed to get or create call session');
     }
 
-    // NEW: Buffer audio chunks for transcription
+    // Buffer audio chunks for transcription
     // Transcribe requires minimum 100ms (~1600 bytes at 16kHz)
     const AUDIO_BUFFER_KEY = `${audioMessage.callSessionId}_audio`;
     if (!callSessions.has(AUDIO_BUFFER_KEY)) {
@@ -2045,10 +2045,10 @@ export async function handler(
       statusCode = 500;
     }
 
-    // Requirements 8.5: Format and sanitize error message for mobile client
+    // Format and sanitize error message for mobile client
     const errorMessage = formatErrorMessage(err, errorCode, requestId);
 
-    // Requirements 8.5: Send error message to mobile client via WebSocket
+    // Send error message to mobile client via WebSocket
     // Try to send error message to client if we have a connection
     try {
       const wsClient = getWebSocketClient();
@@ -2079,7 +2079,7 @@ export async function handler(
     }
 
     // Return sanitized error response
-    // Requirements 8.5: Return generic error message without exposing internal details
+    // Return generic error message without exposing internal details
     return {
       statusCode,
       body: JSON.stringify(errorMessage),

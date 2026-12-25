@@ -1,10 +1,7 @@
 /**
  * Property Test: X-Ray Trace Timing Information
  * 
- * Feature: monitoring-and-observability
- * Property 7: X-Ray Trace Timing Information
- * 
- * Validates: Requirements 4.4
+ * X-Ray Trace Timing Information
  * 
  * For any X-Ray trace segment, it should contain startTime, endTime, and duration
  * fields with valid timestamps where endTime > startTime.
@@ -300,7 +297,7 @@ const traceArbitrary = fc.record({
 });
 
 describe('Property Test: X-Ray Trace Timing Information', () => {
-  test('Property 7: For any X-Ray segment, timing fields are present and valid', () => {
+  test('For any X-Ray segment, timing fields are present and valid', () => {
     fc.assert(
       fc.property(
         segmentArbitrary,
@@ -332,7 +329,7 @@ describe('Property Test: X-Ray Trace Timing Information', () => {
     );
   });
 
-  test('Property 7: For any X-Ray trace, all segments have valid timing information', () => {
+  test('For any X-Ray trace, all segments have valid timing information', () => {
     fc.assert(
       fc.property(
         traceArbitrary,
@@ -358,7 +355,7 @@ describe('Property Test: X-Ray Trace Timing Information', () => {
     );
   });
 
-  test('Property 7: Segments with subsegments have valid nested timing', () => {
+  test('Segments with subsegments have valid nested timing', () => {
     fc.assert(
       fc.property(
         segmentWithSubsegmentsArbitrary,
@@ -388,7 +385,7 @@ describe('Property Test: X-Ray Trace Timing Information', () => {
     );
   });
 
-  test('Property 7 (Edge Case): Zero-duration segments are invalid', () => {
+  test('Zero-duration segments are invalid', () => {
     const segment = createSegment('Lambda', Date.now(), 0);
     
     // Manually set duration to 0 to test validation
@@ -402,7 +399,7 @@ describe('Property Test: X-Ray Trace Timing Information', () => {
     expect(result.errors.length).toBeGreaterThan(0);
   });
 
-  test('Property 7 (Edge Case): Negative duration segments are invalid', () => {
+  test('Negative duration segments are invalid', () => {
     const startTime = Date.now();
     const segment = createSegment('Lambda', startTime, 100);
     
@@ -417,7 +414,7 @@ describe('Property Test: X-Ray Trace Timing Information', () => {
     expect(result.errors.length).toBeGreaterThan(0);
   });
 
-  test('Property 7 (Edge Case): Missing timing fields are detected', () => {
+  test('Missing timing fields are detected', () => {
     const segment = createSegment('Lambda', Date.now(), 100);
     
     // Remove timing fields to test validation
@@ -429,7 +426,7 @@ describe('Property Test: X-Ray Trace Timing Information', () => {
     expect(result.errors.some(e => e.includes('missing startTime'))).toBe(true);
   });
 
-  test('Property 7 (Edge Case): Inconsistent duration is detected', () => {
+  test('Inconsistent duration is detected', () => {
     const startTime = Date.now();
     const segment = createSegment('Lambda', startTime, 100);
     
@@ -442,7 +439,7 @@ describe('Property Test: X-Ray Trace Timing Information', () => {
     expect(result.errors.some(e => e.includes('does not match'))).toBe(true);
   });
 
-  test('Property 7 (Invariant): Segment duration equals endTime minus startTime', () => {
+  test('Segment duration equals endTime minus startTime', () => {
     fc.assert(
       fc.property(
         segmentArbitrary,
@@ -457,7 +454,7 @@ describe('Property Test: X-Ray Trace Timing Information', () => {
     );
   });
 
-  test('Property 7 (Invariant): Subsegments are contained within parent segment time bounds', () => {
+  test('Subsegments are contained within parent segment time bounds', () => {
     fc.assert(
       fc.property(
         segmentWithSubsegmentsArbitrary,
@@ -477,7 +474,7 @@ describe('Property Test: X-Ray Trace Timing Information', () => {
     );
   });
 
-  test('Property 7 (Real-world scenario): Lambda execution segment has valid timing', () => {
+  test('Lambda execution segment has valid timing', () => {
     // Simulate a typical Lambda execution (50ms to 3000ms)
     fc.assert(
       fc.property(
@@ -497,7 +494,7 @@ describe('Property Test: X-Ray Trace Timing Information', () => {
     );
   });
 
-  test('Property 7 (Real-world scenario): DynamoDB query segment has valid timing', () => {
+  test('DynamoDB query segment has valid timing', () => {
     // Simulate a typical DynamoDB query (5ms to 100ms)
     fc.assert(
       fc.property(
@@ -517,7 +514,7 @@ describe('Property Test: X-Ray Trace Timing Information', () => {
     );
   });
 
-  test('Property 7 (Real-world scenario): Transcribe streaming segment has valid timing', () => {
+  test('Transcribe streaming segment has valid timing', () => {
     // Simulate Transcribe streaming (100ms to 2000ms)
     fc.assert(
       fc.property(
@@ -537,7 +534,7 @@ describe('Property Test: X-Ray Trace Timing Information', () => {
     );
   });
 
-  test('Property 7 (Real-world scenario): Bedrock LLM invocation segment has valid timing', () => {
+  test('Bedrock LLM invocation segment has valid timing', () => {
     // Simulate Bedrock LLM invocation (500ms to 5000ms)
     fc.assert(
       fc.property(
@@ -557,7 +554,7 @@ describe('Property Test: X-Ray Trace Timing Information', () => {
     );
   });
 
-  test('Property 7 (Real-world scenario): Complete request trace has chronologically ordered segments', () => {
+  test('Complete request trace has chronologically ordered segments', () => {
     fc.assert(
       fc.property(
         traceArbitrary,
@@ -580,7 +577,7 @@ describe('Property Test: X-Ray Trace Timing Information', () => {
     );
   });
 
-  test('Property 7 (Validation): Timestamps are within reasonable range', () => {
+  test('Timestamps are within reasonable range', () => {
     fc.assert(
       fc.property(
         segmentArbitrary,
@@ -600,7 +597,7 @@ describe('Property Test: X-Ray Trace Timing Information', () => {
     );
   });
 
-  test('Property 7 (Validation): Duration is positive and reasonable', () => {
+  test('Duration is positive and reasonable', () => {
     fc.assert(
       fc.property(
         segmentArbitrary,

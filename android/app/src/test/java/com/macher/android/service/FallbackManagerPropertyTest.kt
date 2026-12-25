@@ -21,14 +21,12 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * Property-based tests for FallbackManager (Task 4.6)
+ * Property-based tests for FallbackManager
  * 
- * Tests Property 5: Fallback Mode Determinism - Mode transitions are deterministic
+ * Tests Fallback Mode Determinism - Mode transitions are deterministic
  * 
  * Validates that given the same current mode and AWS availability state,
  * the FallbackManager always produces the same mode transition decision.
- * 
- * Requirements: 5.1, 5.3, 16.2
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class FallbackManagerPropertyTest {
@@ -50,7 +48,7 @@ class FallbackManagerPropertyTest {
     }
     
     /**
-     * Property 5: Fallback Mode Determinism
+     * Fallback Mode Determinism
      * 
      * For all combinations of (current mode, AWS availability):
      * - The mode transition decision is deterministic
@@ -60,11 +58,9 @@ class FallbackManagerPropertyTest {
      * - REAL_METADATA_ONLY + available → REAL_FULL
      * - REAL_FULL + available → REAL_FULL (no change)
      * - REAL_METADATA_ONLY + unavailable → REAL_METADATA_ONLY (no change)
-     * 
-     * **Validates: Requirements 5.1, 5.3**
      */
     @Test
-    fun `property 5 - fallback mode transitions are deterministic`() = runTest {
+    fun `fallback mode transitions are deterministic`() = runTest {
         checkAll<DetectionMode, Boolean>(1000) { initialMode, awsAvailable ->
             // Create fresh FallbackManager for each test
             val fallbackManager = FallbackManager(mockContext, mockWebSocketClient)
@@ -155,11 +151,9 @@ class FallbackManagerPropertyTest {
      * 
      * Note: DEMO mode is managed by MonitoringManager, not FallbackManager.
      * FallbackManager only handles REAL_FULL and REAL_METADATA_ONLY modes.
-     * 
-     * **Validates: Requirements 5.1, 5.3**
      */
     @Test
-    fun `property - demo mode is never affected by AWS availability`() = runTest {
+    fun `demo mode is never affected by AWS availability`() = runTest {
         checkAll<Boolean>(1000) { awsAvailable ->
             val fallbackManager = FallbackManager(mockContext, mockWebSocketClient)
             
@@ -190,11 +184,9 @@ class FallbackManagerPropertyTest {
      * 
      * Verifies that calling the same mode switch multiple times produces
      * the same result (idempotent operations).
-     * 
-     * **Validates: Requirements 5.2, 5.3**
      */
     @Test
-    fun `property - mode transitions are idempotent`() = runTest {
+    fun `mode transitions are idempotent`() = runTest {
         checkAll<Int>(1000) { repeatCount ->
             val fallbackManager = FallbackManager(mockContext, mockWebSocketClient)
             
@@ -220,11 +212,9 @@ class FallbackManagerPropertyTest {
      * 
      * Verifies that the awsAvailable state flow accurately reflects
      * the result of checkAWSAvailability().
-     * 
-     * **Validates: Requirements 5.1, 5.5**
      */
     @Test
-    fun `property - AWS availability state is consistent with check result`() = runTest {
+    fun `AWS availability state is consistent with check result`() = runTest {
         checkAll<Boolean>(1000) { awsAvailable ->
             val fallbackManager = FallbackManager(mockContext, mockWebSocketClient)
             

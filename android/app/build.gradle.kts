@@ -22,7 +22,7 @@ android {
 
     defaultConfig {
         applicationId = "com.macher.android"
-        minSdk = 26  // Android 8.0 - Requirement 15.1
+        minSdk = 26  // Android 8.0
         targetSdk = 34
         versionCode = 1
         versionName = "1.0.0"
@@ -95,12 +95,12 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")
     implementation("androidx.activity:activity-compose:1.8.2")
 
-    // Jetpack Compose - Requirement 15.4
+    // Jetpack Compose
     implementation(platform("androidx.compose:compose-bom:2024.01.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
-    implementation("androidx.compose.material3:material3")  // Material Design 3 - Requirement 15.3
+    implementation("androidx.compose.material3:material3")  // Material Design 3
     implementation("androidx.compose.foundation:foundation")  // HorizontalPager etc.
     implementation("androidx.navigation:navigation-compose:2.7.6")
     implementation("androidx.compose.material:material-icons-extended:1.5.4")
@@ -119,7 +119,7 @@ dependencies {
     implementation("androidx.room:room-ktx:$roomVersion")
     ksp("androidx.room:room-compiler:$roomVersion")
     
-    // SQLCipher for database encryption - Requirement 15.2
+    // SQLCipher for database encryption
     implementation("net.zetetic:android-database-sqlcipher:4.5.4")
     implementation("androidx.sqlite:sqlite-ktx:2.4.0")
 

@@ -29,7 +29,7 @@ import com.macher.android.data.model.UserRole
 import com.macher.android.ui.theme.*
 
 /**
- * Profile screen — view/edit identity, switch role, toggle theme
+ * Profile screen: view/edit identity, switch role, toggle theme
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -206,7 +206,7 @@ fun ProfileScreen(
         ) {
             Spacer(modifier = Modifier.height(28.dp))
 
-            // ── Avatar ──
+            // Avatar
             Box(
                 modifier = Modifier
                     .size(96.dp)
@@ -229,7 +229,7 @@ fun ProfileScreen(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // ── Role Badge ──
+            // Role Badge
             Surface(
                 shape = RoundedCornerShape(20.dp),
                 color = roleColor.copy(alpha = 0.15f),
@@ -254,7 +254,7 @@ fun ProfileScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // ── Profile Info Card ──
+            // Profile Info Card
             ProfileCard(
                 surface = surface,
                 outline = outline
@@ -343,7 +343,7 @@ fun ProfileScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // ── Appearance Card ──
+            // Appearance Card
             ProfileCard(surface = surface, outline = outline) {
                 Column(modifier = Modifier.padding(20.dp)) {
                     Text(
@@ -407,7 +407,7 @@ fun ProfileScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // ── Switch Role Card ──
+            // Switch Role Card
             ProfileCard(surface = surface, outline = outline) {
                 Column(modifier = Modifier.padding(20.dp)) {
                     Text(
@@ -478,7 +478,7 @@ fun ProfileScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // ── App Info Card ──
+            // App Info Card
             ProfileCard(surface = surface, outline = outline) {
                 Column(modifier = Modifier.padding(20.dp)) {
                     Text(
@@ -520,7 +520,7 @@ fun ProfileScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // ── Danger Zone ──
+            // Danger Zone
             ProfileCard(
                 surface = DangerRed.copy(alpha = if (isDarkTheme) 0.08f else 0.05f),
                 outline = DangerRed.copy(alpha = 0.3f)

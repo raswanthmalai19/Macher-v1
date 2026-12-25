@@ -60,21 +60,18 @@ def query_text_strategy(draw):
     return draw(st.text(min_size=10, max_size=500, alphabet=st.characters(blacklist_characters='\x00')))
 
 
-# Property 25: Knowledge Base Pattern Addition
-# **Validates: Requirements 2.4**
+# Knowledge Base Pattern Addition
 
 @pytest.mark.property
 @given(pattern=scam_pattern_dict_strategy())
 @settings(max_examples=100, deadline=None)
-def test_property_25_pattern_addition_without_reconfiguration(pattern):
+def test_pattern_addition_without_reconfiguration(pattern):
     """
-    Property 25: Knowledge Base Pattern Addition
+    Knowledge Base Pattern Addition
     
     For any new scam pattern added to the knowledge base, the agent should be able
     to access and use it for pattern matching without requiring agent reconfiguration
     or restart. This verifies that the knowledge base supports dynamic pattern updates.
-    
-    **Validates: Requirements 2.4**
     """
     # Mock S3 client
     with patch('boto3.client') as mock_boto_client:
@@ -207,15 +204,13 @@ def test_property_25_pattern_addition_without_reconfiguration(pattern):
     patterns=st.lists(scam_pattern_dict_strategy(), min_size=2, max_size=5)
 )
 @settings(max_examples=50, deadline=None)
-def test_property_25_multiple_pattern_additions(patterns):
+def test_multiple_pattern_additions(patterns):
     """
-    Property 25: Knowledge Base Pattern Addition (Multiple patterns variant)
+    Knowledge Base Pattern Addition (Multiple patterns variant)
     
     For any sequence of new scam patterns added to the knowledge base, all patterns
     should be accessible for pattern matching without requiring agent reconfiguration.
     This verifies that multiple dynamic updates work correctly.
-    
-    **Validates: Requirements 2.4**
     """
     # Ensure patterns have unique IDs
     pattern_ids = [p['pattern_id'] for p in patterns]
@@ -328,14 +323,12 @@ def test_property_25_multiple_pattern_additions(patterns):
     ))
 )
 @settings(max_examples=100, deadline=None)
-def test_property_25_pattern_addition_preserves_structure(pattern, s3_bucket):
+def test_pattern_addition_preserves_structure(pattern, s3_bucket):
     """
-    Property 25: Knowledge Base Pattern Addition (Structure preservation variant)
+    Knowledge Base Pattern Addition (Structure preservation variant)
     
     For any scam pattern added to the knowledge base, the uploaded pattern should
     preserve all required fields and structure, ensuring data integrity during upload.
-    
-    **Validates: Requirements 2.4**
     """
     # Ensure bucket name is valid (starts with letter or digit, not hyphen)
     assume(s3_bucket[0].isalnum())
@@ -420,14 +413,12 @@ def test_property_25_pattern_addition_preserves_structure(pattern, s3_bucket):
 @pytest.mark.property
 @given(pattern=scam_pattern_dict_strategy())
 @settings(max_examples=50, deadline=None)
-def test_property_25_pattern_addition_idempotency(pattern):
+def test_pattern_addition_idempotency(pattern):
     """
-    Property 25: Knowledge Base Pattern Addition (Idempotency variant)
+    Knowledge Base Pattern Addition (Idempotency variant)
     
     For any scam pattern added multiple times to the knowledge base, each upload
     should succeed and overwrite the previous version, ensuring idempotent behavior.
-    
-    **Validates: Requirements 2.4**
     """
     # Mock S3 client
     with patch('boto3.client') as mock_boto_client:
@@ -494,15 +485,13 @@ def test_property_25_pattern_addition_idempotency(pattern):
 @pytest.mark.property
 @given(pattern=scam_pattern_dict_strategy())
 @settings(max_examples=50, deadline=None)
-def test_property_25_pattern_addition_error_handling(pattern):
+def test_pattern_addition_error_handling(pattern):
     """
-    Property 25: Knowledge Base Pattern Addition (Error handling variant)
+    Knowledge Base Pattern Addition (Error handling variant)
     
     For any scam pattern, if S3 upload fails, the system should raise a
     FraudDetectionError with appropriate error information, ensuring proper
     error propagation.
-    
-    **Validates: Requirements 2.4**
     """
     # Mock S3 client to simulate failure
     with patch('boto3.client') as mock_boto_client:
@@ -552,8 +541,7 @@ def test_property_25_pattern_addition_error_handling(pattern):
             "Error message should indicate pattern addition failure"
 
 
-# Property 26: Multi-Language Pattern Storage
-# **Validates: Requirements 2.5**
+# Multi-Language Pattern Storage
 
 @pytest.mark.property
 @given(
@@ -561,15 +549,13 @@ def test_property_25_pattern_addition_error_handling(pattern):
     pattern=scam_pattern_dict_strategy()
 )
 @settings(max_examples=100, deadline=None)
-def test_property_26_multi_language_pattern_storage(language, pattern):
+def test_multi_language_pattern_storage(language, pattern):
     """
-    Property 26: Multi-Language Pattern Storage
+    Multi-Language Pattern Storage
     
     For any scam pattern in a supported language, the knowledge base should
     successfully store and retrieve the pattern for that language. This verifies
     that the system correctly handles multi-language pattern management.
-    
-    **Validates: Requirements 2.5**
     """
     # Override pattern language with test language
     pattern['language'] = language
@@ -696,15 +682,13 @@ def test_property_26_multi_language_pattern_storage(language, pattern):
     )
 )
 @settings(max_examples=50, deadline=None)
-def test_property_26_multi_language_pattern_isolation(patterns_by_language):
+def test_multi_language_pattern_isolation(patterns_by_language):
     """
-    Property 26: Multi-Language Pattern Storage (Language isolation variant)
+    Multi-Language Pattern Storage (Language isolation variant)
     
     For any set of scam patterns across multiple languages, patterns should be
     stored and retrievable per language, with proper language isolation ensuring
     queries in one language don't return patterns from other languages.
-    
-    **Validates: Requirements 2.5**
     """
     # Ensure each pattern has the correct language set
     for lang, patterns in patterns_by_language.items():
@@ -835,15 +819,13 @@ def test_property_26_multi_language_pattern_isolation(patterns_by_language):
     pattern=scam_pattern_dict_strategy()
 )
 @settings(max_examples=100, deadline=None)
-def test_property_26_multi_language_pattern_metadata(language, pattern):
+def test_multi_language_pattern_metadata(language, pattern):
     """
-    Property 26: Multi-Language Pattern Storage (Metadata preservation variant)
+    Multi-Language Pattern Storage (Metadata preservation variant)
     
     For any scam pattern in a supported language, the stored pattern should
     preserve language metadata correctly, ensuring language information is
     maintained throughout the storage and retrieval process.
-    
-    **Validates: Requirements 2.5**
     """
     # Set pattern language
     pattern['language'] = language

@@ -14,10 +14,7 @@ import { AlarmConfig } from '../../lib/monitoring/types';
  * Property-Based Tests for Alarm Triggering Logic
  * 
  * These tests validate:
- * - Property 9: Alarm Triggering Logic
- * 
- * Feature: monitoring-and-observability
- * Validates: Requirements 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 9.8, 10.3, 11.4, 18.5
+ * - Alarm Triggering Logic
  */
 
 // Mock CloudWatch client
@@ -175,16 +172,14 @@ describe('Alarm Triggering Logic Properties', () => {
   });
 
   /**
-   * Property 9: Alarm Triggering Logic
+   * Alarm Triggering Logic
    * 
-   * Universal Property: For any CloudWatch alarm, when the monitored metric
+   * For any CloudWatch alarm, when the monitored metric
    * breaches the configured threshold for the specified evaluation periods,
    * the alarm should transition to ALARM state and publish a notification
    * to the configured SNS topic within 60 seconds.
-   * 
-   * Validates: Requirements 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 9.8, 10.3, 11.4, 18.5
    */
-  test('Property 9: Alarms trigger when metric breaches threshold for evaluation periods', () => {
+  test('Alarms trigger when metric breaches threshold for evaluation periods', () => {
     fc.assert(
       fc.property(
         fc.record({
@@ -244,31 +239,31 @@ describe('Alarm Triggering Logic Properties', () => {
             // Evaluate the alarm
             const state = evaluator.evaluate(value, timestamp);
 
-            // Property 1: Alarm should be in ALARM state when consecutive breaches >= evaluation periods
+            // Alarm should be in ALARM state when consecutive breaches >= evaluation periods
             if (consecutiveBreaches >= config.evaluationPeriods) {
               shouldBeInAlarm = true;
               expect(state).toBe('ALARM');
             }
 
-            // Property 2: Alarm should return to OK when no breaches occur
+            // Alarm should return to OK when no breaches occur
             if (!isBreaching && consecutiveBreaches === 0) {
               shouldBeInAlarm = false;
               expect(state).toBe('OK');
             }
 
-            // Property 3: Alarm should be in INSUFFICIENT_DATA when breaches < evaluation periods
+            // Alarm should be in INSUFFICIENT_DATA when breaches < evaluation periods
             if (isBreaching && consecutiveBreaches < config.evaluationPeriods) {
               expect(state).toBe('INSUFFICIENT_DATA');
             }
           }
 
-          // Property 4: Final state should match expected state
+          // Final state should match expected state
           const finalState = evaluator.getState();
           if (shouldBeInAlarm) {
             expect(finalState).toBe('ALARM');
           }
 
-          // Property 5: Alarm actions should be configured
+          // Alarm actions should be configured
           const alarmActions = evaluator.getAlarmActions();
           expect(alarmActions).toContain(config.snsTopicArn);
         }
@@ -278,9 +273,9 @@ describe('Alarm Triggering Logic Properties', () => {
   });
 
   /**
-   * Property 9 (variant): Test alarm triggering with specific breach patterns
+   * Test alarm triggering with specific breach patterns
    */
-  test('Property 9: Alarms trigger correctly with various breach patterns', () => {
+  test('Alarms trigger correctly with various breach patterns', () => {
     fc.assert(
       fc.property(
         fc.record({
@@ -338,9 +333,9 @@ describe('Alarm Triggering Logic Properties', () => {
   });
 
   /**
-   * Property 9 (variant): Test notification timing requirement (within 60 seconds)
+   * Test notification timing requirement (within 60 seconds)
    */
-  test('Property 9: Alarm notifications should be triggered within 60 seconds of state change', () => {
+  test('Alarm notifications should be triggered within 60 seconds of state change', () => {
     fc.assert(
       fc.property(
         fc.record({
@@ -404,9 +399,9 @@ describe('Alarm Triggering Logic Properties', () => {
   });
 
   /**
-   * Property 9 (variant): Test different comparison operators
+   * Test different comparison operators
    */
-  test('Property 9: Alarms work correctly with all comparison operators', () => {
+  test('Alarms work correctly with all comparison operators', () => {
     fc.assert(
       fc.property(
         fc.record({
@@ -478,9 +473,9 @@ describe('Alarm Triggering Logic Properties', () => {
   });
 
   /**
-   * Property 9 (variant): Test alarm creation with AlarmManager
+   * Test alarm creation with AlarmManager
    */
-  test('Property 9: AlarmManager creates alarms with correct triggering configuration', async () => {
+  test('AlarmManager creates alarms with correct triggering configuration', async () => {
     await fc.assert(
       fc.asyncProperty(
         fc.record({
@@ -520,23 +515,23 @@ describe('Alarm Triggering Logic Properties', () => {
           const command = mockSend.mock.calls[0][0];
           expect(command).toBeInstanceOf(PutMetricAlarmCommand);
 
-          // Property 1: Alarm should be created with correct name
+          // Alarm should be created with correct name
           // The AlarmManager was called with the correct config
           expect(alarmConfig.alarmName).toContain('Test-Alarm');
           
-          // Property 2: Alarm configuration values should be valid
+          // Alarm configuration values should be valid
           expect(config.threshold).toBeGreaterThan(0);
           expect(config.evaluationPeriods).toBeGreaterThan(0);
           expect(config.period).toBeGreaterThan(0);
 
-          // Property 3: Alarm should have actions enabled
+          // Alarm should have actions enabled
           expect(alarmConfig.actionsEnabled).toBe(true);
           expect(alarmConfig.alarmActions.length).toBeGreaterThan(0);
 
-          // Property 4: Alarm should have correct comparison operator
+          // Alarm should have correct comparison operator
           expect(alarmConfig.comparisonOperator).toBe('GreaterThanThreshold');
 
-          // Property 5: Alarm should have severity
+          // Alarm should have severity
           expect(['critical', 'warning', 'info']).toContain(config.severity);
         }
       ),
@@ -545,9 +540,9 @@ describe('Alarm Triggering Logic Properties', () => {
   });
 
   /**
-   * Property 9 (variant): Test specific alarm types from requirements
+   * Test specific alarm types from requirements
    */
-  test('Property 9: Specific alarm types match requirement thresholds', async () => {
+  test('Specific alarm types match requirement thresholds', async () => {
     await fc.assert(
       fc.asyncProperty(
         fc.constantFrom(
@@ -608,9 +603,9 @@ describe('Alarm Triggering Logic Properties', () => {
   });
 
   /**
-   * Property 9 (edge case): Test alarm behavior at threshold boundary
+   * Test alarm behavior at threshold boundary
    */
-  test('Property 9: Alarms handle threshold boundary conditions correctly', () => {
+  test('Alarms handle threshold boundary conditions correctly', () => {
     fc.assert(
       fc.property(
         fc.record({
@@ -666,9 +661,9 @@ describe('Alarm Triggering Logic Properties', () => {
   });
 
   /**
-   * Property 9 (edge case): Test alarm reset behavior
+   * Test alarm reset behavior
    */
-  test('Property 9: Alarms reset correctly after returning to OK state', () => {
+  test('Alarms reset correctly after returning to OK state', () => {
     fc.assert(
       fc.property(
         fc.record({

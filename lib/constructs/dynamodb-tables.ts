@@ -15,8 +15,6 @@ import { EnvironmentConfig } from '../config/types';
  * 
  * Privacy-first design: No audio data is stored, only metadata and redacted
  * transcription snippets (max 200 characters).
- * 
- * Requirements: 6.1, 6.4, 6.5, 7.3, 9.2
  */
 export class DynamoDbTablesConstruct extends Construct {
   public readonly connectionsTable: dynamodb.Table;
@@ -28,13 +26,13 @@ export class DynamoDbTablesConstruct extends Construct {
 
     // Create Connection Store Table
     // Tracks active WebSocket connections with automatic cleanup via TTL
-    // Requirement 1.2: Store Connection_ID with timestamp on connection establishment
-    // Requirement 1.7: TTL enabled to automatically delete connection records after 24 hours
+    // Store Connection_ID with timestamp on connection establishment
+    // TTL enabled to automatically delete connection records after 24 hours
     this.connectionsTable = new dynamodb.Table(this, 'ConnectionsTable', {
       tableName: `${config.stackName}-Connections`,
       
       // Partition key: connectionId (unique WebSocket connection identifier)
-      // Requirement 1.1: Connection_ID is the primary identifier
+      // Connection_ID is the primary identifier
       partitionKey: {
         name: 'connectionId',
         type: dynamodb.AttributeType.STRING,
@@ -47,11 +45,11 @@ export class DynamoDbTablesConstruct extends Construct {
       },
       
       // On-demand billing mode for Free Tier compliance
-      // Requirement 9.2: Use On-Demand billing to avoid idle capacity costs
+      // Use On-Demand billing to avoid idle capacity costs
       billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
       
       // Enable TTL for automatic data expiration (24 hours)
-      // Requirement 1.7: Automatically delete connection records after 24 hours
+      // Automatically delete connection records after 24 hours
       timeToLiveAttribute: 'ttl',
       
       // Disable point-in-time recovery for cost optimization
@@ -60,7 +58,7 @@ export class DynamoDbTablesConstruct extends Construct {
       },
       
       // Encryption at rest using AWS managed keys (free)
-      // Requirement 6.7: Encrypt data at rest with AWS managed keys
+      // Encrypt data at rest with AWS managed keys
       encryption: dynamodb.TableEncryption.AWS_MANAGED,
       
       // Removal policy: DESTROY for dev, RETAIN for production
@@ -73,7 +71,7 @@ export class DynamoDbTablesConstruct extends Construct {
     });
 
     // Add tags to Connection Store Table
-    // Requirement 7.3: Tag all resources with Project=VocalShield
+    // Tag all resources with Project=VocalShield
     cdk.Tags.of(this.connectionsTable).add('Name', `${config.stackName}-Connections`);
     cdk.Tags.of(this.connectionsTable).add('DataType', 'ConnectionMetadata');
     cdk.Tags.of(this.connectionsTable).add('TTL', '24 hours');
@@ -94,14 +92,14 @@ export class DynamoDbTablesConstruct extends Construct {
 
     // Create Metadata Store Table
     // Stores call session metadata and fraud detection results with 24-hour retention
-    // Requirement 6.1: Store call metadata (callSessionId, timestamp, riskScore, threatLevel, fraudIndicators)
-    // Requirement 6.2: SHALL NOT store raw audio data, audio recordings, or complete transcriptions
-    // Requirement 6.4: TTL enabled to automatically delete records after 24 hours
+    // Store call metadata (callSessionId, timestamp, riskScore, threatLevel, fraudIndicators)
+    // SHALL NOT store raw audio data, audio recordings, or complete transcriptions
+    // TTL enabled to automatically delete records after 24 hours
     this.metadataTable = new dynamodb.Table(this, 'MetadataTable', {
       tableName: `${config.stackName}-Metadata`,
       
       // Partition key: callSessionId (unique call session identifier)
-      // Requirement 6.1: callSessionId is the primary identifier for call sessions
+      // CallSessionId is the primary identifier for call sessions
       partitionKey: {
         name: 'callSessionId',
         type: dynamodb.AttributeType.STRING,
@@ -114,12 +112,12 @@ export class DynamoDbTablesConstruct extends Construct {
       },
       
       // On-Demand billing mode for Free Tier compliance
-      // Requirement 6.5: Use On-Demand billing mode
-      // Requirement 9.2: Avoid idle capacity costs
+      // Use On-Demand billing mode
+      // Avoid idle capacity costs
       billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
       
       // Enable TTL for automatic data expiration (24 hours)
-      // Requirement 6.4: Automatically delete records after 24 hours for privacy
+      // Automatically delete records after 24 hours for privacy
       timeToLiveAttribute: 'ttl',
       
       // Disable point-in-time recovery for cost optimization
@@ -128,7 +126,7 @@ export class DynamoDbTablesConstruct extends Construct {
       },
       
       // Encryption at rest using AWS managed keys (free)
-      // Requirement 6.7: Encrypt data at rest with AWS managed keys
+      // Encrypt data at rest with AWS managed keys
       encryption: dynamodb.TableEncryption.AWS_MANAGED,
       
       // Removal policy: DESTROY for dev, RETAIN for production
@@ -156,7 +154,7 @@ export class DynamoDbTablesConstruct extends Construct {
     });
 
     // Add tags to Metadata Store Table
-    // Requirement 7.3: Tag all resources with Project=VocalShield
+    // Tag all resources with Project=VocalShield
     cdk.Tags.of(this.metadataTable).add('Name', `${config.stackName}-Metadata`);
     cdk.Tags.of(this.metadataTable).add('DataType', 'CallMetadata');
     cdk.Tags.of(this.metadataTable).add('TTL', '24 hours');

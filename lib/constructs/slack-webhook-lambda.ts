@@ -10,8 +10,6 @@
  * - Retrieves webhook URL from Secrets Manager
  * - Dead Letter Queue for failed invocations
  * - X-Ray tracing enabled
- * 
- * Requirements: 16.5
  */
 
 import * as cdk from 'aws-cdk-lib';
@@ -40,14 +38,14 @@ export class SlackWebhookLambdaConstruct extends Construct {
 
     const { config, criticalAlertsTopic, warningAlertsTopic, infoAlertsTopic } = props;
 
-    // Create Dead Letter Queue for failed Lambda invocations (Task 9.2)
+    // Create Dead Letter Queue for failed Lambda invocations
     this.deadLetterQueue = new sqs.Queue(this, 'SlackWebhookDLQ', {
       queueName: `MACHER-SlackWebhook-DLQ-${config.tags.Environment}`,
       retentionPeriod: cdk.Duration.days(14), // Retain failed messages for 14 days
       encryption: sqs.QueueEncryption.SQS_MANAGED,
     });
 
-    // Create Slack Webhook Lambda function (Task 9.1)
+    // Create Slack Webhook Lambda function
     this.slackWebhookFunction = new lambda.Function(this, 'SlackWebhookFunction', {
       functionName: `MACHER-SlackWebhook-${config.tags.Environment}`,
       runtime: lambda.Runtime.NODEJS_20_X,
@@ -77,7 +75,7 @@ export class SlackWebhookLambdaConstruct extends Construct {
       })
     );
 
-    // Subscribe Lambda to SNS topics (Task 9.2)
+    // Subscribe Lambda to SNS topics
     // Critical alerts
     criticalAlertsTopic.addSubscription(
       new subscriptions.LambdaSubscription(this.slackWebhookFunction, {

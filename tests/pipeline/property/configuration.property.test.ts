@@ -3,8 +3,6 @@
  * 
  * These tests verify universal properties of the configuration system
  * using randomized test data to ensure correctness across all inputs.
- * 
- * Requirements: 2.5, 7.4, 7.5, 2.2
  */
 
 import * as fc from 'fast-check';
@@ -105,14 +103,11 @@ describe('Configuration Management Property Tests', () => {
   });
 
   /**
-   * Feature: deployment-cicd-pipeline, Property 7: Environment configuration isolation
    * 
    * For any deployment to a specific environment, the pipeline should load and use only
    * that environment's configuration file, with no cross-environment configuration leakage.
-   * 
-   * Validates: Requirements 2.2
    */
-  describe('Property 7: Environment configuration isolation', () => {
+  describe('Environment configuration isolation', () => {
     test('loading environment config should not leak data from other environments', () => {
       fc.assert(
         fc.property(
@@ -311,14 +306,11 @@ describe('Configuration Management Property Tests', () => {
   });
 
   /**
-   * Feature: deployment-cicd-pipeline, Property 10: Configuration validation
    * 
    * For any environment configuration with undefined required variables or placeholder values,
    * the pipeline should fail immediately with a descriptive error message.
-   * 
-   * Validates: Requirements 2.5, 7.4, 7.5
    */
-  describe('Property 10: Configuration validation', () => {
+  describe('Configuration validation', () => {
     test('configurations with placeholder values should fail validation', () => {
       fc.assert(
         fc.property(

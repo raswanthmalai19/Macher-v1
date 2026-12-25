@@ -1,7 +1,5 @@
 /**
  * Unit tests for Transcribe Streaming Client
- * 
- * Validates Requirements 3.1, 3.2, 3.3
  */
 
 import { TranscribeStreamingService, createTranscribeService } from './transcribe-client';
@@ -12,14 +10,14 @@ describe('TranscribeStreamingService', () => {
       const service = createTranscribeService();
       const config = service.getConfig();
 
-      // Requirement 3.1: Initialize with us-east-1 region
+      // Initialize with us-east-1 region
       expect(config.region).toBe('us-east-1');
       
-      // Requirement 3.2: Configure with 16kHz sample rate and PCM encoding
+      // Configure with 16kHz sample rate and PCM encoding
       expect(config.mediaSampleRateHertz).toBe(16000);
       expect(config.mediaEncoding).toBe('pcm');
       
-      // Requirement 3.3: Enable partial results stabilization with high stability
+      // Enable partial results stabilization with high stability
       expect(config.enablePartialResultsStabilization).toBe(true);
       expect(config.partialResultsStability).toBe('high');
       
@@ -75,7 +73,7 @@ describe('TranscribeStreamingService', () => {
       const service = createTranscribeService();
       const config = service.getConfig();
       
-      // Requirement 3.2: MediaSampleRateHertz must be 16000
+      // MediaSampleRateHertz must be 16000
       expect(config.mediaSampleRateHertz).toBe(16000);
     });
 
@@ -83,7 +81,7 @@ describe('TranscribeStreamingService', () => {
       const service = createTranscribeService();
       const config = service.getConfig();
       
-      // Requirement 3.2: MediaEncoding must be pcm
+      // MediaEncoding must be pcm
       expect(config.mediaEncoding).toBe('pcm');
     });
 
@@ -91,7 +89,7 @@ describe('TranscribeStreamingService', () => {
       const service = createTranscribeService();
       const config = service.getConfig();
       
-      // Requirement 3.3: EnablePartialResultsStabilization must be true
+      // EnablePartialResultsStabilization must be true
       expect(config.enablePartialResultsStabilization).toBe(true);
     });
 
@@ -99,7 +97,7 @@ describe('TranscribeStreamingService', () => {
       const service = createTranscribeService();
       const config = service.getConfig();
       
-      // Requirement 3.3: PartialResultsStability must be high
+      // PartialResultsStability must be high
       expect(config.partialResultsStability).toBe('high');
     });
   });
@@ -108,7 +106,6 @@ describe('TranscribeStreamingService', () => {
 describe('Example 1: Transcribe Configuration', () => {
   /**
    * Example 1: Transcribe Configuration
-   * Validates: Requirements 3.2, 3.3
    * 
    * Verify Transcribe is configured with language detection (English, Spanish, Mandarin)
    * and partial results stabilization
@@ -117,20 +114,20 @@ describe('Example 1: Transcribe Configuration', () => {
     const service = createTranscribeService();
     const config = service.getConfig();
 
-    // Requirement 3.2: Language detection for English, Spanish, and Mandarin
+    // Language detection for English, Spanish, and Mandarin
     // English only for now: automatic language detection is not used
     expect(config.languageCode).toBe('en-US');
     
-    // Requirement 3.2: MediaSampleRateHertz: 16000
+    // MediaSampleRateHertz: 16000
     expect(config.mediaSampleRateHertz).toBe(16000);
     
-    // Requirement 3.2: MediaEncoding: pcm
+    // MediaEncoding: pcm
     expect(config.mediaEncoding).toBe('pcm');
     
-    // Requirement 3.3: EnablePartialResultsStabilization: true
+    // EnablePartialResultsStabilization: true
     expect(config.enablePartialResultsStabilization).toBe(true);
     
-    // Requirement 3.3: PartialResultsStability: high
+    // PartialResultsStability: high
     expect(config.partialResultsStability).toBe('high');
   });
 

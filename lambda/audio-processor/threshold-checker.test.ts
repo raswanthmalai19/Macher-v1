@@ -1,9 +1,9 @@
 /**
  * Unit tests for analysis threshold checker
  * 
- * Requirements 3.7: Trigger fraud analysis when transcription reaches 50 words OR 10 seconds of speech
+ * Trigger fraud analysis when transcription reaches 50 words OR 10 seconds of speech
  * 
- * Task 7.3: Write unit tests for threshold logic
+ * Write unit tests for threshold logic
  */
 
 import { CallSessionState, checkAnalysisThreshold, triggerFraudAnalysis } from './index';

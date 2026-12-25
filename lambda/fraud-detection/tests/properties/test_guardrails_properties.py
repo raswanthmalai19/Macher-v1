@@ -119,21 +119,18 @@ def text_without_pii(draw):
     return text
 
 
-# Property 13: PII Redaction Completeness
-# **Validates: Requirements 10.2, 10.3**
+# PII Redaction Completeness
 
 @pytest.mark.property
 @given(text_with_single_pii())
 @settings(max_examples=100, deadline=None)
-def test_property_13_single_pii_redaction_completeness(text_and_pii):
+def test_single_pii_redaction_completeness(text_and_pii):
     """
-    Property 13: PII Redaction Completeness (Single PII)
+    PII Redaction Completeness (Single PII)
     
     For any transcript containing a single PII instance (name, address, phone, email, 
     SSN, credit card, or bank account), the guardrails should detect and redact the 
     PII with an appropriate placeholder token.
-    
-    **Validates: Requirements 10.2, 10.3**
     """
     text, pii_type, pii_value = text_and_pii
     
@@ -200,15 +197,13 @@ def test_property_13_single_pii_redaction_completeness(text_and_pii):
 @pytest.mark.property
 @given(text_with_multiple_pii())
 @settings(max_examples=100, deadline=None)
-def test_property_13_multiple_pii_redaction_completeness(text_and_pii_items):
+def test_multiple_pii_redaction_completeness(text_and_pii_items):
     """
-    Property 13: PII Redaction Completeness (Multiple PII)
+    PII Redaction Completeness (Multiple PII)
     
     For any transcript containing multiple PII instances of different types, 
     the guardrails should detect and redact all PII instances with appropriate 
     placeholder tokens.
-    
-    **Validates: Requirements 10.2, 10.3**
     """
     text, pii_items = text_and_pii_items
     
@@ -274,14 +269,12 @@ def test_property_13_multiple_pii_redaction_completeness(text_and_pii_items):
 @pytest.mark.property
 @given(text_without_pii())
 @settings(max_examples=50, deadline=None)
-def test_property_13_no_false_positives(text):
+def test_no_false_positives(text):
     """
-    Property 13: PII Redaction Completeness (No false positives)
+    PII Redaction Completeness (No false positives)
     
     For any transcript that does not contain PII, the guardrails should not 
     detect or redact any content, returning the original text unchanged.
-    
-    **Validates: Requirements 10.2, 10.3**
     """
     # Skip empty or very short text
     assume(len(text.strip()) >= 10)
@@ -338,15 +331,13 @@ def test_property_13_no_false_positives(text):
     )
 )
 @settings(max_examples=50, deadline=None)
-def test_property_13_batch_redaction_consistency(text_pii_list):
+def test_batch_redaction_consistency(text_pii_list):
     """
-    Property 13: PII Redaction Completeness (Batch consistency)
+    PII Redaction Completeness (Batch consistency)
     
     For any batch of transcripts, each containing PII, the guardrails should 
     consistently detect and redact PII across all transcripts, maintaining 
     the same redaction behavior for identical PII instances.
-    
-    **Validates: Requirements 10.2, 10.3**
     """
     # Mock the Bedrock Runtime client
     with patch('boto3.client') as mock_boto_client:
@@ -395,14 +386,12 @@ def test_property_13_batch_redaction_consistency(text_pii_list):
 
 
 @pytest.mark.property
-def test_property_13_empty_text_handling():
+def test_empty_text_handling():
     """
-    Property 13: PII Redaction Completeness (Edge case: empty text)
+    PII Redaction Completeness (Edge case: empty text)
     
     For empty or whitespace-only text, the guardrails should handle gracefully
     without errors, returning an empty redaction result.
-    
-    **Validates: Requirements 10.2, 10.3**
     """
     # Test with empty string
     with patch('boto3.client') as mock_boto_client:
@@ -431,14 +420,12 @@ def test_property_13_empty_text_handling():
 @pytest.mark.property
 @given(text_with_single_pii())
 @settings(max_examples=50, deadline=None)
-def test_property_13_idempotency(text_and_pii):
+def test_idempotency(text_and_pii):
     """
-    Property 13: PII Redaction Completeness (Idempotency)
+    PII Redaction Completeness (Idempotency)
     
     For any text, applying redaction multiple times should produce the same result
     as applying it once. Redaction should be idempotent.
-    
-    **Validates: Requirements 10.2, 10.3**
     """
     text, pii_type, pii_value = text_and_pii
     

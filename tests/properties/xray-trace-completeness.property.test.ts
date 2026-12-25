@@ -1,10 +1,7 @@
 /**
  * Property Test: X-Ray Trace Completeness
  * 
- * Feature: monitoring-and-observability
- * Property 6: X-Ray Trace Completeness
- * 
- * Validates: Requirements 4.3
+ * X-Ray Trace Completeness
  * 
  * For any request flowing through the system, the X-Ray trace should contain
  * segments for all services invoked during that request (API Gateway, Lambda,
@@ -225,7 +222,7 @@ const requestFlowArbitrary = fc.record({
 });
 
 describe('Property Test: X-Ray Trace Completeness', () => {
-  test('Property 6: For any request flow, X-Ray trace contains segments for all invoked services', () => {
+  test('For any request flow, X-Ray trace contains segments for all invoked services', () => {
     fc.assert(
       fc.property(
         requestFlowArbitrary,
@@ -259,7 +256,7 @@ describe('Property Test: X-Ray Trace Completeness', () => {
     );
   });
 
-  test('Property 6 (Edge Case): Trace with single service contains that service segment', () => {
+  test('Trace with single service contains that service segment', () => {
     fc.assert(
       fc.property(
         fc.constantFrom(...Object.values(ServiceType)),
@@ -281,7 +278,7 @@ describe('Property Test: X-Ray Trace Completeness', () => {
     );
   });
 
-  test('Property 6 (Edge Case): Trace with all services contains all service segments', () => {
+  test('Trace with all services contains all service segments', () => {
     const allServices = Object.values(ServiceType);
     const flow: RequestFlow = {
       services: allServices,
@@ -301,7 +298,7 @@ describe('Property Test: X-Ray Trace Completeness', () => {
     }
   });
 
-  test('Property 6 (Invariant): Trace segments are ordered chronologically', () => {
+  test('Trace segments are ordered chronologically', () => {
     fc.assert(
       fc.property(
         requestFlowArbitrary,
@@ -322,7 +319,7 @@ describe('Property Test: X-Ray Trace Completeness', () => {
     );
   });
 
-  test('Property 6 (Invariant): Trace duration equals sum of segment durations for sequential flow', () => {
+  test('Trace duration equals sum of segment durations for sequential flow', () => {
     fc.assert(
       fc.property(
         requestFlowArbitrary,
@@ -343,7 +340,7 @@ describe('Property Test: X-Ray Trace Completeness', () => {
     );
   });
 
-  test('Property 6 (Real-world scenario): Audio processing flow contains expected services', () => {
+  test('Audio processing flow contains expected services', () => {
     // Typical audio processing flow:
     // API Gateway -> Lambda -> DynamoDB + Transcribe + Bedrock + SNS + EventBridge
     const audioProcessingFlow: RequestFlow = {
@@ -375,7 +372,7 @@ describe('Property Test: X-Ray Trace Completeness', () => {
     expect(actualServices.has(ServiceType.EventBridge)).toBe(true);
   });
 
-  test('Property 6 (Real-world scenario): Connection flow contains expected services', () => {
+  test('Connection flow contains expected services', () => {
     // Typical WebSocket connection flow:
     // API Gateway -> Lambda -> DynamoDB
     const connectionFlow: RequestFlow = {
@@ -399,7 +396,7 @@ describe('Property Test: X-Ray Trace Completeness', () => {
     expect(actualServices.has(ServiceType.DynamoDB)).toBe(true);
   });
 
-  test('Property 6 (Negative case): Incomplete trace is detected', () => {
+  test('Incomplete trace is detected', () => {
     // Create a flow with multiple services
     const flow: RequestFlow = {
       services: [
@@ -425,7 +422,7 @@ describe('Property Test: X-Ray Trace Completeness', () => {
     expect(result.missing).toHaveLength(1);
   });
 
-  test('Property 6 (Validation): Trace ID format is valid', () => {
+  test('Trace ID format is valid', () => {
     fc.assert(
       fc.property(
         requestFlowArbitrary,
@@ -454,7 +451,7 @@ describe('Property Test: X-Ray Trace Completeness', () => {
     );
   });
 
-  test('Property 6 (Validation): Segment IDs are unique within trace', () => {
+  test('Segment IDs are unique within trace', () => {
     fc.assert(
       fc.property(
         requestFlowArbitrary,

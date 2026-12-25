@@ -12,8 +12,6 @@ import { devConfig } from '../../lib/config/dev';
  * - Audio Processor Lambda has permission to publish to the topic
  * - SNS topic ARN is passed to Audio Processor as environment variable
  * - Topic has required tags
- * 
- * Requirements: 9.1, 9.2, 9.4
  */
 describe('SNS Topic Configuration', () => {
   let template: Template;

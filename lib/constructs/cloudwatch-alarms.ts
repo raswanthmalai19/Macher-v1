@@ -25,8 +25,6 @@ export interface CloudWatchAlarmsConstructProps {
  * - Dead-letter queue: Alert when messages appear in DLQ
  * 
  * All alarms send notifications to SNS topic for email alerts.
- * 
- * Requirements: 6.8, 7.5
  */
 export class CloudWatchAlarmsConstruct extends Construct {
   public readonly alarmTopic: sns.Topic;

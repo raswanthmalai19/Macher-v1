@@ -3,8 +3,6 @@
  * 
  * These tests verify specific examples, edge cases, and error conditions
  * for the test execution framework.
- * 
- * Requirements: 3.1, 3.2, 3.3, 3.4, 3.5
  */
 
 import { execSync } from 'child_process';

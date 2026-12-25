@@ -7,10 +7,7 @@ import { CloudWatchClient, PutMetricDataCommand } from '@aws-sdk/client-cloudwat
  * Property-Based Tests for Custom Metric Limit Compliance
  * 
  * These tests validate:
- * - Property 27: Custom Metric Limit Compliance
- * 
- * Feature: monitoring-and-observability
- * Validates: Requirements 14.7
+ * - Custom Metric Limit Compliance
  */
 
 // Mock CloudWatch client
@@ -58,14 +55,12 @@ describe('Custom Metric Limit Compliance Properties', () => {
   });
 
   /**
-   * Property 27: Custom Metric Limit Compliance
+   * Custom Metric Limit Compliance
    * 
-   * Universal Property: For any point in time, the total number of custom metrics
+   * For any point in time, the total number of custom metrics
    * published by the Monitoring System should not exceed 10 (Free Tier limit).
-   * 
-   * Validates: Requirements 14.7
    */
-  test('Property 27: Custom metric count never exceeds Free Tier limit of 10', async () => {
+  test('Custom metric count never exceeds Free Tier limit of 10', async () => {
     await fc.assert(
       fc.asyncProperty(
         // Generate various metric publication scenarios
@@ -133,9 +128,9 @@ describe('Custom Metric Limit Compliance Properties', () => {
   });
 
   /**
-   * Property 27 (variant): Test limit enforcement with sequential publications
+   * Test limit enforcement with sequential publications
    */
-  test('Property 27: Limit is enforced across sequential metric publications', async () => {
+  test('Limit is enforced across sequential metric publications', async () => {
     await fc.assert(
       fc.asyncProperty(
         // Generate a sequence of metric names to publish
@@ -165,9 +160,9 @@ describe('Custom Metric Limit Compliance Properties', () => {
   });
 
   /**
-   * Property 27 (variant): Test that dimensions don't create new metrics
+   * Test that dimensions don't create new metrics
    */
-  test('Property 27: Different dimensions for same metric do not count as separate metrics', async () => {
+  test('Different dimensions for same metric do not count as separate metrics', async () => {
     await fc.assert(
       fc.asyncProperty(
         // Generate multiple dimension combinations for the same metric
@@ -203,9 +198,9 @@ describe('Custom Metric Limit Compliance Properties', () => {
   });
 
   /**
-   * Property 27 (variant): Test limit enforcement with business KPIs
+   * Test limit enforcement with business KPIs
    */
-  test('Property 27: Business KPI metrics respect the 10 metric limit', async () => {
+  test('Business KPI metrics respect the 10 metric limit', async () => {
     await fc.assert(
       fc.asyncProperty(
         fc.array(
@@ -245,9 +240,9 @@ describe('Custom Metric Limit Compliance Properties', () => {
   });
 
   /**
-   * Property 27 (variant): Test limit enforcement across multiple namespaces
+   * Test limit enforcement across multiple namespaces
    */
-  test('Property 27: Limit is enforced across all namespaces combined', async () => {
+  test('Limit is enforced across all namespaces combined', async () => {
     await fc.assert(
       fc.asyncProperty(
         fc.record({

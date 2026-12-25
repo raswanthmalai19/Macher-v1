@@ -139,7 +139,6 @@ export class WebSocketConnectionPool {
 
   /**
    * Acquire a connection for a session
-   * Requirements: 1.1, 1.3, 4.1, 5.1
    */
   async acquireConnection(sessionId: string, config: TranscriptionConfig): Promise<WebSocketConnection> {
     // Check if connection already exists
@@ -155,7 +154,6 @@ export class WebSocketConnectionPool {
 
   /**
    * Create a new connection with exponential backoff retry
-   * Requirements: 1.4, 7.2, 7.6
    */
   private async createConnectionWithRetry(
     sessionId: string,
@@ -187,7 +185,7 @@ export class WebSocketConnectionPool {
         error: transcribeError.message 
       });
 
-      // Requirement 7.6: Handle rate limit errors with queuing
+      // Handle rate limit errors with queuing
       if (this.errorHandler.isRateLimitError(transcribeError) && attempt < this.MAX_RETRY_ATTEMPTS) {
         this.logger.warn('Rate limit detected, queuing request', { sessionId, attempt });
         await this.handleRateLimit(sessionId);
@@ -223,7 +221,7 @@ export class WebSocketConnectionPool {
 
   /**
    * Handle rate limit by queuing and delaying requests
-   * Requirement 7.6: Rate limit handling
+   * Rate limit handling
    */
   private async handleRateLimit(sessionId: string): Promise<void> {
     this.logger.info('Handling rate limit', { sessionId });
@@ -236,7 +234,6 @@ export class WebSocketConnectionPool {
 
   /**
    * Create a new WebSocket connection to Amazon Transcribe
-   * Requirements: 1.1, 1.2, 1.3
    */
   private async createConnection(sessionId: string, config: TranscriptionConfig): Promise<TranscribeWebSocketConnection> {
     const connectionId = `conn-${sessionId}-${Date.now()}`;
@@ -329,7 +326,6 @@ export class WebSocketConnectionPool {
 
   /**
    * Release a connection back to the pool
-   * Requirements: 1.7
    */
   async releaseConnection(sessionId: string): Promise<void> {
     const connection = this.connections.get(sessionId);
@@ -354,7 +350,6 @@ export class WebSocketConnectionPool {
 
   /**
    * Check if a connection is healthy
-   * Requirements: 1.5
    */
   isConnectionHealthy(sessionId: string): boolean {
     const connection = this.connections.get(sessionId);
@@ -379,7 +374,6 @@ export class WebSocketConnectionPool {
 
   /**
    * Reconnect a lost connection
-   * Requirements: 1.6, 7.3
    */
   async reconnect(sessionId: string, config: TranscriptionConfig): Promise<WebSocketConnection> {
     this.logger.info('Attempting to reconnect', { sessionId });
@@ -401,7 +395,6 @@ export class WebSocketConnectionPool {
 
   /**
    * Start health monitoring for all connections
-   * Requirements: 1.5, 8.5
    */
   private startHealthMonitoring(): void {
     this.healthCheckInterval = setInterval(() => {
@@ -418,7 +411,7 @@ export class WebSocketConnectionPool {
           // Connection will be reconnected when next used
         }
         
-        // Requirement 8.5: Close idle connections after 30 seconds
+        // Close idle connections after 30 seconds
         const idleTime = now - connection.lastActivity;
         if (idleTime > IDLE_TIMEOUT_MS && connection.isOpen) {
           this.logger.info('Closing idle connection', { 

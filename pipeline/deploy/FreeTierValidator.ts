@@ -3,8 +3,6 @@
  * 
  * This module validates AWS resource configurations against Free Tier limits
  * and estimates monthly costs to ensure deployments stay within budget constraints.
- * 
- * Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6
  */
 
 import {
@@ -110,8 +108,6 @@ export class FreeTierValidator {
   /**
    * Validates Lambda function configuration against Free Tier limits.
    * 
-   * Requirements: 11.1, 11.2
-   * 
    * @param config - Lambda configuration to validate
    * @returns Validation result with errors and warnings
    */
@@ -119,7 +115,7 @@ export class FreeTierValidator {
     const errors: string[] = [];
     const warnings: string[] = [];
 
-    // Validate memory size (Requirement 11.1)
+    // Validate memory size
     if (config.memorySize < 128) {
       errors.push('Lambda memory size must be at least 128 MB');
     } else if (config.memorySize > FREE_TIER_LIMITS.lambda.maxMemoryMB) {
@@ -132,7 +128,7 @@ export class FreeTierValidator {
       );
     }
 
-    // Validate timeout (Requirement 11.2)
+    // Validate timeout
     if (config.timeout < 1) {
       errors.push('Lambda timeout must be at least 1 second');
     } else if (config.timeout > FREE_TIER_LIMITS.lambda.maxTimeoutSeconds) {
@@ -170,8 +166,6 @@ export class FreeTierValidator {
   /**
    * Validates DynamoDB table configuration against Free Tier limits.
    * 
-   * Requirements: 11.4
-   * 
    * @param config - DynamoDB configuration to validate
    * @returns Validation result with errors and warnings
    */
@@ -179,7 +173,7 @@ export class FreeTierValidator {
     const errors: string[] = [];
     const warnings: string[] = [];
 
-    // Validate billing mode (Requirement 11.4)
+    // Validate billing mode
     if (config.billingMode !== FREE_TIER_LIMITS.dynamodb.requiredBillingMode) {
       errors.push(
         `DynamoDB billing mode must be "${FREE_TIER_LIMITS.dynamodb.requiredBillingMode}" for Free Tier compliance. Current: "${config.billingMode}"`
@@ -202,8 +196,6 @@ export class FreeTierValidator {
 
   /**
    * Validates API Gateway configuration against Free Tier limits.
-   * 
-   * Requirements: 11.3
    * 
    * @param config - API Gateway configuration to validate
    * @returns Validation result with errors and warnings
@@ -239,8 +231,6 @@ export class FreeTierValidator {
 
   /**
    * Estimates monthly cost based on CloudFormation template.
-   * 
-   * Requirements: 11.6
    * 
    * @param template - CloudFormation template to analyze
    * @returns Cost estimate with breakdown by service
@@ -318,8 +308,6 @@ export class FreeTierValidator {
   /**
    * Checks current AWS usage against Free Tier compliance thresholds.
    * 
-   * Requirements: 11.5, 11.6
-   * 
    * @param usage - Current AWS usage metrics
    * @returns Compliance status with warnings for threshold breaches
    */
@@ -327,7 +315,7 @@ export class FreeTierValidator {
     const warnings: string[] = [];
     const details: Record<string, unknown> = {};
 
-    // Check Lambda usage (Requirement 11.5)
+    // Check Lambda usage
     const lambdaInvocationPercent = 
       (usage.lambda.invocations / FREE_TIER_LIMITS.lambda.monthlyInvocations) * 100;
     const lambdaGBSecondsPercent = 
@@ -438,8 +426,6 @@ export class FreeTierValidator {
 
   /**
    * Generates a comprehensive Free Tier compliance report.
-   * 
-   * Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6
    * 
    * @param template - CloudFormation template to analyze
    * @param usage - Current AWS usage metrics

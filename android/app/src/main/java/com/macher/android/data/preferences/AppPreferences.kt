@@ -38,7 +38,7 @@ class AppPreferences(private val context: Context) {
         const val DEFAULT_SENSITIVITY  = 1f
     }
 
-    // ── Read flows ─────────────────────────────────────────────
+    // Read flows
 
     val enableMonitoring: Flow<Boolean> = context.appSettingsStore.data.map { prefs ->
         prefs[KEY_ENABLE_MONITORING] ?: true
@@ -76,7 +76,7 @@ class AppPreferences(private val context: Context) {
         prefs[KEY_AI_SENSITIVITY] ?: DEFAULT_SENSITIVITY
     }
 
-    // ── Write operations ───────────────────────────────────────
+    // Write operations
 
     suspend fun setEnableMonitoring(value: Boolean) = context.appSettingsStore.edit { prefs ->
         prefs[KEY_ENABLE_MONITORING] = value

@@ -3,8 +3,6 @@
  * 
  * This module manages database migrations, including detection,
  * validation, execution, and rollback of schema changes.
- * 
- * Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6
  */
 
 import { logger } from '../logger';
@@ -77,8 +75,6 @@ export class MigrationManager {
   /**
    * Detects pending migrations that haven't been applied.
    * 
-   * Requirements: 14.1
-   * 
    * @param currentVersion - Current database version
    * @returns Promise resolving to array of pending migrations
    */
@@ -115,8 +111,6 @@ export class MigrationManager {
 
   /**
    * Validates migration scripts for syntax errors.
-   * 
-   * Requirements: 14.5
    * 
    * @param migrations - Migrations to validate
    * @returns Promise resolving to validation result
@@ -188,8 +182,6 @@ export class MigrationManager {
   /**
    * Creates a backup of a DynamoDB table before migration.
    * 
-   * Requirements: 14.4
-   * 
    * @param tableName - Table name to backup
    * @returns Promise resolving to backup information
    */
@@ -232,8 +224,6 @@ export class MigrationManager {
 
   /**
    * Executes a migration.
-   * 
-   * Requirements: 14.2
    * 
    * @param migration - Migration to execute
    * @returns Promise resolving to migration result
@@ -288,8 +278,6 @@ export class MigrationManager {
   /**
    * Rolls back a migration.
    * 
-   * Requirements: 14.3
-   * 
    * @param migration - Migration to rollback
    * @returns Promise resolving to rollback result
    */
@@ -341,8 +329,6 @@ export class MigrationManager {
 
   /**
    * Updates the migration history table.
-   * 
-   * Requirements: 14.6
    * 
    * @param migration - Migration that was executed
    * @param result - Migration execution result

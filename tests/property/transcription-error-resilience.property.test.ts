@@ -1,9 +1,7 @@
 /**
  * Property-Based Test: Transcription Error Resilience
- * Feature: Competition MVP Backend
  * 
- * Property 6: Transcription Error Resilience
- * **Validates: Requirements 3.5**
+ * Transcription Error Resilience
  * 
  * For any Transcription_Service error, the Audio_Processor should log the error
  * and continue processing subsequent audio chunks without terminating the call session.
@@ -19,7 +17,7 @@ jest.mock('@aws-sdk/client-bedrock-agent-runtime');
 jest.mock('@aws-sdk/client-dynamodb');
 jest.mock('@aws-sdk/client-apigatewaymanagementapi');
 
-describe('Property 6: Transcription Error Resilience', () => {
+describe('Transcription Error Resilience', () => {
   let mockTranscribeError: jest.Mock;
   let consoleLogSpy: jest.SpyInstance;
   let consoleErrorSpy: jest.SpyInstance;

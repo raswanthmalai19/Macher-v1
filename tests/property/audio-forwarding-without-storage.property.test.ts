@@ -1,13 +1,10 @@
 /**
- * Feature: competition-mvp-backend, Property 4: Audio Forwarding Without Storage
  * 
  * For any valid audio chunk received, the Audio_Processor should forward it to
  * Transcription_Service and the chunk should not appear in any persistent storage
  * (DynamoDB, S3).
  * 
  * This is a critical privacy requirement - audio must only exist in RAM.
- * 
- * **Validates: Requirements 2.3**
  */
 
 import * as fc from 'fast-check';
@@ -26,7 +23,7 @@ jest.mock('aws-xray-sdk-core', () => ({
   captureAWSv3Client: jest.fn((client) => client),
 }));
 
-describe('Property 4: Audio Forwarding Without Storage', () => {
+describe('Audio Forwarding Without Storage', () => {
   let dynamoDBMock: any;
   let s3Mock: any;
 

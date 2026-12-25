@@ -5,15 +5,12 @@ import { mockClient } from 'aws-sdk-client-mock';
 import { bedrockCircuitBreaker, CircuitState } from '../../lambda/audio-processor/circuit-breaker';
 
 /**
- * Feature: competition-mvp-backend, Property 27: Circuit Breaker Pattern
  * 
  * For any sequence of Bedrock API calls, after 5 consecutive failures, the circuit breaker
  * should open and subsequent calls should fail fast without calling Bedrock, until a timeout
  * period expires.
- * 
- * Validates: Requirements 8.6
  */
-describe('Property 27: Circuit Breaker Pattern', () => {
+describe('Circuit Breaker Pattern', () => {
   const bedrockMock = mockClient(BedrockAgentRuntimeClient);
 
   beforeEach(() => {

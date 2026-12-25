@@ -7,10 +7,7 @@ import { CloudWatchClient, PutMetricDataCommand } from '@aws-sdk/client-cloudwat
  * Property-Based Tests for Metric Publication Timeliness
  * 
  * These tests validate:
- * - Property 2: Metric Publication Timeliness
- * 
- * Feature: monitoring-and-observability
- * Validates: Requirements 1.6
+ * - Metric Publication Timeliness
  */
 
 // Mock CloudWatch client
@@ -58,15 +55,13 @@ describe('Metric Publication Timeliness Properties', () => {
   });
 
   /**
-   * Property 2: Metric Publication Timeliness
+   * Metric Publication Timeliness
    * 
-   * Universal Property: For any metric collected from any component,
+   * For any metric collected from any component,
    * the time between metric generation and publication to CloudWatch
    * should not exceed 60 seconds.
-   * 
-   * Validates: Requirements 1.6
    */
-  test('Property 2: Metrics are published to CloudWatch within 60 seconds', async () => {
+  test('Metrics are published to CloudWatch within 60 seconds', async () => {
     await fc.assert(
       fc.asyncProperty(
         // Generate random metric data with valid names (alphanumeric)
@@ -129,22 +124,22 @@ describe('Metric Publication Timeliness Properties', () => {
           
           const publishedMetric = input.MetricData![0];
           
-          // Property 1: Metric timestamp should match generation time
+          // Metric timestamp should match generation time
           expect(publishedMetric.Timestamp).toEqual(generationTime);
           
-          // Property 2: Time between generation and publication should not exceed 60 seconds
+          // Time between generation and publication should not exceed 60 seconds
           const publicationTime = new Date();
           const timeDifferenceMs = publicationTime.getTime() - generationTime.getTime();
           const timeDifferenceSeconds = timeDifferenceMs / 1000;
           
           expect(timeDifferenceSeconds).toBeLessThanOrEqual(60);
           
-          // Property 3: Metric data should be preserved correctly
+          // Metric data should be preserved correctly
           expect(publishedMetric.MetricName).toBe(metricData.metricName);
           expect(publishedMetric.Value).toBe(metricData.value);
           expect(publishedMetric.Unit).toBe(metricData.unit);
           
-          // Property 4: Dimensions should be preserved
+          // Dimensions should be preserved
           const publishedDimensions = publishedMetric.Dimensions || [];
           const dimensionMap = Object.fromEntries(
             publishedDimensions.map(d => [d.Name!, d.Value!])
@@ -160,9 +155,9 @@ describe('Metric Publication Timeliness Properties', () => {
   });
 
   /**
-   * Property 2 (variant): Test timeliness with batched metrics
+   * Test timeliness with batched metrics
    */
-  test('Property 2: Batched metrics are published within 60 seconds', async () => {
+  test('Batched metrics are published within 60 seconds', async () => {
     await fc.assert(
       fc.asyncProperty(
         // Generate multiple metrics to test batching
@@ -218,9 +213,9 @@ describe('Metric Publication Timeliness Properties', () => {
   });
 
   /**
-   * Property 2 (variant): Test timeliness with automatic batch flushing
+   * Test timeliness with automatic batch flushing
    */
-  test('Property 2: Metrics are auto-flushed when batch size is reached', async () => {
+  test('Metrics are auto-flushed when batch size is reached', async () => {
     await fc.assert(
       fc.asyncProperty(
         // Generate exactly batchSize + 1 metrics to trigger auto-flush
@@ -259,9 +254,9 @@ describe('Metric Publication Timeliness Properties', () => {
   });
 
   /**
-   * Property 2 (variant): Test timeliness with business KPI metrics
+   * Test timeliness with business KPI metrics
    */
-  test('Property 2: Business KPI metrics are published within 60 seconds', async () => {
+  test('Business KPI metrics are published within 60 seconds', async () => {
     await fc.assert(
       fc.asyncProperty(
         fc.record({
@@ -315,9 +310,9 @@ describe('Metric Publication Timeliness Properties', () => {
   });
 
   /**
-   * Property 2 (edge case): Test timeliness with custom timestamp
+   * Test timeliness with custom timestamp
    */
-  test('Property 2: Metrics with custom timestamps preserve original time', async () => {
+  test('Metrics with custom timestamps preserve original time', async () => {
     await fc.assert(
       fc.asyncProperty(
         fc.record({
@@ -370,9 +365,9 @@ describe('Metric Publication Timeliness Properties', () => {
   });
 
   /**
-   * Property 2 (error case): Test timeliness with retry on throttling
+   * Test timeliness with retry on throttling
    */
-  test('Property 2: Metrics are published within 60 seconds even with retries', async () => {
+  test('Metrics are published within 60 seconds even with retries', async () => {
     await fc.assert(
       fc.asyncProperty(
         fc.record({
@@ -426,9 +421,9 @@ describe('Metric Publication Timeliness Properties', () => {
   }, 120000); // 120 second timeout for this test due to retries
 
   /**
-   * Property 2 (performance): Test timeliness under high load
+   * Test timeliness under high load
    */
-  test('Property 2: Metrics are published within 60 seconds under high load', async () => {
+  test('Metrics are published within 60 seconds under high load', async () => {
     await fc.assert(
       fc.asyncProperty(
         // Generate many metrics to simulate high load

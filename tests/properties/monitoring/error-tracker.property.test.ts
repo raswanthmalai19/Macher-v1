@@ -1,8 +1,6 @@
 /**
  * Property-based tests for ErrorTracker
  * 
- * Feature: monitoring-and-observability
- * 
  * These tests validate universal correctness properties for error tracking
  * across randomized inputs.
  */
@@ -31,15 +29,13 @@ describe('ErrorTracker - Property-Based Tests', () => {
   });
 
   /**
-   * Property 14: Error Logging Completeness
+   * Error Logging Completeness
    * 
    * For any error occurring in any component (Lambda exception, API Gateway failure,
    * DynamoDB operation failure), a structured log entry should be created containing
    * error message, stack trace (for exceptions), component name, operation name, and context.
-   * 
-   * **Validates: Requirements 8.1, 8.2, 8.3**
    */
-  describe('Property 14: Error Logging Completeness', () => {
+  describe('Error Logging Completeness', () => {
     it('should log all errors with complete context information', async () => {
       await fc.assert(
         fc.asyncProperty(
@@ -228,15 +224,13 @@ describe('ErrorTracker - Property-Based Tests', () => {
   });
 
   /**
-   * Property 15: Error Categorization
+   * Error Categorization
    * 
    * For any error logged by the system, it should be assigned to exactly one error
    * category (validation, authentication, service, timeout, throttling) and a metric
    * should be published for that category.
-   * 
-   * **Validates: Requirements 8.4, 8.5**
    */
-  describe('Property 15: Error Categorization', () => {
+  describe('Error Categorization', () => {
     it('should assign exactly one category to every error', async () => {
       await fc.assert(
         fc.asyncProperty(

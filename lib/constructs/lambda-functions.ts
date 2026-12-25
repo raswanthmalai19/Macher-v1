@@ -42,7 +42,7 @@ export class LambdaFunctionsConstruct extends Construct {
 
     const { config, connectionsTableName, connectionsTableArn, metadataTableName, metadataTableArn, guardianLinksTableName, guardianLinksTableArn } = props;
 
-    // Create Connect Handler Lambda (Task 5.1)
+    // Create Connect Handler Lambda
     this.connectHandler = new lambda.Function(this, 'ConnectHandler', {
       functionName: `MACHER-ConnectHandler-${config.tags.Environment}`,
       runtime: lambda.Runtime.NODEJS_20_X,
@@ -62,7 +62,7 @@ export class LambdaFunctionsConstruct extends Construct {
       description: 'Handles WebSocket $connect route - validates and stores connection metadata',
     });
 
-    // Grant DynamoDB PutItem permission on Connections Table only (Requirement 7.5)
+    // Grant DynamoDB PutItem permission on Connections Table only
     // Connection Manager needs PutItem to store connection records
     this.connectHandler.addToRolePolicy(
       new iam.PolicyStatement({
@@ -72,7 +72,7 @@ export class LambdaFunctionsConstruct extends Construct {
       })
     );
 
-    // Grant Secrets Manager permissions for Connect Handler (Requirement 12.1)
+    // Grant Secrets Manager permissions for Connect Handler
     // Connect Handler needs to retrieve API keys for authentication
     this.connectHandler.addToRolePolicy(
       new iam.PolicyStatement({
@@ -87,7 +87,7 @@ export class LambdaFunctionsConstruct extends Construct {
     // CloudWatch Logs permissions are automatically granted by Lambda construct
     // X-Ray permissions are automatically granted when tracing is enabled
 
-    // Create Disconnect Handler Lambda (Task 5.2)
+    // Create Disconnect Handler Lambda
     this.disconnectHandler = new lambda.Function(this, 'DisconnectHandler', {
       functionName: `MACHER-DisconnectHandler-${config.tags.Environment}`,
       runtime: lambda.Runtime.NODEJS_20_X,
@@ -106,7 +106,7 @@ export class LambdaFunctionsConstruct extends Construct {
       description: 'Handles WebSocket $disconnect route - updates connection status to disconnected',
     });
 
-    // Grant DynamoDB Query, UpdateItem and DeleteItem on Connections Table only (Requirement 7.5)
+    // Grant DynamoDB Query, UpdateItem and DeleteItem on Connections Table only
     // Query is needed because the table key also has connectedAt, which $disconnect does not know
     // Disconnect Handler needs UpdateItem to mark connections as disconnected
     // and DeleteItem to remove connection records
@@ -121,7 +121,7 @@ export class LambdaFunctionsConstruct extends Construct {
     // CloudWatch Logs permissions are automatically granted by Lambda construct
     // X-Ray permissions are automatically granted when tracing is enabled
 
-    // Create Audio Processor Lambda (Task 5.3)
+    // Create Audio Processor Lambda
     this.audioProcessor = new lambda.Function(this, 'AudioProcessor', {
       functionName: `MACHER-AudioProcessor-${config.tags.Environment}`,
       runtime: lambda.Runtime.NODEJS_20_X,
@@ -136,13 +136,13 @@ export class LambdaFunctionsConstruct extends Construct {
         METADATA_TABLE_NAME: metadataTableName,
         ENVIRONMENT: config.tags.Environment,
         LOG_LEVEL: 'INFO',
-        // SNS_TOPIC_ARN and EVENT_BUS_NAME will be added when those resources are created (Task 9, 10)
+        // SNS_TOPIC_ARN and EVENT_BUS_NAME will be added when those resources are created
       },
       logRetention: logs.RetentionDays.ONE_WEEK,
       description: 'Processes audio data, detects fraud, stores metadata, and publishes events',
     });
 
-    // Grant DynamoDB permissions for Audio Processor (Requirement 7.5)
+    // Grant DynamoDB permissions for Audio Processor
     // Audio Processor needs PutItem to store call metadata, GetItem/UpdateItem to persist session state
     // Query permission for GSI access if needed
     this.audioProcessor.addToRolePolicy(
@@ -156,7 +156,7 @@ export class LambdaFunctionsConstruct extends Construct {
       })
     );
 
-    // Grant Amazon Transcribe Streaming permissions (Requirement 7.5)
+    // Grant Amazon Transcribe Streaming permissions
     // Audio Processor needs to stream audio for real-time transcription
     this.audioProcessor.addToRolePolicy(
       new iam.PolicyStatement({
@@ -168,7 +168,7 @@ export class LambdaFunctionsConstruct extends Construct {
       })
     );
 
-    // Grant Amazon Bedrock permissions (Requirement 7.5)
+    // Grant Amazon Bedrock permissions
     // Audio Processor needs to invoke Bedrock Agent for fraud detection
     // Restrict to specific agent and model if possible
     this.audioProcessor.addToRolePolicy(
@@ -191,7 +191,7 @@ export class LambdaFunctionsConstruct extends Construct {
       })
     );
 
-    // Grant Bedrock Knowledge Base permissions (Requirement 7.5)
+    // Grant Bedrock Knowledge Base permissions
     this.audioProcessor.addToRolePolicy(
       new iam.PolicyStatement({
         effect: iam.Effect.ALLOW,
@@ -239,7 +239,7 @@ export class LambdaFunctionsConstruct extends Construct {
       })
     );
 
-    // Create Investigation Handler Lambda (Task 9.4)
+    // Create Investigation Handler Lambda
     this.investigationHandler = new lambda.Function(this, 'InvestigationHandler', {
       functionName: `MACHER-InvestigationHandler-${config.tags.Environment}`,
       runtime: lambda.Runtime.NODEJS_20_X,

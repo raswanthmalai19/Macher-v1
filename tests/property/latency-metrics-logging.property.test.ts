@@ -1,17 +1,14 @@
 /**
- * Feature: competition-mvp-backend, Property 32: Latency Metrics Logging
  * 
  * For any transcription or fraud detection operation, the Audio_Processor should log
  * the operation duration in milliseconds for performance monitoring.
- * 
- * Validates: Requirements 10.4
  */
 
 import * as fc from 'fast-check';
 import { StructuredLogger } from '../../lib/monitoring/structured-logger';
 import { LogLevel } from '../../lib/monitoring/types';
 
-describe('Property 32: Latency Metrics Logging', () => {
+describe('Latency Metrics Logging', () => {
   let consoleLogSpy: jest.SpyInstance;
   let logger: StructuredLogger;
 

@@ -1,194 +1,79 @@
 # MACHER
 
-> Real-Time AI Bodyguard Against Phone Scams
+MACHER is an Android app that listens to a phone call on speaker and warns you when it sounds like a scam. It goes by what the caller says, because a scammer's number can look perfectly normal.
 
-MACHER is an intelligent, privacy-first conversation firewall that helps protect people from voice scams in real time by analyzing what is being said during calls and surfacing risk alerts instantly.
+Built for the AWS 10,000 AIdeas competition.
 
-Built for the AWS 10,000 AIdeas Competition.
+[Demo video](https://www.youtube.com/watch?v=3nF1vkQZ5SY) · [Article on AWS Builder](https://builder.aws.com/content/3AtSKEZm9cp3o0AbWm71bVjJHXh/macher-a-real-time-ai-bodyguard-against-phone-scams) · [How it was built, on Medium](https://medium.com/@artistrk/macher-the-real-time-ai-bodyguard-that-lives-in-your-phone-389a1c0836ad)
 
----
+It's a working prototype. The backend has been tested with typed calls, and the app builds and passes its tests. Listening to real phone calls still needs testing on real devices.
 
-## Read, Watch, and Support MACHER
+## When it warns you
 
-- AWS Builder Article: https://builder.aws.com/content/3AtSKEZm9cp3o0AbWm71bVjJHXh/macher-a-real-time-ai-bodyguard-against-phone-scams
-- Demo Video: https://www.youtube.com/watch?v=3nF1vkQZ5SY
-- Medium Blog: https://medium.com/@artistrk/macher-the-real-time-ai-bodyguard-that-lives-in-your-phone-389a1c0836ad
+A wrong warning can hurt too. Imagine hanging up on a hospital. So a high risk score is never enough on its own.
 
-If you believe in this mission, please support MACHER by reading, sharing, and engaging with the article and demo.
+1. **It needs proof.** To rate a call DANGER, the model has to quote the caller's exact words. Plain code then checks that the caller really said them, and that they ask for a code, money, gift cards or access to your device. "We will never ask for your OTP" doesn't count. This lives in `lambda/audio-processor/evidence.ts`.
+2. **Not knowing is its own answer.** Risk, confidence and evidence are three separate values. A call with fewer than 8 words is "not enough evidence", never "safe".
+3. **One rule on the phone decides.** It's in `ActionPolicy.kt`:
 
----
-
-## What MACHER Does
-
-MACHER focuses on scam prevention based on conversation content, not caller ID alone. That helps detect spoofed numbers, social engineering, and AI-assisted scam scripts.
-
-Core capabilities:
-- Real-time transcript-driven risk detection
-- Threat level classification (SAFE, CAUTION, DANGER)
-- On-device + backend-assisted analysis flow
-- SMS to a linked family member when a call is likely a scam
-- Raw audio is not stored
-
-**Status:** working prototype. The backend is tested with typed calls. The app builds and its unit tests pass,
-but listening to real phone calls still needs testing on real devices. See "Known limits".
-
----
-
-## How a Rating Becomes a Warning
-
-A wrong warning can hurt too: imagine hanging up on a hospital. So a high risk score alone is never enough.
-
-1. **Proof.** For a DANGER rating the model must quote the caller's exact words. Code checks that the caller
-   really said them and that they ask for a code, money, gift cards or device access. "We will never ask for
-   your OTP" does not count. (`lambda/audio-processor/evidence.ts`)
-2. **Confidence is separate from risk.** The rating carries risk, confidence and evidence as three values.
-   Fewer than 8 words is reported as "not enough evidence", not as SAFE.
-3. **One decision rule on the phone.** (`ActionPolicy.kt`)
-
-| Rating | What happens |
-|---|---|
-| DANGER, proven, confidence 0.7 or more | Red warning with a Hang Up button, vibration, SMS to family |
-| Suspected but not proven | Yellow "be careful" notice, no SMS |
+| Rating | What you see |
+| --- | --- |
+| DANGER, proven, confidence 0.7 or more | red warning with a Hang Up button, vibration, SMS to a family member you linked |
+| Suspected but not proven | yellow "be careful" notice, no SMS |
 | Not enough evidence | "Checking", no alert |
 
-MACHER never ends a call by itself. The person decides.
+MACHER never hangs up for you. Raw audio isn't stored.
 
-Measured results, including what it still misses: [evaluation/README.md](evaluation/README.md)
+In the last test on typed scripts, no genuine call got a red warning in 30 runs, but 8 of 30 scam runs were missed. All the numbers, including the bad ones, are in [evaluation/README.md](evaluation/README.md).
 
----
+## How it works
 
-## High-Level Architecture
+The app turns speech into text and sends it over a WebSocket to a Lambda function on AWS. The function keeps the call so far, asks a model on Amazon Bedrock to rate it, checks the proof, and sends the rating back. If the backend can't be reached, simpler phrase checks on the phone keep running.
 
-1. Android app captures call-side audio and speech signals.
-2. Client streams events over API Gateway WebSocket.
-3. Lambda audio pipeline processes transcript and audio events.
-4. Fraud analysis runs through Bedrock-based logic.
-5. Risk outcomes return to mobile and are persisted in DynamoDB.
-6. Alerts and telemetry flow to SNS, EventBridge, and CloudWatch.
+The app is Kotlin and Jetpack Compose. The backend is TypeScript on Lambda, API Gateway, DynamoDB, SNS and EventBridge, set up with AWS CDK.
 
----
+## Run it
 
-## Tech Stack
+For the app, copy `android/secrets.properties.example` to `android/secrets.properties`, fill in your backend URL and key, and open `android/` in Android Studio. Without that file the app only uses the checks on the phone.
 
-Infrastructure:
-- AWS CDK (TypeScript)
-- AWS Lambda (Node.js 20.x)
-- Amazon API Gateway WebSocket
-- Amazon DynamoDB
-- Amazon EventBridge
-- Amazon SNS
-- Amazon CloudWatch
-
-AI and Detection:
-- Amazon Bedrock integration for fraud reasoning
-- Rule-based plus multi-layer risk fusion on mobile
-- Transcript-driven fraud indicator analysis
-
-Mobile:
-- Android (Kotlin + Jetpack Compose)
-- Real-time WebSocket client
-- On-device speech recognition and phrase checks, which keep working when the backend is unreachable
-
----
-
-## Project Structure
-
-```text
-MACHER/
-├── android/                    # Android app
-├── lambda/                     # Lambda services (audio, connect, disconnect, etc.)
-├── lib/                        # CDK stack and constructs
-├── config/                     # Environment configs
-├── evaluation/                 # Labelled calls and measured results
-├── tests/                      # Unit, integration, property tests
-├── scripts/                    # Deployment and setup scripts
-└── README.md
-```
-
----
-
-## Environments
-
-- dev
-- staging
-- production
-
-Environment-specific config is maintained under config and lib/config.
-
----
-
-## Quick Start
-
-Prerequisites:
-- Node.js 20+
-- npm 9+
-- AWS CLI v2 configured
-- AWS CDK v2
-
-Install:
+For the backend you need Node.js 20, the AWS CLI with your account set up, and CDK v2:
 
 ```bash
 npm install
 npm run build
+npx cdk bootstrap
+npx cdk deploy -c environment=dev
 ```
 
-Deploy (example):
+## Tests
 
 ```bash
-cdk bootstrap
-cdk deploy -c environment=dev
+npm test                                             # infrastructure, pipeline and Lambda functions
+cd lambda/audio-processor && npm ci && npx jest      # call analysis
+cd android && gradle :app:testDebugUnitTest          # the app
 ```
 
-Android app: copy `android/secrets.properties.example` to `android/secrets.properties`, fill in your backend URL
-and key, then open `android/` in Android Studio. Without that file the app uses on-device checks only.
+GitHub runs all of these on every push.
 
-Run the tests for call analysis and the app:
+## What it can't do yet
 
-```bash
-cd lambda/audio-processor && npm ci && npx jest
+- Android doesn't give apps the other side of a call. MACHER listens through the microphone, so the call has to be on speaker, and some phones block even that.
+- The app has to be open or in the background when the call starts.
+- During a call the warning first shows up as a notification. The full screen warning is inside the app.
+- English only.
+- The checks on the phone alone are much weaker than the backend. On the same scripts they catch 14 of 42 scams.
+
+## Where things are
+
+```
+android/          the app
+lambda/           backend functions; audio-processor is the one that rates calls
+lib/              AWS CDK stack
+evaluation/       labelled call scripts and results
+knowledge-base/   notes on common scams, for the optional Bedrock knowledge base
+pipeline/         deployment tools
+scripts/          setup scripts
+tests/            infrastructure and pipeline tests
 ```
 
-```bash
-cd android && gradle :app:testDebugUnitTest
-```
-
-The older infrastructure tests under `tests/` are partly out of date and many of them fail.
-
----
-
-## Known Limits
-
-- Android does not give apps the other side of a call. MACHER listens through the microphone, so the call must be
-  on speakerphone, and some phones block even that.
-- MACHER must be open or in the background when the call starts.
-- During a call the warning first appears as a notification. The full-screen warning is inside the app.
-- English only for now.
-- The on-device checks alone are much weaker than the backend.
-
----
-
-## Support
-
-You can support MACHER by:
-- Sharing the AWS Builder article
-- Watching and sharing the demo video
-- Reading and sharing the Medium engineering story
-- Opening issues and PRs with feedback and improvements
-
-Links:
-- https://builder.aws.com/content/3AtSKEZm9cp3o0AbWm71bVjJHXh/macher-a-real-time-ai-bodyguard-against-phone-scams
-- https://www.youtube.com/watch?v=3nF1vkQZ5SY
-- https://medium.com/@artistrk/macher-the-real-time-ai-bodyguard-that-lives-in-your-phone-389a1c0836ad
-
----
-
-## Author
-
-Raswanth Malaisamy
-- GitHub: https://github.com/raswanthmalai19
-
----
-
-## License
-
-MIT
+MIT licence.

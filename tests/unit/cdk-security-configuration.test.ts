@@ -5,15 +5,13 @@ import { devConfig } from '../../lib/config';
 
 /**
  * Unit Tests: CDK Security Configuration
- * Feature: competition-mvp-backend
  * 
  * Example 4: CDK Configuration
- * **Validates: Requirements 12.2, 12.5, 12.7**
  * 
  * Verifies that the CDK stack correctly configures security features:
- * - API keys are stored in AWS Secrets Manager (Requirement 12.2)
- * - CORS is configured for the WebSocket API (Requirement 12.5)
- * - WebSocket endpoint URL is output after deployment (Requirement 12.7)
+ * - API keys are stored in AWS Secrets Manager
+ * - CORS is configured for the WebSocket API
+ * - WebSocket endpoint URL is output after deployment
  * 
  * These tests validate the infrastructure-as-code configuration to ensure
  * security best practices are followed.
@@ -35,7 +33,7 @@ describe('Example 4: CDK Security Configuration', () => {
 
   /**
    * Test that API keys are stored in AWS Secrets Manager
-   * Requirement 12.2: Infrastructure_Stack SHALL generate API keys during deployment
+   * Infrastructure_Stack SHALL generate API keys during deployment
    * and output them securely
    */
   test('API keys should be stored in AWS Secrets Manager', () => {
@@ -56,7 +54,7 @@ describe('Example 4: CDK Security Configuration', () => {
 
   /**
    * Test that Secrets Manager secret ARN is output
-   * Requirement 12.7: Infrastructure_Stack SHALL output API keys securely
+   * Infrastructure_Stack SHALL output API keys securely
    */
   test('Secrets Manager secret ARN should be output', () => {
     // Verify stack outputs include API keys secret ARN
@@ -75,7 +73,7 @@ describe('Example 4: CDK Security Configuration', () => {
 
   /**
    * Test that WebSocket API endpoint is output
-   * Requirement 12.7: Infrastructure_Stack SHALL output WebSocket endpoint URL
+   * Infrastructure_Stack SHALL output WebSocket endpoint URL
    */
   test('WebSocket API endpoint should be output for mobile app configuration', () => {
     // Verify stack outputs include WebSocket endpoint
@@ -96,7 +94,7 @@ describe('Example 4: CDK Security Configuration', () => {
 
   /**
    * Test that WebSocket API is created with proper configuration
-   * Requirement 12.5: Infrastructure_Stack SHALL configure CORS
+   * Infrastructure_Stack SHALL configure CORS
    */
   test('WebSocket API should be created with proper configuration', () => {
     // Verify WebSocket API exists
@@ -116,7 +114,7 @@ describe('Example 4: CDK Security Configuration', () => {
 
   /**
    * Test that WebSocket stage has throttling configured
-   * Requirement 12.4: Rate limiting configuration
+   * Rate limiting configuration
    */
   test('WebSocket stage should have throttling configured', () => {
     // Verify WebSocket stage exists
@@ -134,7 +132,7 @@ describe('Example 4: CDK Security Configuration', () => {
 
   /**
    * Test that Lambda functions have proper IAM roles
-   * Requirement 12.2: Secure configuration
+   * Secure configuration
    */
   test('Lambda functions should have IAM roles with least privilege', () => {
     // Verify Lambda functions exist
@@ -165,7 +163,7 @@ describe('Example 4: CDK Security Configuration', () => {
 
   /**
    * Test that DynamoDB tables are encrypted
-   * Requirement 12.2: Data encryption at rest
+   * Data encryption at rest
    */
   test('DynamoDB tables should be encrypted at rest', () => {
     // Verify DynamoDB tables exist
@@ -182,7 +180,7 @@ describe('Example 4: CDK Security Configuration', () => {
 
   /**
    * Test that all resources have proper tags
-   * Requirement 12.2: Resource tagging for security and compliance
+   * Resource tagging for security and compliance
    */
   test('all resources should have proper tags', () => {
     // Get all resources
@@ -210,7 +208,7 @@ describe('Example 4: CDK Security Configuration', () => {
 
   /**
    * Test that Connection Manager has access to Secrets Manager
-   * Requirement 12.1: API key validation requires Secrets Manager access
+   * API key validation requires Secrets Manager access
    */
   test('Connection Manager should have permission to read from Secrets Manager', () => {
     // Find IAM policies that grant Secrets Manager access
@@ -232,7 +230,7 @@ describe('Example 4: CDK Security Configuration', () => {
 
   /**
    * Test that WebSocket routes are properly configured
-   * Requirement 12.5: Proper API configuration
+   * Proper API configuration
    */
   test('WebSocket API should have required routes configured', () => {
     // Verify routes exist
@@ -248,7 +246,7 @@ describe('Example 4: CDK Security Configuration', () => {
 
   /**
    * Test that stack outputs include all required security information
-   * Requirement 12.7: Complete deployment information
+   * Complete deployment information
    */
   test('stack should output all required security and deployment information', () => {
     const outputs = template.findOutputs('*');

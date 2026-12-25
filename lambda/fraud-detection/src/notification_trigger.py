@@ -3,8 +3,6 @@ Notification Trigger
 
 This module provides the NotificationTrigger class for sending fraud alerts
 to the notification service when high or medium threat levels are detected.
-
-Requirements: 15.1, 15.2, 15.3
 """
 
 import json
@@ -69,8 +67,6 @@ class NotificationTrigger:
             
         Raises:
             NotificationError: If notification fails after all retries
-            
-        Requirements: 15.1, 15.2, 15.3
         """
         if not call_id:
             raise ValueError("call_id cannot be empty")
@@ -113,8 +109,6 @@ class NotificationTrigger:
             
         Returns:
             True if notification should be sent, False otherwise
-            
-        Requirements: 15.5
         """
         # Send notifications for Caution and Danger, not for Safe
         return threat_level in [ThreatLevel.CAUTION, ThreatLevel.DANGER]
@@ -129,8 +123,6 @@ class NotificationTrigger:
             
         Returns:
             Notification payload dictionary
-            
-        Requirements: 15.3
         """
         # Determine priority based on threat level
         priority = self._get_priority(analysis.threat_level)
@@ -158,8 +150,6 @@ class NotificationTrigger:
             
         Returns:
             Priority string ("high", "medium", or "low")
-            
-        Requirements: 15.1, 15.2
         """
         if threat_level == ThreatLevel.DANGER:
             return "high"

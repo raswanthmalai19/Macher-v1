@@ -4,10 +4,9 @@ import { VocalShieldStack } from '../../lib/vocalshield-stack';
 import { getConfig } from '../../lib/config';
 
 /**
- * Unit tests for IAM Least Privilege (Task 2.3)
+ * Unit tests for IAM Least Privilege
  * 
- * Validates Requirements 7.5:
- * - Connection Manager role has only DynamoDB PutItem on Connection Store
+ * * - Connection Manager role has only DynamoDB PutItem on Connection Store
  * - Disconnect Handler role has only DynamoDB Query/UpdateItem/DeleteItem on Connection Store
  * - Audio Processor role has specific permissions (no wildcards except CloudWatch Logs and Transcribe)
  * - No wildcard permissions except where AWS services don't support resource-level permissions
@@ -299,7 +298,7 @@ describe('IAM Least Privilege', () => {
       // Should have log groups for all Lambda functions
       expect(Object.keys(logGroups).length).toBeGreaterThanOrEqual(3);
       
-      // Verify retention is set to 7 days (Requirement 9.4)
+      // Verify retention is set to 7 days
       Object.values(logGroups).forEach((logGroup: any) => {
         expect(logGroup.Properties.RetentionInDays).toBe(7);
       });

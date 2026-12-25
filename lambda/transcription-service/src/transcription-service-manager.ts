@@ -84,7 +84,6 @@ export class TranscriptionServiceManager {
 
   /**
    * Start a new transcription session
-   * Requirements: 1.1, 1.3, 4.1, 5.1, 5.2
    */
   async startSession(request: StartTranscriptionRequest): Promise<StartTranscriptionResponse> {
     const { sessionId, callId, audioFormat, languageOptions } = request;
@@ -152,7 +151,7 @@ export class TranscriptionServiceManager {
     } catch (error) {
       const err = error as Error;
       
-      // Requirement 7.4: Handle unrecoverable errors
+      // Handle unrecoverable errors
       const errorResponse = this.errorHandler.handleError(err, sessionId, { callId });
       
       // Mark session as error if it exists
@@ -183,7 +182,6 @@ export class TranscriptionServiceManager {
 
   /**
    * Process an audio chunk
-   * Requirements: 9.1, 9.4
    */
   async processAudioChunk(request: SendAudioRequest): Promise<SendAudioResponse> {
     const { sessionId, audioChunk } = request;
@@ -260,7 +258,6 @@ export class TranscriptionServiceManager {
 
   /**
    * End a transcription session
-   * Requirements: 1.7, 6.5
    */
   async endSession(request: EndTranscriptionRequest): Promise<EndTranscriptionResponse> {
     const { sessionId } = request;
@@ -324,7 +321,7 @@ export class TranscriptionServiceManager {
     } catch (error) {
       const err = error as Error;
       
-      // Requirement 7.4: Handle unrecoverable errors - gracefully terminate
+      // Handle unrecoverable errors - gracefully terminate
       const errorResponse = this.errorHandler.handleError(err, sessionId);
       
       this.logger.error('Failed to end transcription session', { 
@@ -360,7 +357,6 @@ export class TranscriptionServiceManager {
 
   /**
    * Get current session status
-   * Requirements: 10.5
    */
   getSessionStatus(sessionId: string): SessionStatus {
     const session = this.sessions.get(sessionId);
@@ -388,7 +384,6 @@ export class TranscriptionServiceManager {
 
   /**
    * Calculate session metrics
-   * Requirements: 10.1, 10.2, 10.5, 8.6
    */
   private calculateSessionMetrics(session: TranscriptionSession): SessionMetrics {
     // Get transcript for metrics
@@ -410,7 +405,7 @@ export class TranscriptionServiceManager {
       });
     }
 
-    // Requirement 8.6: Calculate cost metrics
+    // Calculate cost metrics
     const durationMinutes = session.totalAudioDuration / 60000;
     const costPerMinute = 0.024; // $0.024 per minute for Amazon Transcribe (standard pricing)
     const estimatedCost = durationMinutes * costPerMinute;
@@ -432,7 +427,6 @@ export class TranscriptionServiceManager {
 
   /**
    * Check free tier usage and log warnings
-   * Requirements: 8.1, 8.2
    */
   private checkFreeTierUsage(): void {
     const usagePercent = this.cumulativeTranscriptionDuration / this.FREE_TIER_LIMIT_MS;
@@ -444,7 +438,7 @@ export class TranscriptionServiceManager {
       limitMinutes: this.FREE_TIER_LIMIT_MS / 60000 
     });
 
-    // Requirement 8.2: Log warning at 80% threshold
+    // Log warning at 80% threshold
     if (usagePercent >= this.FREE_TIER_WARNING_THRESHOLD && usagePercent < 1.0) {
       this.logger.warn('Approaching free tier limit', { 
         usagePercent: Math.round(usagePercent * 100),
@@ -462,7 +456,6 @@ export class TranscriptionServiceManager {
 
   /**
    * Get cumulative transcription duration for cost monitoring
-   * Requirements: 8.1
    */
   getCumulativeTranscriptionDuration(): number {
     return this.cumulativeTranscriptionDuration;

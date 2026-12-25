@@ -3,8 +3,6 @@
  * 
  * Tests configuration loading, validation, merging, and Free Tier compliance
  * checking functionality.
- * 
- * Requirements: 2.2, 7.1, 7.4, 7.5, 11.1, 11.2, 11.3, 11.4, 11.5
  */
 
 import * as fs from 'fs';

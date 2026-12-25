@@ -1,9 +1,7 @@
 /**
  * Property-Based Tests: Security Event Logging
- * Feature: monitoring-and-observability
  * 
- * Property 18: Security Event Logging
- * **Validates: Requirements 10.1, 10.2**
+ * Security Event Logging
  * 
  * For any failed authentication attempt, the event should be logged with userId,
  * timestamp, reason, and source IP, and a metric should be incremented for that userId.
@@ -18,7 +16,7 @@ import { MetricPublisher } from '../../../lib/monitoring/metric-publisher';
 jest.mock('../../../lib/monitoring/structured-logger');
 jest.mock('../../../lib/monitoring/metric-publisher');
 
-describe('Property 18: Security Event Logging', () => {
+describe('Security Event Logging', () => {
   let mockLogger: jest.Mocked<StructuredLogger>;
   let mockMetricPublisher: jest.Mocked<MetricPublisher>;
 

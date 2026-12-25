@@ -109,7 +109,7 @@ describe('Bedrock Client', () => {
 
       const result = await invokeBedrockAgent('Test transcription', 'test-session-123');
       
-      // Requirements 8.2: Should return default CAUTION response instead of throwing
+      // Should return default CAUTION response instead of throwing
       expect(result).toBeDefined();
       expect(result.riskScore).toBe(50);
       expect(result.threatLevel).toBe('CAUTION');
@@ -138,7 +138,7 @@ describe('Bedrock Client', () => {
 
       const result = await invokeBedrockAgent('Test transcription', 'test-session-123');
       
-      // Requirements 8.2: Should return default CAUTION response instead of throwing
+      // Should return default CAUTION response instead of throwing
       expect(result).toBeDefined();
       expect(result.riskScore).toBe(50);
       expect(result.threatLevel).toBe('CAUTION');
@@ -165,7 +165,7 @@ describe('Bedrock Client', () => {
 
       const result = await invokeBedrockAgent('Test transcription', 'test-session-123');
 
-      // Verify default values are used (Requirements 8.2: default CAUTION response)
+      // Verify default values are used (Default CAUTION response)
       // When riskScore is missing, default to 50 (CAUTION range) for safety
       expect(result.riskScore).toBe(50);
       expect(result.threatLevel).toBe('CAUTION');
@@ -365,8 +365,8 @@ describe('Bedrock Client', () => {
       consoleLogSpy.mockRestore();
     });
 
-    // Task 8.5: Validation tests for fraud analysis response
-    describe('Response Validation (Task 8.5)', () => {
+    // Validation tests for fraud analysis response
+    describe('Response Validation', () => {
       it('should validate riskScore is between 0-100 and correct invalid values', async () => {
         // Mock response with invalid riskScore
         const mockResponse = {

@@ -7,10 +7,7 @@ import { CloudWatchClient, PutMetricDataCommand } from '@aws-sdk/client-cloudwat
  * Property-Based Tests for Free Tier Usage Tracking
  * 
  * These tests validate:
- * - Property 17: Free Tier Usage Tracking
- * 
- * Feature: monitoring-and-observability
- * Validates: Requirements 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 18.4
+ * - Free Tier Usage Tracking
  */
 
 // Mock CloudWatch client
@@ -58,14 +55,12 @@ describe('Free Tier Usage Tracking Properties', () => {
   });
 
   /**
-   * Property 17: Free Tier Usage Tracking
+   * Free Tier Usage Tracking
    * 
-   * Universal Property: For any AWS service with Free Tier limits,
+   * For any AWS service with Free Tier limits,
    * current usage should be tracked and published as a percentage of the limit.
-   * 
-   * Validates: Requirements 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 18.4
    */
-  test('Property 17: Free Tier usage is correctly tracked and calculated as percentage', async () => {
+  test('Free Tier usage is correctly tracked and calculated as percentage', async () => {
     await fc.assert(
       fc.asyncProperty(
         fc.record({
@@ -87,23 +82,23 @@ describe('Free Tier Usage Tracking Properties', () => {
             config.limit
           );
           
-          // Property 1: Percentage should be mathematically correct
+          // Percentage should be mathematically correct
           expect(actualPercentage).toBeCloseTo(expectedPercentage, 2);
           
-          // Property 2: Percentage should be non-negative
+          // Percentage should be non-negative
           expect(actualPercentage).toBeGreaterThanOrEqual(0);
           
-          // Property 3: If usage is zero, percentage should be zero
+          // If usage is zero, percentage should be zero
           if (config.currentUsage === 0) {
             expect(actualPercentage).toBe(0);
           }
           
-          // Property 4: If usage equals limit, percentage should be 100
+          // If usage equals limit, percentage should be 100
           if (config.currentUsage === config.limit) {
             expect(actualPercentage).toBeCloseTo(100, 2);
           }
           
-          // Property 5: If usage is less than limit, percentage should be less than 100
+          // If usage is less than limit, percentage should be less than 100
           if (config.currentUsage < config.limit) {
             expect(actualPercentage).toBeLessThan(100);
           }
@@ -114,9 +109,9 @@ describe('Free Tier Usage Tracking Properties', () => {
   });
 
   /**
-   * Property 17 (variant): Test Lambda invocation tracking
+   * Test Lambda invocation tracking
    */
-  test('Property 17: Lambda invocations are tracked against Free Tier limit', async () => {
+  test('Lambda invocations are tracked against Free Tier limit', async () => {
     await fc.assert(
       fc.asyncProperty(
         fc.integer({ min: 0, max: FREE_TIER_LIMITS.LAMBDA_INVOCATIONS * 2 }),
@@ -126,29 +121,29 @@ describe('Free Tier Usage Tracking Properties', () => {
           
           const usage = await tracker.trackLambdaInvocations(invocations);
           
-          // Property 1: Service should be Lambda
+          // Service should be Lambda
           expect(usage.service).toBe('Lambda');
           expect(usage.metric).toBe('Invocations');
           
-          // Property 2: Limit should match Free Tier limit
+          // Limit should match Free Tier limit
           expect(usage.limit).toBe(FREE_TIER_LIMITS.LAMBDA_INVOCATIONS);
           
-          // Property 3: Current usage should match input
+          // Current usage should match input
           expect(usage.currentUsage).toBe(invocations);
           
-          // Property 4: Usage percentage should be correct
+          // Usage percentage should be correct
           const expectedPercentage = (invocations / FREE_TIER_LIMITS.LAMBDA_INVOCATIONS) * 100;
           expect(usage.usagePercentage).toBeCloseTo(expectedPercentage, 2);
           
-          // Property 5: Period should be monthly
+          // Period should be monthly
           expect(usage.period).toBe('monthly');
           
-          // Property 6: Last updated should be recent
+          // Last updated should be recent
           const now = new Date();
           const timeDiff = now.getTime() - usage.lastUpdated.getTime();
           expect(timeDiff).toBeLessThan(5000); // Within 5 seconds
           
-          // Property 7: Metric should be published to CloudWatch
+          // Metric should be published to CloudWatch
           await metricPublisher.flush('MACHER/FreeTier');
           expect(mockSend).toHaveBeenCalled();
         }
@@ -158,9 +153,9 @@ describe('Free Tier Usage Tracking Properties', () => {
   });
 
   /**
-   * Property 17 (variant): Test Lambda compute time tracking
+   * Test Lambda compute time tracking
    */
-  test('Property 17: Lambda compute time is tracked against Free Tier limit', async () => {
+  test('Lambda compute time is tracked against Free Tier limit', async () => {
     await fc.assert(
       fc.asyncProperty(
         fc.integer({ min: 0, max: FREE_TIER_LIMITS.LAMBDA_COMPUTE_TIME * 2 }),
@@ -170,17 +165,17 @@ describe('Free Tier Usage Tracking Properties', () => {
           
           const usage = await tracker.trackLambdaComputeTime(gbSeconds);
           
-          // Property 1: Service and metric should be correct
+          // Service and metric should be correct
           expect(usage.service).toBe('Lambda');
           expect(usage.metric).toBe('ComputeTime');
           
-          // Property 2: Limit should match Free Tier limit
+          // Limit should match Free Tier limit
           expect(usage.limit).toBe(FREE_TIER_LIMITS.LAMBDA_COMPUTE_TIME);
           
-          // Property 3: Current usage should match input
+          // Current usage should match input
           expect(usage.currentUsage).toBe(gbSeconds);
           
-          // Property 4: Usage percentage should be correct
+          // Usage percentage should be correct
           const expectedPercentage = (gbSeconds / FREE_TIER_LIMITS.LAMBDA_COMPUTE_TIME) * 100;
           expect(usage.usagePercentage).toBeCloseTo(expectedPercentage, 2);
         }
@@ -190,9 +185,9 @@ describe('Free Tier Usage Tracking Properties', () => {
   });
 
   /**
-   * Property 17 (variant): Test DynamoDB storage tracking
+   * Test DynamoDB storage tracking
    */
-  test('Property 17: DynamoDB storage is tracked against Free Tier limit', async () => {
+  test('DynamoDB storage is tracked against Free Tier limit', async () => {
     await fc.assert(
       fc.asyncProperty(
         fc.double({ min: 0, max: FREE_TIER_LIMITS.DYNAMODB_STORAGE * 2, noNaN: true }),
@@ -202,17 +197,17 @@ describe('Free Tier Usage Tracking Properties', () => {
           
           const usage = await tracker.trackDynamoDBStorage(storageGB);
           
-          // Property 1: Service and metric should be correct
+          // Service and metric should be correct
           expect(usage.service).toBe('DynamoDB');
           expect(usage.metric).toBe('Storage');
           
-          // Property 2: Limit should match Free Tier limit
+          // Limit should match Free Tier limit
           expect(usage.limit).toBe(FREE_TIER_LIMITS.DYNAMODB_STORAGE);
           
-          // Property 3: Current usage should match input
+          // Current usage should match input
           expect(usage.currentUsage).toBe(storageGB);
           
-          // Property 4: Usage percentage should be correct
+          // Usage percentage should be correct
           const expectedPercentage = (storageGB / FREE_TIER_LIMITS.DYNAMODB_STORAGE) * 100;
           expect(usage.usagePercentage).toBeCloseTo(expectedPercentage, 2);
         }
@@ -222,9 +217,9 @@ describe('Free Tier Usage Tracking Properties', () => {
   });
 
   /**
-   * Property 17 (variant): Test DynamoDB capacity tracking
+   * Test DynamoDB capacity tracking
    */
-  test('Property 17: DynamoDB read/write capacity is tracked against Free Tier limits', async () => {
+  test('DynamoDB read/write capacity is tracked against Free Tier limits', async () => {
     await fc.assert(
       fc.asyncProperty(
         fc.record({
@@ -261,9 +256,9 @@ describe('Free Tier Usage Tracking Properties', () => {
   });
 
   /**
-   * Property 17 (variant): Test CloudWatch Logs tracking
+   * Test CloudWatch Logs tracking
    */
-  test('Property 17: CloudWatch Logs ingestion is tracked against Free Tier limit', async () => {
+  test('CloudWatch Logs ingestion is tracked against Free Tier limit', async () => {
     await fc.assert(
       fc.asyncProperty(
         fc.double({ min: 0, max: FREE_TIER_LIMITS.CLOUDWATCH_LOGS * 2, noNaN: true }),
@@ -273,17 +268,17 @@ describe('Free Tier Usage Tracking Properties', () => {
           
           const usage = await tracker.trackCloudWatchLogs(ingestionGB);
           
-          // Property 1: Service and metric should be correct
+          // Service and metric should be correct
           expect(usage.service).toBe('CloudWatch');
           expect(usage.metric).toBe('LogsIngestion');
           
-          // Property 2: Limit should match Free Tier limit
+          // Limit should match Free Tier limit
           expect(usage.limit).toBe(FREE_TIER_LIMITS.CLOUDWATCH_LOGS);
           
-          // Property 3: Current usage should match input
+          // Current usage should match input
           expect(usage.currentUsage).toBe(ingestionGB);
           
-          // Property 4: Usage percentage should be correct
+          // Usage percentage should be correct
           const expectedPercentage = (ingestionGB / FREE_TIER_LIMITS.CLOUDWATCH_LOGS) * 100;
           expect(usage.usagePercentage).toBeCloseTo(expectedPercentage, 2);
         }
@@ -293,9 +288,9 @@ describe('Free Tier Usage Tracking Properties', () => {
   });
 
   /**
-   * Property 17 (variant): Test CloudWatch custom metrics tracking
+   * Test CloudWatch custom metrics tracking
    */
-  test('Property 17: CloudWatch custom metrics count is tracked against Free Tier limit', async () => {
+  test('CloudWatch custom metrics count is tracked against Free Tier limit', async () => {
     await fc.assert(
       fc.asyncProperty(
         fc.integer({ min: 0, max: FREE_TIER_LIMITS.CLOUDWATCH_METRICS * 2 }),
@@ -305,17 +300,17 @@ describe('Free Tier Usage Tracking Properties', () => {
           
           const usage = await tracker.trackCloudWatchMetrics(metricCount);
           
-          // Property 1: Service and metric should be correct
+          // Service and metric should be correct
           expect(usage.service).toBe('CloudWatch');
           expect(usage.metric).toBe('CustomMetrics');
           
-          // Property 2: Limit should match Free Tier limit
+          // Limit should match Free Tier limit
           expect(usage.limit).toBe(FREE_TIER_LIMITS.CLOUDWATCH_METRICS);
           
-          // Property 3: Current usage should match input
+          // Current usage should match input
           expect(usage.currentUsage).toBe(metricCount);
           
-          // Property 4: Usage percentage should be correct
+          // Usage percentage should be correct
           const expectedPercentage = (metricCount / FREE_TIER_LIMITS.CLOUDWATCH_METRICS) * 100;
           expect(usage.usagePercentage).toBeCloseTo(expectedPercentage, 2);
         }
@@ -325,9 +320,9 @@ describe('Free Tier Usage Tracking Properties', () => {
   });
 
   /**
-   * Property 17 (variant): Test API Gateway request tracking
+   * Test API Gateway request tracking
    */
-  test('Property 17: API Gateway requests are tracked against Free Tier limit', async () => {
+  test('API Gateway requests are tracked against Free Tier limit', async () => {
     await fc.assert(
       fc.asyncProperty(
         fc.integer({ min: 0, max: FREE_TIER_LIMITS.API_GATEWAY_REQUESTS * 2 }),
@@ -337,17 +332,17 @@ describe('Free Tier Usage Tracking Properties', () => {
           
           const usage = await tracker.trackAPIGatewayRequests(requests);
           
-          // Property 1: Service and metric should be correct
+          // Service and metric should be correct
           expect(usage.service).toBe('APIGateway');
           expect(usage.metric).toBe('Requests');
           
-          // Property 2: Limit should match Free Tier limit
+          // Limit should match Free Tier limit
           expect(usage.limit).toBe(FREE_TIER_LIMITS.API_GATEWAY_REQUESTS);
           
-          // Property 3: Current usage should match input
+          // Current usage should match input
           expect(usage.currentUsage).toBe(requests);
           
-          // Property 4: Usage percentage should be correct
+          // Usage percentage should be correct
           const expectedPercentage = (requests / FREE_TIER_LIMITS.API_GATEWAY_REQUESTS) * 100;
           expect(usage.usagePercentage).toBeCloseTo(expectedPercentage, 2);
         }
@@ -357,9 +352,9 @@ describe('Free Tier Usage Tracking Properties', () => {
   });
 
   /**
-   * Property 17 (edge case): Test zero usage
+   * Test zero usage
    */
-  test('Property 17: Zero usage results in 0% usage percentage', async () => {
+  test('Zero usage results in 0% usage percentage', async () => {
     await fc.assert(
       fc.asyncProperty(
         fc.constantFrom('Lambda', 'DynamoDB', 'CloudWatch', 'APIGateway'),
@@ -378,9 +373,9 @@ describe('Free Tier Usage Tracking Properties', () => {
   });
 
   /**
-   * Property 17 (edge case): Test usage at exactly the limit
+   * Test usage at exactly the limit
    */
-  test('Property 17: Usage at limit results in 100% usage percentage', async () => {
+  test('Usage at limit results in 100% usage percentage', async () => {
     await fc.assert(
       fc.asyncProperty(
         fc.constantFrom('Lambda', 'DynamoDB', 'CloudWatch', 'APIGateway'),
@@ -399,9 +394,9 @@ describe('Free Tier Usage Tracking Properties', () => {
   });
 
   /**
-   * Property 17 (edge case): Test usage exceeding the limit
+   * Test usage exceeding the limit
    */
-  test('Property 17: Usage exceeding limit results in >100% usage percentage', async () => {
+  test('Usage exceeding limit results in >100% usage percentage', async () => {
     await fc.assert(
       fc.asyncProperty(
         fc.record({
@@ -428,9 +423,9 @@ describe('Free Tier Usage Tracking Properties', () => {
   });
 
   /**
-   * Property 17 (edge case): Test invalid limit handling
+   * Test invalid limit handling
    */
-  test('Property 17: Invalid limit (zero or negative) returns 0% usage', async () => {
+  test('Invalid limit (zero or negative) returns 0% usage', async () => {
     await fc.assert(
       fc.asyncProperty(
         fc.record({
@@ -456,9 +451,9 @@ describe('Free Tier Usage Tracking Properties', () => {
   });
 
   /**
-   * Property 17 (integration): Test all services can be tracked simultaneously
+   * Test all services can be tracked simultaneously
    */
-  test('Property 17: All AWS services can be tracked simultaneously', async () => {
+  test('All AWS services can be tracked simultaneously', async () => {
     await fc.assert(
       fc.asyncProperty(
         fc.record({

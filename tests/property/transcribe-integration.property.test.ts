@@ -1,11 +1,8 @@
 /**
- * Feature: competition-mvp-backend, Property 5: Transcription Service Integration
  * 
  * For any audio chunk forwarded to Transcription_Service, the Audio_Processor should
  * call the Transcribe Streaming API with correct configuration (streaming mode,
  * language detection, partial results stabilization).
- * 
- * Validates: Requirements 3.1, 3.2, 3.3
  */
 
 import * as fc from 'fast-check';
@@ -23,7 +20,7 @@ jest.mock('aws-xray-sdk-core', () => ({
   captureAWSv3Client: jest.fn((client) => client),
 }));
 
-describe('Property 5: Transcription Service Integration', () => {
+describe('Transcription Service Integration', () => {
   let transcribeClientMock: any;
 
   beforeAll(() => {
@@ -223,17 +220,17 @@ describe('Property 5: Transcription Service Integration', () => {
             const command = calls[0].args[0] as any;
             const input = command.input;
 
-            // Requirement 3.1: Streaming mode
+            // Streaming mode
             expect(input.MediaSampleRateHertz).toBe(16000);
             expect(input.MediaEncoding).toBe('pcm');
 
-            // Requirement 3.2: Language detection for English, Spanish, Mandarin
+            // Language detection for English, Spanish, Mandarin
             expect(input.IdentifyLanguage).toBe(true);
             expect(input.LanguageOptions).toContain('en-US');
             expect(input.LanguageOptions).toContain('es-ES');
             expect(input.LanguageOptions).toContain('zh-CN');
 
-            // Requirement 3.3: Partial results stabilization enabled
+            // Partial results stabilization enabled
             expect(input.EnablePartialResultsStabilization).toBe(true);
             expect(input.PartialResultsStability).toBe('high');
 
@@ -446,7 +443,7 @@ describe('Property 5: Transcription Service Integration', () => {
             const command = calls[0].args[0] as any;
             const input = command.input;
 
-            // Requirement 3.2: Must support English, Spanish, and Mandarin
+            // Must support English, Spanish, and Mandarin
             const requiredLanguages = ['en-US', 'es-ES', 'zh-CN'];
             for (const lang of requiredLanguages) {
               expect(input.LanguageOptions).toContain(lang);
@@ -546,7 +543,7 @@ describe('Property 5: Transcription Service Integration', () => {
             const command = calls[0].args[0] as any;
             const input = command.input;
 
-            // Requirement 3.1: Streaming mode with correct audio format
+            // Streaming mode with correct audio format
             expect(input.MediaSampleRateHertz).toBe(16000);
             expect(input.MediaEncoding).toBe('pcm');
 
@@ -647,7 +644,7 @@ describe('Property 5: Transcription Service Integration', () => {
             const command = calls[0].args[0] as any;
             const input = command.input;
 
-            // Requirement 3.3: Partial results stabilization must be enabled
+            // Partial results stabilization must be enabled
             expect(input.EnablePartialResultsStabilization).toBe(true);
             expect(input.PartialResultsStability).toBeDefined();
             expect(['low', 'medium', 'high']).toContain(input.PartialResultsStability);

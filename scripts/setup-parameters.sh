@@ -128,7 +128,7 @@ create_parameter \
     "X-Ray trace sampling rate (0.0-1.0)"
 
 echo ""
-echo -e "${GREEN}✓ Parameter Store setup complete!${NC}"
+echo -e "${GREEN}Parameter Store setup complete!${NC}"
 echo ""
 echo "Created parameters:"
 aws ssm get-parameters-by-path \

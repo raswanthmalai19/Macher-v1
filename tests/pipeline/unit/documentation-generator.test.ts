@@ -1,6 +1,5 @@
 /**
  * Unit Tests for DocumentationGenerator
- * Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 16.6
  */
 
 import { execSync } from 'child_process';

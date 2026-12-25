@@ -1,26 +1,24 @@
 /**
  * Property-Based Tests: Cost Optimization
- * Feature: real-time-audio-transcription
  * 
  * Properties:
- * - Property 20: Transcription Duration Tracking
- * - Property 21: Free Tier Warning Threshold
- * - Property 22: Connection Reuse
- * - Property 23: Idle Connection Timeout
- * - Property 24: Cost Metrics Calculation
+ * - Transcription Duration Tracking
+ * - Free Tier Warning Threshold
+ * - Connection Reuse
+ * - Idle Connection Timeout
+ * - Cost Metrics Calculation
  */
 
 import * as fc from 'fast-check';
 
 describe('Cost Optimization Properties', () => {
   /**
-   * Property 20: Transcription Duration Tracking
-   * **Validates: Requirements 8.1**
+   * Transcription Duration Tracking
    * 
    * For any transcription session, the system should track and accumulate the total
    * duration of audio transcribed for cost monitoring.
    */
-  describe('Property 20: Transcription Duration Tracking', () => {
+  describe('Transcription Duration Tracking', () => {
     test('duration should accumulate across all audio chunks', () => {
       fc.assert(
         fc.property(
@@ -88,13 +86,12 @@ describe('Cost Optimization Properties', () => {
   });
 
   /**
-   * Property 21: Free Tier Warning Threshold
-   * **Validates: Requirements 8.2**
+   * Free Tier Warning Threshold
    * 
    * For any cumulative transcription duration, when it reaches 80% of the AWS Free
    * Tier limit, the system should log a warning.
    */
-  describe('Property 21: Free Tier Warning Threshold', () => {
+  describe('Free Tier Warning Threshold', () => {
     test('warning should trigger at 80% of free tier limit', () => {
       fc.assert(
         fc.property(
@@ -154,14 +151,13 @@ describe('Cost Optimization Properties', () => {
   });
 
   /**
-   * Property 22: Connection Reuse
-   * **Validates: Requirements 8.3**
+   * Connection Reuse
    * 
    * For any transcription session with multiple audio chunks, all chunks should be
    * sent over the same WebSocket connection rather than establishing new connections
    * for each chunk.
    */
-  describe('Property 22: Connection Reuse', () => {
+  describe('Connection Reuse', () => {
     test('single connection should handle multiple chunks', () => {
       fc.assert(
         fc.property(
@@ -228,13 +224,12 @@ describe('Cost Optimization Properties', () => {
   });
 
   /**
-   * Property 23: Idle Connection Timeout
-   * **Validates: Requirements 8.5**
+   * Idle Connection Timeout
    * 
    * For any transcription session that remains idle (no audio chunks) for more than
    * 30 seconds, the system should close the WebSocket connection.
    */
-  describe('Property 23: Idle Connection Timeout', () => {
+  describe('Idle Connection Timeout', () => {
     test('connection should close after idle timeout', () => {
       fc.assert(
         fc.property(
@@ -301,13 +296,12 @@ describe('Cost Optimization Properties', () => {
   });
 
   /**
-   * Property 24: Cost Metrics Calculation
-   * **Validates: Requirements 8.6**
+   * Cost Metrics Calculation
    * 
    * For any completed transcription session, the system should calculate and provide
    * cost metrics (cost per minute) based on the total duration.
    */
-  describe('Property 24: Cost Metrics Calculation', () => {
+  describe('Cost Metrics Calculation', () => {
     test('cost should be proportional to duration', () => {
       fc.assert(
         fc.property(

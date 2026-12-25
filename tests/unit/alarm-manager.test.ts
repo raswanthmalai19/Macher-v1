@@ -6,8 +6,6 @@
  * - Threshold and evaluation period settings match requirements
  * - SNS topic ARN mapping is correct
  * - Alarm configurations for all required scenarios
- * 
- * Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6
  */
 
 import { AlarmManager } from '../../lib/monitoring/alarm-manager';
@@ -169,7 +167,7 @@ describe('AlarmManager - Alarm Configuration Validation', () => {
     });
   });
 
-  describe('Requirement 3.1: Lambda Error Rate Alarm', () => {
+  describe('Lambda Error Rate Alarm', () => {
     test('should configure Lambda error alarm with 5% threshold over 5 minutes', async () => {
       const snsTopicArn = 'arn:aws:sns:us-east-1:123456789012:critical-alerts';
       
@@ -201,7 +199,7 @@ describe('AlarmManager - Alarm Configuration Validation', () => {
     });
   });
 
-  describe('Requirement 3.2: API Gateway 5xx Error Alarm', () => {
+  describe('API Gateway 5xx Error Alarm', () => {
     test('should configure API Gateway 5xx alarm with 1% threshold over 5 minutes', async () => {
       const snsTopicArn = 'arn:aws:sns:us-east-1:123456789012:critical-alerts';
       
@@ -233,7 +231,7 @@ describe('AlarmManager - Alarm Configuration Validation', () => {
     });
   });
 
-  describe('Requirement 3.3: DynamoDB Throttle Alarm', () => {
+  describe('DynamoDB Throttle Alarm', () => {
     test('should configure DynamoDB throttle alarm to trigger on any throttle event', async () => {
       const snsTopicArn = 'arn:aws:sns:us-east-1:123456789012:warning-alerts';
       
@@ -265,7 +263,7 @@ describe('AlarmManager - Alarm Configuration Validation', () => {
     });
   });
 
-  describe('Requirement 3.4: P99 Latency Alarm', () => {
+  describe('P99 Latency Alarm', () => {
     test('should configure latency alarm with 3000ms threshold over 5 minutes', async () => {
       const snsTopicArn = 'arn:aws:sns:us-east-1:123456789012:warning-alerts';
       
@@ -297,7 +295,7 @@ describe('AlarmManager - Alarm Configuration Validation', () => {
     });
   });
 
-  describe('Requirement 3.5: Free Tier 80% Warning Alarm', () => {
+  describe('Free Tier 80% Warning Alarm', () => {
     test('should configure Free Tier warning alarm with 80% threshold', async () => {
       const snsTopicArn = 'arn:aws:sns:us-east-1:123456789012:warning-alerts';
       
@@ -329,7 +327,7 @@ describe('AlarmManager - Alarm Configuration Validation', () => {
     });
   });
 
-  describe('Requirement 3.6: Free Tier 95% Critical Alarm', () => {
+  describe('Free Tier 95% Critical Alarm', () => {
     test('should configure Free Tier critical alarm with 95% threshold', async () => {
       const snsTopicArn = 'arn:aws:sns:us-east-1:123456789012:critical-alerts';
       

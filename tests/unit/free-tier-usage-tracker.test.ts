@@ -6,9 +6,6 @@ import { MetricPublisher } from '../../lib/monitoring/metric-publisher';
  * Unit Tests for FreeTierUsageTracker Edge Cases
  * 
  * These tests validate edge cases and error handling for Free Tier usage tracking.
- * 
- * Feature: monitoring-and-observability
- * Validates: Requirements 9.1, 9.2, 9.3, 9.4, 9.5, 9.6
  */
 
 // Mock CloudWatch client

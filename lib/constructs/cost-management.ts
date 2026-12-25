@@ -25,7 +25,7 @@ export class CostManagementConstruct extends Construct {
 
     const { config, notificationEmail } = props;
 
-    // Create AWS Budget (Task 16.1)
+    // Create AWS Budget
     this.budget = new budgets.CfnBudget(this, 'MACHERBudget', {
       budget: {
         budgetName: `MACHER-Budget-${config.tags.Environment}`,
@@ -73,7 +73,7 @@ export class CostManagementConstruct extends Construct {
       ],
     });
 
-    // Create Resource Group (Task 16.2)
+    // Create Resource Group
     this.resourceGroup = new resourcegroups.CfnGroup(this, 'MACHERResourceGroup', {
       name: `MACHER-Resources-${config.tags.Environment}`,
       description: 'All MACHER infrastructure resources',

@@ -6,10 +6,7 @@ import { FreeTierUsage } from '../../lib/monitoring/types';
  * Property-Based Tests for Free Tier Overage Projection
  * 
  * These tests validate:
- * - Property 31: Free Tier Overage Projection
- * 
- * Feature: monitoring-and-observability
- * Validates: Requirement 18.5
+ * - Free Tier Overage Projection
  */
 
 // Mock the logger to suppress console output during tests
@@ -39,15 +36,13 @@ jest.mock('@aws-sdk/client-cloudwatch', () => ({
 
 describe('Free Tier Overage Projection Properties', () => {
   /**
-   * Property 31: Free Tier Overage Projection
+   * Free Tier Overage Projection
    * 
-   * Universal Property: For any AWS service, when current usage trends
+   * For any AWS service, when current usage trends
    * project that Free Tier limits will be exceeded within 7 days,
    * a compliance alarm should trigger.
-   * 
-   * Validates: Requirement 18.5
    */
-  test('Property 31: Usage projection correctly calculates end-of-month usage', () => {
+  test('Usage projection correctly calculates end-of-month usage', () => {
     fc.assert(
       fc.property(
         fc.record({
@@ -74,22 +69,22 @@ describe('Free Tier Overage Projection Properties', () => {
           // Project usage
           const projected = tracker.projectUsage(usage, config.currentDayOfMonth);
           
-          // Property 1: Projected usage should be defined
+          // Projected usage should be defined
           expect(projected.projectedUsage).toBeDefined();
           
-          // Property 2: Projected usage should be based on daily rate
+          // Projected usage should be based on daily rate
           const dailyRate = config.currentUsage / config.currentDayOfMonth;
           const expectedProjection = dailyRate * 30; // 30-day month
           expect(projected.projectedUsage).toBeCloseTo(expectedProjection, 0);
           
-          // Property 3: If projected usage exceeds limit, daysUntilOverage should be defined
+          // If projected usage exceeds limit, daysUntilOverage should be defined
           if (projected.projectedUsage! > config.limit) {
             expect(projected.daysUntilOverage).toBeDefined();
             
-            // Property 4: Days until overage should be non-negative
+            // Days until overage should be non-negative
             expect(projected.daysUntilOverage).toBeGreaterThanOrEqual(0);
             
-            // Property 5: Days until overage should be calculated correctly
+            // Days until overage should be calculated correctly
             const remainingCapacity = config.limit - config.currentUsage;
             if (remainingCapacity > 0 && dailyRate > 0) {
               const expectedDays = Math.floor(remainingCapacity / dailyRate);
@@ -97,12 +92,12 @@ describe('Free Tier Overage Projection Properties', () => {
             }
           }
           
-          // Property 6: If projected usage is within limit, daysUntilOverage should be undefined
+          // If projected usage is within limit, daysUntilOverage should be undefined
           if (projected.projectedUsage! <= config.limit) {
             expect(projected.daysUntilOverage).toBeUndefined();
           }
           
-          // Property 7: Original usage data should be preserved
+          // Original usage data should be preserved
           expect(projected.service).toBe(config.service);
           expect(projected.metric).toBe(config.metric);
           expect(projected.currentUsage).toBe(config.currentUsage);
@@ -114,9 +109,9 @@ describe('Free Tier Overage Projection Properties', () => {
   });
 
   /**
-   * Property 31 (variant): Test projection with early month usage
+   * Test projection with early month usage
    */
-  test('Property 31: Early month usage projects higher end-of-month usage', () => {
+  test('Early month usage projects higher end-of-month usage', () => {
     fc.assert(
       fc.property(
         fc.record({
@@ -155,9 +150,9 @@ describe('Free Tier Overage Projection Properties', () => {
   });
 
   /**
-   * Property 31 (variant): Test projection with late month usage
+   * Test projection with late month usage
    */
-  test('Property 31: Late month usage projects closer to current usage', () => {
+  test('Late month usage projects closer to current usage', () => {
     fc.assert(
       fc.property(
         fc.record({
@@ -197,9 +192,9 @@ describe('Free Tier Overage Projection Properties', () => {
   });
 
   /**
-   * Property 31 (variant): Test overage detection within 7 days
+   * Test overage detection within 7 days
    */
-  test('Property 31: Overage within 7 days is correctly detected', async () => {
+  test('Overage within 7 days is correctly detected', async () => {
     await fc.assert(
       fc.asyncProperty(
         fc.record({
@@ -247,9 +242,9 @@ describe('Free Tier Overage Projection Properties', () => {
   });
 
   /**
-   * Property 31 (variant): Test projection with zero usage
+   * Test projection with zero usage
    */
-  test('Property 31: Zero usage projects to zero end-of-month usage', () => {
+  test('Zero usage projects to zero end-of-month usage', () => {
     fc.assert(
       fc.property(
         fc.record({
@@ -283,9 +278,9 @@ describe('Free Tier Overage Projection Properties', () => {
   });
 
   /**
-   * Property 31 (variant): Test projection with usage already exceeding limit
+   * Test projection with usage already exceeding limit
    */
-  test('Property 31: Usage already exceeding limit shows immediate overage', () => {
+  test('Usage already exceeding limit shows immediate overage', () => {
     fc.assert(
       fc.property(
         fc.record({
@@ -323,9 +318,9 @@ describe('Free Tier Overage Projection Properties', () => {
   });
 
   /**
-   * Property 31 (variant): Test projection with usage at exactly the limit
+   * Test projection with usage at exactly the limit
    */
-  test('Property 31: Usage at limit shows immediate overage if any growth', () => {
+  test('Usage at limit shows immediate overage if any growth', () => {
     fc.assert(
       fc.property(
         fc.record({
@@ -359,9 +354,9 @@ describe('Free Tier Overage Projection Properties', () => {
   });
 
   /**
-   * Property 31 (edge case): Test projection with invalid day of month
+   * Test projection with invalid day of month
    */
-  test('Property 31: Invalid day of month returns original usage without projection', () => {
+  test('Invalid day of month returns original usage without projection', () => {
     fc.assert(
       fc.property(
         fc.record({
@@ -401,9 +396,9 @@ describe('Free Tier Overage Projection Properties', () => {
   });
 
   /**
-   * Property 31 (integration): Test projection for all services
+   * Test projection for all services
    */
-  test('Property 31: Projection works correctly for all AWS services', () => {
+  test('Projection works correctly for all AWS services', () => {
     fc.assert(
       fc.property(
         fc.record({
@@ -498,9 +493,9 @@ describe('Free Tier Overage Projection Properties', () => {
   });
 
   /**
-   * Property 31 (mathematical): Test projection linearity
+   * Test projection linearity
    */
-  test('Property 31: Projection scales linearly with usage', () => {
+  test('Projection scales linearly with usage', () => {
     fc.assert(
       fc.property(
         fc.record({

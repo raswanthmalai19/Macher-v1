@@ -1,7 +1,7 @@
 /**
  * Unit tests for metadata storage functionality
  * 
- * Task 11.5: Write unit tests for metadata storage
+ * Write unit tests for metadata storage
  * 
  * Test Cases:
  * 1. Successful metadata storage to DynamoDB

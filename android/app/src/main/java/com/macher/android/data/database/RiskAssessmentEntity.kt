@@ -16,7 +16,7 @@ import java.util.UUID
  * - Primary threat category and human-readable explanation
  * 
  * Foreign key relationship: callId references call_records.id
- * Performance: Indexes on callId, riskLevel, and timestamp for efficient queries (Task 10.2)
+ * Performance: Indexes on callId, riskLevel, and timestamp for efficient queries
  */
 @Entity(
     tableName = "risk_assessments",

@@ -4,7 +4,6 @@ import { ApiGatewayManagementApiClient, PostToConnectionCommand } from '@aws-sdk
 import { mockClient } from 'aws-sdk-client-mock';
 
 /**
- * Feature: competition-mvp-backend, Property 16: Result Routing Correctness
  * 
  * For any call session with multiple concurrent connections, fraud analysis results should be sent
  * only to the Connection_ID associated with that specific Call_Session, not to other connections.
@@ -15,10 +14,8 @@ import { mockClient } from 'aws-sdk-client-mock';
  * 3. Multiple concurrent sessions don't interfere
  * 4. ConnectionId from call session state is used correctly
  * 5. No cross-session message delivery
- * 
- * Validates: Requirements 5.4
  */
-describe('Property 16: Result Routing Correctness', () => {
+describe('Result Routing Correctness', () => {
   let apiGatewayMock: any;
 
   beforeEach(() => {

@@ -1,7 +1,5 @@
 /**
  * Property-Based Tests for Drift Detector
- * 
- * Requirements: 12.2
  */
 
 import * as fc from 'fast-check';

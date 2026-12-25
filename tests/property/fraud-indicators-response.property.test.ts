@@ -4,14 +4,11 @@ import { BedrockAgentRuntimeClient, InvokeAgentCommand } from '@aws-sdk/client-b
 import { mockClient } from 'aws-sdk-client-mock';
 
 /**
- * Feature: competition-mvp-backend, Property 12: Fraud Indicators in Response
  * 
  * For any fraud detection with indicators, the response should include a non-empty array
  * with type, description, and confidence for each indicator.
- * 
- * Validates: Requirements 4.7
  */
-describe('Property 12: Fraud Indicators in Response', () => {
+describe('Fraud Indicators in Response', () => {
   const bedrockMock = mockClient(BedrockAgentRuntimeClient);
 
   beforeEach(() => {

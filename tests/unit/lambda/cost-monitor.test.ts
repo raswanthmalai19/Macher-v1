@@ -1,7 +1,7 @@
 /**
  * Unit tests for cost monitoring module
  * 
- * Requirements 4.8, 9.7: Test token usage tracking and cost alert thresholds
+ * Test token usage tracking and cost alert thresholds
  */
 
 import {

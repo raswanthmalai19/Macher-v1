@@ -102,7 +102,7 @@ export class ErrorTracker {
 
   /**
    * Track a Lambda function error
-   * Requirement 8.1: Log Lambda errors with stack trace and context
+   * Log Lambda errors with stack trace and context
    */
   public async trackLambdaError(error: Error, context: LambdaErrorContext): Promise<void> {
     const category = this.categorizeError(error);
@@ -134,7 +134,7 @@ export class ErrorTracker {
 
   /**
    * Track an API Gateway error
-   * Requirement 8.2: Log API Gateway errors with request details and response code
+   * Log API Gateway errors with request details and response code
    */
   public async trackAPIGatewayError(error: Error, context: APIGatewayErrorContext): Promise<void> {
     const category = this.categorizeError(error);
@@ -168,7 +168,7 @@ export class ErrorTracker {
 
   /**
    * Track a DynamoDB error
-   * Requirement 8.3: Log DynamoDB errors with operation type and item key
+   * Log DynamoDB errors with operation type and item key
    */
   public async trackDynamoDBError(error: Error, context: DynamoDBErrorContext): Promise<void> {
     const category = this.categorizeError(error);
@@ -201,7 +201,7 @@ export class ErrorTracker {
 
   /**
    * Categorize error by type
-   * Requirement 8.4: Categorize errors by type
+   * Categorize errors by type
    */
   private categorizeError(error: Error): ErrorCategory {
     const errorMessage = error.message.toLowerCase();
@@ -282,7 +282,7 @@ export class ErrorTracker {
 
   /**
    * Publish error count metrics by category and component
-   * Requirement 8.5: Track error counts by category and component
+   * Track error counts by category and component
    */
   private async publishErrorMetrics(category: ErrorCategory, component: string): Promise<void> {
     try {

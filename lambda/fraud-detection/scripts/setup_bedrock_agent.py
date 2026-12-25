@@ -6,8 +6,6 @@ This script creates and configures an Amazon Bedrock Agent for fraud detection.
 The agent uses Claude 3.5 Sonnet and is connected to a Knowledge Base containing
 scam patterns.
 
-Requirements: 1.1, 1.2, 1.3
-
 Usage:
     python setup_bedrock_agent.py --knowledge-base-id <kb-id> --region us-east-1
 """
@@ -148,7 +146,7 @@ def create_bedrock_agent(
         agent_arn = response['agent']['agentArn']
         agent_status = response['agent']['agentStatus']
         
-        print(f"✓ Agent created successfully")
+        print("Agent created successfully")
         print(f"  Agent ID: {agent_id}")
         print(f"  Agent ARN: {agent_arn}")
         print(f"  Status: {agent_status}")
@@ -160,7 +158,7 @@ def create_bedrock_agent(
         }
     
     except ClientError as e:
-        print(f"✗ Failed to create agent: {e}")
+        print(f"Failed to create agent: {e}")
         raise
 
 
@@ -188,10 +186,10 @@ def associate_knowledge_base(
             knowledgeBaseState='ENABLED'
         )
         
-        print(f"✓ Knowledge Base associated successfully")
+        print("Knowledge Base associated successfully")
     
     except ClientError as e:
-        print(f"✗ Failed to associate Knowledge Base: {e}")
+        print(f"Failed to associate Knowledge Base: {e}")
         raise
 
 
@@ -206,7 +204,7 @@ def prepare_agent(
         bedrock_agent_client: Boto3 Bedrock Agent client
         agent_id: ID of the agent
     """
-    print(f"Preparing agent (this may take a few minutes)...")
+    print("Preparing agent (this may take a few minutes)...")
     
     try:
         response = bedrock_agent_client.prepare_agent(
@@ -230,15 +228,15 @@ def prepare_agent(
             print(f"  Agent status: {agent_status} (waited {elapsed_time}s)")
         
         if agent_status == 'PREPARED':
-            print(f"✓ Agent prepared successfully")
+            print("Agent prepared successfully")
         elif agent_status == 'FAILED':
-            print(f"✗ Agent preparation failed")
+            print("Agent preparation failed")
             raise Exception("Agent preparation failed")
         else:
-            print(f"⚠ Agent preparation timed out (status: {agent_status})")
+            print(f"Agent preparation timed out (status: {agent_status})")
     
     except ClientError as e:
-        print(f"✗ Failed to prepare agent: {e}")
+        print(f"Failed to prepare agent: {e}")
         raise
 
 
@@ -270,7 +268,7 @@ def create_agent_alias(
         alias_id = response['agentAlias']['agentAliasId']
         alias_arn = response['agentAlias']['agentAliasArn']
         
-        print(f"✓ Agent alias created successfully")
+        print("Agent alias created successfully")
         print(f"  Alias ID: {alias_id}")
         print(f"  Alias ARN: {alias_arn}")
         
@@ -280,7 +278,7 @@ def create_agent_alias(
         }
     
     except ClientError as e:
-        print(f"✗ Failed to create agent alias: {e}")
+        print(f"Failed to create agent alias: {e}")
         raise
 
 
@@ -326,7 +324,7 @@ def create_agent_role(iam_client: Any, region: str, account_id: str) -> str:
         )
         
         role_arn = response['Role']['Arn']
-        print(f"✓ IAM role created: {role_arn}")
+        print(f"IAM role created: {role_arn}")
         
         # Attach policy for Bedrock model invocation
         policy_document = {
@@ -348,7 +346,7 @@ def create_agent_role(iam_client: Any, region: str, account_id: str) -> str:
             PolicyDocument=json.dumps(policy_document)
         )
         
-        print(f"✓ IAM policy attached")
+        print("IAM policy attached")
         
         # Wait for role to propagate
         print("  Waiting for IAM role to propagate (10 seconds)...")
@@ -358,11 +356,11 @@ def create_agent_role(iam_client: Any, region: str, account_id: str) -> str:
     
     except ClientError as e:
         if e.response['Error']['Code'] == 'EntityAlreadyExists':
-            print(f"  Role already exists, retrieving ARN...")
+            print("  Role already exists, retrieving ARN...")
             response = iam_client.get_role(RoleName=role_name)
             return response['Role']['Arn']
         else:
-            print(f"✗ Failed to create IAM role: {e}")
+            print(f"Failed to create IAM role: {e}")
             raise
 
 

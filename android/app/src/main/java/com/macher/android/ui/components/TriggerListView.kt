@@ -25,11 +25,11 @@ import com.macher.android.ui.theme.*
  * Shows all threat patterns detected by the detection layers with
  * color-coded severity indicators for easy comprehension.
  * 
- * Performance optimizations (Task 10.3):
+ * Performance optimizations:
  * - Uses LazyColumn with key() for efficient recomposition
  * - Caches color and text calculations with remember
  * 
- * Accessibility (Task 12.1):
+ * Accessibility:
  * - Content descriptions for screen readers
  * - Semantic information for each trigger
  * 
@@ -52,7 +52,7 @@ fun TriggerListView(
         
         Spacer(modifier = Modifier.height(8.dp))
         
-        // Use LazyColumn with key() for efficient rendering (Task 10.3)
+        // Use LazyColumn with key() for efficient rendering
         LazyColumn(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.heightIn(max = 400.dp) // Limit height to avoid nested scrolling
@@ -70,8 +70,8 @@ fun TriggerListView(
 /**
  * Individual trigger card with category badge, description, and score.
  * 
- * Performance: Uses remember to cache color and text calculations (Task 10.3)
- * Accessibility (Task 12.1): Content description for screen readers
+ * Performance: Uses remember to cache color and text calculations
+ * Accessibility: Content description for screen readers
  */
 @Composable
 fun TriggerCard(trigger: TriggerInfo) {

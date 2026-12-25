@@ -3,8 +3,6 @@
  * 
  * This module manages blue-green deployments for zero-downtime production updates,
  * including traffic switching, monitoring, and automatic rollback.
- * 
- * Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6
  */
 
 import { DeploymentResult, TestResult } from '../types';
@@ -86,8 +84,6 @@ export class BlueGreenManager {
   /**
    * Creates a new green environment alongside the existing blue environment.
    * 
-   * Requirements: 13.1
-   * 
    * @param config - Deployment configuration
    * @returns Promise resolving to green stack information
    */
@@ -133,8 +129,6 @@ export class BlueGreenManager {
 
   /**
    * Deploys artifacts to the green environment.
-   * 
-   * Requirements: 13.1
    * 
    * @param artifacts - Build artifacts to deploy
    * @returns Promise resolving to deployment result
@@ -190,8 +184,6 @@ export class BlueGreenManager {
 
   /**
    * Runs smoke tests on the green environment.
-   * 
-   * Requirements: 13.2
    * 
    * @param greenEndpoint - Green environment endpoint
    * @returns Promise resolving to test result
@@ -257,8 +249,6 @@ export class BlueGreenManager {
   /**
    * Switches traffic from blue to green environment.
    * 
-   * Requirements: 13.2
-   * 
    * @param blueStack - Blue stack name
    * @param greenStack - Green stack name
    * @param percent - Percentage of traffic to switch (0-100)
@@ -292,8 +282,6 @@ export class BlueGreenManager {
 
   /**
    * Monitors metrics for the specified duration.
-   * 
-   * Requirements: 13.3
    * 
    * @param stack - Stack name to monitor
    * @param duration - Monitoring duration in minutes
@@ -391,8 +379,6 @@ export class BlueGreenManager {
   /**
    * Rolls back traffic to the blue environment.
    * 
-   * Requirements: 13.4
-   * 
    * @param blueStack - Blue stack name
    * @returns Promise resolving to rollback result
    */
@@ -435,8 +421,6 @@ export class BlueGreenManager {
   /**
    * Decommissions the blue environment after successful green deployment.
    * 
-   * Requirements: 13.5
-   * 
    * @param blueStack - Blue stack name to decommission
    * @returns Promise resolving when decommission is complete
    */
@@ -469,8 +453,6 @@ export class BlueGreenManager {
 
   /**
    * Checks if metrics exceed thresholds.
-   * 
-   * Requirements: 13.4
    * 
    * @param metrics - Metrics report to check
    * @returns True if metrics exceed thresholds

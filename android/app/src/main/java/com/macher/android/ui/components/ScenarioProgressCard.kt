@@ -26,7 +26,7 @@ import com.macher.android.ui.theme.*
  * Displays current segment, progress bar, elapsed time, and playback controls.
  * Updates in real-time as the scenario plays for competition demonstrations.
  * 
- * Accessibility (Task 12.1): Content descriptions for all interactive elements
+ * Accessibility: Content descriptions for all interactive elements
  * 
  * @param progress Current scenario progress state, null if no scenario active
  * @param onPlay Callback when play button is clicked

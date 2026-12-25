@@ -30,8 +30,6 @@ import kotlinx.coroutines.withTimeout
  * - 5-second timeout for availability checks
  * - Automatic recovery when AWS becomes available
  * 
- * Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 6.1, 6.2, 6.3, 6.4, 14.1, 16.1, 16.2
- * 
  * @property context Android context for notifications
  * @property webSocketClient WebSocket client for testing AWS connectivity
  */
@@ -59,8 +57,6 @@ class FallbackManager(
      * It will not block the calling thread beyond the 5-second timeout.
      * 
      * @return true if AWS backend is available, false otherwise
-     * 
-     * Requirements: 5.1, 5.5, 6.1
      */
     suspend fun checkAWSAvailability(): Boolean {
         return try {
@@ -92,8 +88,6 @@ class FallbackManager(
      * 
      * In this mode the phone keeps checking call details and speech itself
      * (MetadataRiskAnalyzer and ManipulationDetector). Only the AI model is missing.
-     * 
-     * Requirements: 5.1, 5.2, 5.4, 6.2, 6.3, 6.4
      */
     fun switchToMetadataOnly() {
         Logger.info("FallbackManager", "Switching to metadata-only mode")
@@ -112,8 +106,6 @@ class FallbackManager(
      * 
      * In full mode, MACHER uses all three detection layers including
      * AWS-powered manipulation detection.
-     * 
-     * Requirements: 5.3, 6.2, 6.3, 6.4
      */
     fun switchToFullDetection() {
         Logger.info("FallbackManager", "Switching to full detection mode")
@@ -133,8 +125,6 @@ class FallbackManager(
      * - DEMO mode is never affected by AWS availability
      * 
      * Health checks run on Dispatchers.IO to avoid blocking the main thread.
-     * 
-     * Requirements: 5.5, 6.1
      */
     fun startHealthChecks() {
         // Cancel any existing health check job
@@ -179,8 +169,6 @@ class FallbackManager(
      * 
      * Cancels the periodic health check coroutine. Should be called when
      * monitoring stops to free resources.
-     * 
-     * Requirements: 5.5
      */
     fun stopHealthChecks() {
         Logger.info("FallbackManager", "Stopping health checks")
@@ -193,8 +181,6 @@ class FallbackManager(
      * 
      * Displays an in-app notification explaining that AWS backend is unavailable
      * and the system has switched to metadata-only detection mode.
-     * 
-     * Requirements: 5.4, 6.2, 6.3, 6.4
      */
     private fun showFallbackNotification() {
         val notification = "⚠️ Server unavailable. Using on-device checks."
@@ -229,8 +215,6 @@ class FallbackManager(
      * 
      * Displays an in-app notification confirming that AWS backend has reconnected
      * and full detection mode has been restored.
-     * 
-     * Requirements: 5.4, 6.2, 6.3, 6.4
      */
     private fun showFullModeNotification() {
         val notification = "✅ AWS backend reconnected. Full detection restored."

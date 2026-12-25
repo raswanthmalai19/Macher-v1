@@ -3,8 +3,6 @@
  * 
  * Tests validation logic for all API inputs to ensure proper error handling
  * and descriptive error messages for malformed requests.
- * 
- * Requirements: 9.5
  */
 
 import {

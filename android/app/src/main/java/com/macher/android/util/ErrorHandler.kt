@@ -5,8 +5,6 @@ import kotlinx.coroutines.delay
 /**
  * Error handling utilities for MACHER.
  * Provides retry logic, exponential backoff, and error categorization.
- * 
- * Requirements: 2.5, 3.5, 11.1
  */
 object ErrorHandler {
     

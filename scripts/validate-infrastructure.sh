@@ -36,10 +36,10 @@ check() {
     echo -n "  Checking $description... "
     
     if eval "$command" &> /dev/null; then
-        echo -e "${GREEN}✓${NC}"
+        echo -e "${GREEN}ok${NC}"
         return 0
     else
-        echo -e "${RED}✗${NC}"
+        echo -e "${RED}fail${NC}"
         VALIDATION_PASSED=false
         return 1
     fi
@@ -63,23 +63,23 @@ if [ -f "cdk.out/$STACK_NAME.template.json" ]; then
     NAT_COUNT=$(jq '[.Resources | to_entries[] | select(.value.Type == "AWS::EC2::NatGateway")] | length' "$TEMPLATE")
     
     if [ "$EC2_COUNT" -eq 0 ]; then
-        echo -e "  ${GREEN}✓${NC} No EC2 instances"
+        echo -e "  ${GREEN}ok${NC} No EC2 instances"
     else
-        echo -e "  ${RED}✗${NC} Found $EC2_COUNT EC2 instance(s) - violates Free Tier requirement"
+        echo -e "  ${RED}fail${NC} Found $EC2_COUNT EC2 instance(s) - violates Free Tier requirement"
         VALIDATION_PASSED=false
     fi
     
     if [ "$RDS_COUNT" -eq 0 ]; then
-        echo -e "  ${GREEN}✓${NC} No RDS databases"
+        echo -e "  ${GREEN}ok${NC} No RDS databases"
     else
-        echo -e "  ${RED}✗${NC} Found $RDS_COUNT RDS database(s) - violates Free Tier requirement"
+        echo -e "  ${RED}fail${NC} Found $RDS_COUNT RDS database(s) - violates Free Tier requirement"
         VALIDATION_PASSED=false
     fi
     
     if [ "$NAT_COUNT" -eq 0 ]; then
-        echo -e "  ${GREEN}✓${NC} No NAT Gateways"
+        echo -e "  ${GREEN}ok${NC} No NAT Gateways"
     else
-        echo -e "  ${RED}✗${NC} Found $NAT_COUNT NAT Gateway(s) - violates cost requirement"
+        echo -e "  ${RED}fail${NC} Found $NAT_COUNT NAT Gateway(s) - violates cost requirement"
         VALIDATION_PASSED=false
     fi
     
@@ -91,9 +91,9 @@ if [ -f "cdk.out/$STACK_NAME.template.json" ]; then
     ARM64_FUNCTIONS=$(jq -r '[.Resources | to_entries[] | select(.value.Type == "AWS::Lambda::Function" and .value.Properties.Architectures[0] == "arm64")] | length' "$TEMPLATE")
     
     if [ "$LAMBDA_FUNCTIONS" -eq "$ARM64_FUNCTIONS" ]; then
-        echo -e "  ${GREEN}✓${NC} All $LAMBDA_FUNCTIONS Lambda function(s) use ARM64"
+        echo -e "  ${GREEN}ok${NC} All $LAMBDA_FUNCTIONS Lambda function(s) use ARM64"
     else
-        echo -e "  ${RED}✗${NC} Only $ARM64_FUNCTIONS of $LAMBDA_FUNCTIONS Lambda function(s) use ARM64"
+        echo -e "  ${RED}fail${NC} Only $ARM64_FUNCTIONS of $LAMBDA_FUNCTIONS Lambda function(s) use ARM64"
         VALIDATION_PASSED=false
     fi
     
@@ -106,11 +106,11 @@ if [ -f "cdk.out/$STACK_NAME.template.json" ]; then
     # Check for Tags in resources (simplified check)
     TAGGED_RESOURCES=$(jq '[.Resources | to_entries[] | select(.value.Properties.Tags? != null)] | length' "$TEMPLATE")
     
-    echo -e "  ${BLUE}ℹ${NC}  Found $TAGGABLE_RESOURCES taggable resources"
-    echo -e "  ${BLUE}ℹ${NC}  Found $TAGGED_RESOURCES resources with tags"
+    echo -e "  ${BLUE}${NC}  Found $TAGGABLE_RESOURCES taggable resources"
+    echo -e "  ${BLUE}${NC}  Found $TAGGED_RESOURCES resources with tags"
     
     # Note: CDK applies tags at stack level, so individual resources may not show tags in template
-    echo -e "  ${GREEN}✓${NC} Tags will be applied by CDK at deployment"
+    echo -e "  ${GREEN}ok${NC} Tags will be applied by CDK at deployment"
 fi
 
 # 5. Run all tests
@@ -119,17 +119,17 @@ echo -e "${YELLOW}5. Running test suites...${NC}"
 
 echo "  Running unit tests..."
 if npm run test:unit -- --silent; then
-    echo -e "  ${GREEN}✓${NC} Unit tests passed"
+    echo -e "  ${GREEN}ok${NC} Unit tests passed"
 else
-    echo -e "  ${RED}✗${NC} Unit tests failed"
+    echo -e "  ${RED}fail${NC} Unit tests failed"
     VALIDATION_PASSED=false
 fi
 
 echo "  Running property tests..."
 if npm run test:properties -- --silent; then
-    echo -e "  ${GREEN}✓${NC} Property tests passed"
+    echo -e "  ${GREEN}ok${NC} Property tests passed"
 else
-    echo -e "  ${RED}✗${NC} Property tests failed"
+    echo -e "  ${RED}fail${NC} Property tests failed"
     VALIDATION_PASSED=false
 fi
 
@@ -138,7 +138,7 @@ echo ""
 echo -e "${YELLOW}6. Checking deployed stack (if exists)...${NC}"
 
 if aws cloudformation describe-stacks --stack-name "$STACK_NAME" --region "$AWS_REGION" &> /dev/null; then
-    echo -e "  ${GREEN}✓${NC} Stack is deployed"
+    echo -e "  ${GREEN}ok${NC} Stack is deployed"
     
     # Get stack outputs
     OUTPUTS=$(aws cloudformation describe-stacks \
@@ -153,23 +153,23 @@ if aws cloudformation describe-stacks --stack-name "$STACK_NAME" --region "$AWS_
     METADATA_TABLE=$(echo "$OUTPUTS" | jq -r '.[] | select(.OutputKey=="MetadataTableName") | .OutputValue')
     
     if [ -n "$WEBSOCKET_ENDPOINT" ]; then
-        echo -e "  ${GREEN}✓${NC} WebSocket endpoint: $WEBSOCKET_ENDPOINT"
+        echo -e "  ${GREEN}ok${NC} WebSocket endpoint: $WEBSOCKET_ENDPOINT"
     else
-        echo -e "  ${RED}✗${NC} WebSocket endpoint not found"
+        echo -e "  ${RED}fail${NC} WebSocket endpoint not found"
         VALIDATION_PASSED=false
     fi
     
     if [ -n "$CONNECTIONS_TABLE" ]; then
-        echo -e "  ${GREEN}✓${NC} Connections table: $CONNECTIONS_TABLE"
+        echo -e "  ${GREEN}ok${NC} Connections table: $CONNECTIONS_TABLE"
     else
-        echo -e "  ${RED}✗${NC} Connections table not found"
+        echo -e "  ${RED}fail${NC} Connections table not found"
         VALIDATION_PASSED=false
     fi
     
     if [ -n "$METADATA_TABLE" ]; then
-        echo -e "  ${GREEN}✓${NC} Metadata table: $METADATA_TABLE"
+        echo -e "  ${GREEN}ok${NC} Metadata table: $METADATA_TABLE"
     else
-        echo -e "  ${RED}✗${NC} Metadata table not found"
+        echo -e "  ${RED}fail${NC} Metadata table not found"
         VALIDATION_PASSED=false
     fi
     
@@ -184,16 +184,16 @@ if aws cloudformation describe-stacks --stack-name "$STACK_NAME" --region "$AWS_
         TTL_STATUS=$(aws dynamodb describe-time-to-live --table-name "$CONNECTIONS_TABLE" --region "$AWS_REGION" 2>/dev/null | jq -r '.TimeToLiveDescription.TimeToLiveStatus // "DISABLED"')
         
         if [ "$BILLING_MODE" == "PAY_PER_REQUEST" ]; then
-            echo -e "  ${GREEN}✓${NC} Connections table uses on-demand billing"
+            echo -e "  ${GREEN}ok${NC} Connections table uses on-demand billing"
         else
-            echo -e "  ${RED}✗${NC} Connections table uses provisioned billing"
+            echo -e "  ${RED}fail${NC} Connections table uses provisioned billing"
             VALIDATION_PASSED=false
         fi
         
         if [ "$TTL_STATUS" == "ENABLED" ]; then
-            echo -e "  ${GREEN}✓${NC} Connections table has TTL enabled"
+            echo -e "  ${GREEN}ok${NC} Connections table has TTL enabled"
         else
-            echo -e "  ${YELLOW}⚠${NC}  Connections table TTL not enabled"
+            echo -e "  ${YELLOW}${NC}  Connections table TTL not enabled"
         fi
     fi
     
@@ -215,14 +215,14 @@ if aws cloudformation describe-stacks --stack-name "$STACK_NAME" --region "$AWS_
                 --output text)
             
             if [ "$ARCH" == "arm64" ]; then
-                echo -e "  ${GREEN}✓${NC} $FUNCTION uses ARM64"
+                echo -e "  ${GREEN}ok${NC} $FUNCTION uses ARM64"
             else
-                echo -e "  ${RED}✗${NC} $FUNCTION uses $ARCH (should be ARM64)"
+                echo -e "  ${RED}fail${NC} $FUNCTION uses $ARCH (should be ARM64)"
                 VALIDATION_PASSED=false
             fi
         done
     else
-        echo -e "  ${YELLOW}⚠${NC}  No Lambda functions found"
+        echo -e "  ${YELLOW}${NC}  No Lambda functions found"
     fi
     
     # Check CloudWatch alarms
@@ -236,7 +236,7 @@ if aws cloudformation describe-stacks --stack-name "$STACK_NAME" --region "$AWS_
         --output text)
     
     if [ "$ALARM_COUNT" -gt 0 ]; then
-        echo -e "  ${GREEN}✓${NC} Found $ALARM_COUNT CloudWatch alarm(s)"
+        echo -e "  ${GREEN}ok${NC} Found $ALARM_COUNT CloudWatch alarm(s)"
         
         ALARM_STATE=$(aws cloudwatch describe-alarms \
             --alarm-name-prefix "MACHER" \
@@ -246,28 +246,28 @@ if aws cloudformation describe-stacks --stack-name "$STACK_NAME" --region "$AWS_
             --output text)
         
         if [ "$ALARM_STATE" -eq 0 ]; then
-            echo -e "  ${GREEN}✓${NC} No alarms in ALARM state"
+            echo -e "  ${GREEN}ok${NC} No alarms in ALARM state"
         else
-            echo -e "  ${YELLOW}⚠${NC}  $ALARM_STATE alarm(s) in ALARM state"
+            echo -e "  ${YELLOW}${NC}  $ALARM_STATE alarm(s) in ALARM state"
         fi
     else
-        echo -e "  ${YELLOW}⚠${NC}  No CloudWatch alarms found"
+        echo -e "  ${YELLOW}${NC}  No CloudWatch alarms found"
     fi
     
 else
-    echo -e "  ${YELLOW}⚠${NC}  Stack not deployed (skipping runtime checks)"
+    echo -e "  ${YELLOW}${NC}  Stack not deployed (skipping runtime checks)"
 fi
 
 # Final summary
 echo ""
 echo "═══════════════════════════════════════════════════════════"
 if [ "$VALIDATION_PASSED" = true ]; then
-    echo -e "${GREEN}✓ All validations passed!${NC}"
+    echo -e "${GREEN}All validations passed!${NC}"
     echo ""
     echo "Infrastructure is ready for deployment."
     exit 0
 else
-    echo -e "${RED}✗ Some validations failed${NC}"
+    echo -e "${RED}Some validations failed${NC}"
     echo ""
     echo "Please fix the issues above before deploying to production."
     exit 1

@@ -54,7 +54,7 @@ class DemoScenarioController(
     val progress: StateFlow<ScenarioProgress?> = _progress
     
     /**
-     * Select a demo scenario for playback (Task 9.3)
+     * Select a demo scenario for playback
      * 
      * Validates the scenario before selection to ensure it's playable.
      * Corrupted or invalid scenarios are rejected with clear error messages.
@@ -88,7 +88,7 @@ class DemoScenarioController(
     }
     
     /**
-     * Validate scenario structure (Task 9.3)
+     * Validate scenario structure
      * 
      * Checks that the scenario has all required fields and valid data.
      * Prevents corrupted scenarios from causing runtime errors during playback.
@@ -257,7 +257,7 @@ class DemoScenarioController(
     }
     
     /**
-     * Play scenario from start with comprehensive error handling (Task 9.3)
+     * Play scenario from start with comprehensive error handling
      * 
      * Plays through all conversation segments with realistic timing.
      * Handles errors gracefully to prevent playback interruption.
@@ -362,7 +362,7 @@ class DemoScenarioController(
     }
     
     /**
-     * Resume playback from current position with error handling (Task 9.3)
+     * Resume playback from current position with error handling
      */
     private fun resumePlayback() {
         val scenario = currentScenario ?: run {

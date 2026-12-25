@@ -1,7 +1,5 @@
 /**
  * Property-Based Tests for Rollback Manager
- * 
- * Requirements: 6.1, 6.4
  */
 
 import * as fc from 'fast-check';
@@ -20,10 +18,9 @@ jest.mock('../../../pipeline/logger', () => ({
 
 describe('Rollback Manager Property Tests', () => {
   /**
-   * Property 28: Deployment history retention
-   * Validates: Requirements 6.4
+   * Deployment history retention
    */
-  test('Property 28: history should hold the newest deployments, newest first, up to its limit', async () => {
+  test('History should hold the newest deployments, newest first, up to its limit', async () => {
     (execSync as unknown as jest.Mock).mockReturnValue('[]');
 
     await fc.assert(

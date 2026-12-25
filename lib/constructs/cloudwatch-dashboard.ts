@@ -30,8 +30,6 @@ export interface CloudWatchDashboardConstructProps {
  * - SNS message metrics
  * - SQS queue metrics
  * - Estimated costs
- * 
- * Requirements: 6.1, 6.4, 6.5, 6.6
  */
 export class CloudWatchDashboardConstruct extends Construct {
   public readonly dashboard: cloudwatch.Dashboard;

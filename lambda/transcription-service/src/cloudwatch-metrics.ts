@@ -2,7 +2,6 @@
  * CloudWatch Metrics Integration
  * 
  * Sends performance and quality metrics to CloudWatch for monitoring and alerting
- * Requirement: 10.4
  */
 
 import { CloudWatchClient, PutMetricDataCommand, MetricDatum } from '@aws-sdk/client-cloudwatch';
@@ -48,7 +47,6 @@ export class CloudWatchMetrics {
 
   /**
    * Publish latency metric
-   * Requirement: 10.1, 10.6
    */
   async publishLatency(sessionId: string, latencyMs: number): Promise<void> {
     const metric: MetricDatum = {
@@ -69,7 +67,6 @@ export class CloudWatchMetrics {
 
   /**
    * Publish confidence score metric
-   * Requirement: 10.2
    */
   async publishConfidence(sessionId: string, confidence: number): Promise<void> {
     const metric: MetricDatum = {
@@ -134,7 +131,6 @@ export class CloudWatchMetrics {
 
   /**
    * Publish session metrics at session end
-   * Requirement: 10.5
    */
   async publishSessionMetrics(
     sessionId: string,

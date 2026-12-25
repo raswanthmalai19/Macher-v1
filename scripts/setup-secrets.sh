@@ -109,9 +109,9 @@ create_secret \
     "Database connection credentials"
 
 echo ""
-echo -e "${GREEN}✓ Secrets Manager setup complete!${NC}"
+echo -e "${GREEN}Secrets Manager setup complete!${NC}"
 echo ""
-echo -e "${YELLOW}⚠️  IMPORTANT: Update placeholder values with real credentials${NC}"
+echo -e "${YELLOW}IMPORTANT: Update placeholder values with real credentials${NC}"
 echo ""
 echo "To update a secret:"
 echo "  aws secretsmanager put-secret-value \\"

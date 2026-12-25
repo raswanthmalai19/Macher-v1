@@ -1,17 +1,14 @@
 /**
  * Property-Based Tests for Cost Monitor
- * 
- * Requirements: 10.3
  */
 
 import * as fc from 'fast-check';
 
 describe('Cost Monitor Property Tests', () => {
   /**
-   * Property 44: Cost threshold alerting
-   * Validates: Requirements 10.3
+   * Cost threshold alerting
    */
-  describe('Property 44: Cost threshold alerting', () => {
+  describe('Cost threshold alerting', () => {
     test('alert should trigger when cost exceeds 80% of Free Tier', () => {
       fc.assert(
         fc.property(

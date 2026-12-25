@@ -12,8 +12,6 @@ import { devConfig } from '../../lib/config';
  * - Subnets are created with correct CIDR blocks
  * - No NAT Gateway is created (Free Tier compliance)
  * - DynamoDB VPC endpoint exists
- * 
- * Requirements: 8.1, 8.6
  */
 describe('VpcConstruct', () => {
   let app: cdk.App;

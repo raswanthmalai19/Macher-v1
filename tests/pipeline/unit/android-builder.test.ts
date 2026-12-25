@@ -3,8 +3,6 @@
  * 
  * These tests verify specific examples, edge cases, and error conditions
  * for the Android build system.
- * 
- * Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6
  */
 
 import { execSync } from 'child_process';

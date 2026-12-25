@@ -24,7 +24,7 @@ object Config {
      * Authentication token for REST API access.
      * 
      * Loaded at runtime from secure storage (KeyManager).
-     * Fallback default is empty — the app will prompt the user to configure.
+     * Fallback default is empty, the app will prompt the user to configure.
      */
     var AUTH_TOKEN: String = ""
         private set
@@ -45,7 +45,7 @@ object Config {
      * - No AWS backend connection needed
      * - Full UI flow works end-to-end
      *
-     * When false (DEFAULT — real mode):
+     * When false (DEFAULT, real mode):
      * - Auto-detects incoming calls
      * - Captures microphone audio (the call must be on speakerphone)
      * - Streams to AWS for Bedrock analysis
@@ -86,7 +86,7 @@ object Config {
     }
     
     /**
-     * AWS Credit Efficiency — reduces unnecessary backend calls
+     * AWS Credit Efficiency: reduces unnecessary backend calls
      */
     object CreditSaver {
         /** Health check interval in ms. Higher = fewer AWS hits, slower failover */

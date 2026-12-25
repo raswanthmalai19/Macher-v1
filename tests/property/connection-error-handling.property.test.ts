@@ -1,10 +1,7 @@
 /**
- * Feature: competition-mvp-backend, Property 2: Connection Error Handling
  * 
  * For any invalid connection attempt (missing API key, malformed request, invalid parameters),
  * the WebSocket_Gateway should return a descriptive error code without establishing a connection.
- * 
- * Validates: Requirements 1.6
  */
 
 import * as fc from 'fast-check';
@@ -18,7 +15,7 @@ jest.mock('aws-xray-sdk-core', () => ({
   captureAWSv3Client: jest.fn((client) => client),
 }));
 
-describe('Property 2: Connection Error Handling', () => {
+describe('Connection Error Handling', () => {
   let mockSend: jest.Mock;
   let connectHandler: any;
   const connectionStore = new Map<string, any>();

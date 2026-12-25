@@ -1,16 +1,13 @@
 /**
- * Feature: competition-mvp-backend, Property 33: Error Log Completeness
  * 
  * For any error logged by the Audio_Processor, the log entry should include error type,
  * error message, and stack trace (when available) in addition to standard log fields.
- * 
- * Validates: Requirements 10.7
  */
 
 import * as fc from 'fast-check';
 import { StructuredLogger } from '../../lib/monitoring/structured-logger';
 
-describe('Property 33: Error Log Completeness', () => {
+describe('Error Log Completeness', () => {
   let consoleLogSpy: jest.SpyInstance;
   let logger: StructuredLogger;
 

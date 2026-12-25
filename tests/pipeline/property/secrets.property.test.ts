@@ -3,8 +3,6 @@
  * 
  * These tests verify universal properties of the secrets management system
  * using randomized test data to ensure correctness across all inputs.
- * 
- * Requirements: 8.3, 8.6
  */
 
 import * as fc from 'fast-check';
@@ -28,14 +26,11 @@ describe('Secrets Management Property Tests', () => {
   });
 
   /**
-   * Feature: deployment-cicd-pipeline, Property 36: Secret masking
    * 
    * For any secret value used in the pipeline, all occurrences in logs
    * should be masked or redacted.
-   * 
-   * Validates: Requirements 8.3
    */
-  describe('Property 36: Secret masking', () => {
+  describe('Secret masking', () => {
     test('masked secrets should never contain the original secret value', () => {
       fc.assert(
         fc.property(
@@ -141,14 +136,11 @@ describe('Secrets Management Property Tests', () => {
   });
 
   /**
-   * Feature: deployment-cicd-pipeline, Property 39: Secret validation
    * 
    * For any missing or invalid secret, the pipeline should fail immediately
    * with an error message that does not reveal secret details.
-   * 
-   * Validates: Requirements 8.6
    */
-  describe('Property 39: Secret validation', () => {
+  describe('Secret validation', () => {
     test('validateSecretExists should return false for non-existent secrets', () => {
       fc.assert(
         fc.property(

@@ -184,7 +184,7 @@ class UserPreferences(private val context: Context) {
         }
     }
 
-    // ── Role-specific profile ─────────────────────────────────────────────────
+    // Role-specific profile
 
     /** Returns the name stored for the given role (falls back to generic USER_NAME). */
     fun userNameForRole(role: UserRole): Flow<String?> = context.dataStore.data.map { prefs ->

@@ -6,8 +6,6 @@ import { mockClient } from 'aws-sdk-client-mock';
  * Example 5: Bedrock RAG Configuration
  * 
  * Verify Fraud Detector uses RAG with Knowledge Base during analysis.
- * 
- * Validates: Requirements 11.4
  */
 describe('Example 5: Bedrock RAG Configuration', () => {
   const bedrockMock = mockClient(BedrockAgentRuntimeClient);
@@ -26,7 +24,7 @@ describe('Example 5: Bedrock RAG Configuration', () => {
   });
 
   test('Bedrock Agent invocation enables trace for RAG monitoring', async () => {
-    // Requirement 11.4: Verify enableTrace is set to true for RAG monitoring
+    // Verify enableTrace is set to true for RAG monitoring
     const transcription = 'This is a test transcription for RAG verification';
     const sessionId = 'test-session-rag';
 
@@ -64,7 +62,7 @@ describe('Example 5: Bedrock RAG Configuration', () => {
   });
 
   test('Bedrock Agent response includes Knowledge Base references', async () => {
-    // Requirement 11.4: Verify RAG returns Knowledge Base references
+    // Verify RAG returns Knowledge Base references
     const transcription = 'I received a call saying I owe taxes and need to pay immediately';
     const sessionId = 'test-session-kb-refs';
 
@@ -109,7 +107,7 @@ describe('Example 5: Bedrock RAG Configuration', () => {
   });
 
   test('Bedrock Agent uses orchestration trace for Knowledge Base lookups', async () => {
-    // Requirement 11.4: Verify orchestration trace indicates KB usage
+    // Verify orchestration trace indicates KB usage
     const transcription = 'Someone called about my computer having a virus';
     const sessionId = 'test-session-orchestration';
 
@@ -179,7 +177,7 @@ describe('Example 5: Bedrock RAG Configuration', () => {
   });
 
   test('Bedrock Agent configuration includes agent ID and alias ID', async () => {
-    // Requirement 11.4: Verify Bedrock Agent is properly configured
+    // Verify Bedrock Agent is properly configured
     const transcription = 'Test transcription';
     const sessionId = 'test-session-config';
 
@@ -221,7 +219,7 @@ describe('Example 5: Bedrock RAG Configuration', () => {
   });
 
   test('RAG enhances fraud detection with Knowledge Base context', async () => {
-    // Requirement 11.4: Verify RAG provides context-aware fraud detection
+    // Verify RAG provides context-aware fraud detection
     const transcription = 'You need to pay your taxes immediately or you will be arrested';
     const sessionId = 'test-session-rag-context';
 
@@ -279,7 +277,7 @@ describe('Example 5: Bedrock RAG Configuration', () => {
   });
 
   test('Knowledge Base references are optional for safe calls', async () => {
-    // Requirement 11.4: Verify RAG doesn't require KB references for safe calls
+    // Verify RAG doesn't require KB references for safe calls
     const transcription = 'Hello, this is a normal conversation about the weather';
     const sessionId = 'test-session-safe-call';
 

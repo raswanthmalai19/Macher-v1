@@ -1,9 +1,7 @@
 /**
  * Property-Based Tests: Brute Force Detection
- * Feature: monitoring-and-observability
  * 
- * Property 19: Brute Force Detection
- * **Validates: Requirements 10.3**
+ * Brute Force Detection
  * 
  * For any userId, when failed authentication attempts exceed 5 within a 5-minute window,
  * a security alarm should trigger. The test verifies:
@@ -22,7 +20,7 @@ import { MetricPublisher } from '../../../lib/monitoring/metric-publisher';
 jest.mock('../../../lib/monitoring/structured-logger');
 jest.mock('../../../lib/monitoring/metric-publisher');
 
-describe('Property 19: Brute Force Detection', () => {
+describe('Brute Force Detection', () => {
   let mockLogger: jest.Mocked<StructuredLogger>;
   let mockMetricPublisher: jest.Mocked<MetricPublisher>;
 

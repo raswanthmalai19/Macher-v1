@@ -1,6 +1,5 @@
 /**
  * Unit Tests for MigrationManager
- * Requirements: 14.1, 14.2, 14.3, 14.4, 14.5
  */
 
 import { execSync } from 'child_process';

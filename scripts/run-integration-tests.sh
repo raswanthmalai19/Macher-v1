@@ -46,7 +46,7 @@ if ! aws cloudformation describe-stacks --stack-name "$STACK_NAME" --region "$AW
     exit 1
 fi
 
-echo -e "${GREEN}✓ Stack found${NC}"
+echo -e "${GREEN}Stack found${NC}"
 echo ""
 
 # Check stack status
@@ -62,21 +62,21 @@ if [[ "$STACK_STATUS" != "CREATE_COMPLETE" && "$STACK_STATUS" != "UPDATE_COMPLET
     exit 1
 fi
 
-echo -e "${GREEN}✓ Stack status: $STACK_STATUS${NC}"
+echo -e "${GREEN}Stack status: $STACK_STATUS${NC}"
 echo ""
 
 # Install dependencies if needed
 if [ ! -d "node_modules" ]; then
     echo -e "${YELLOW}Installing dependencies...${NC}"
     npm install
-    echo -e "${GREEN}✓ Dependencies installed${NC}"
+    echo -e "${GREEN}Dependencies installed${NC}"
     echo ""
 fi
 
 # Build TypeScript
 echo -e "${YELLOW}Building TypeScript...${NC}"
 npm run build
-echo -e "${GREEN}✓ Build complete${NC}"
+echo -e "${GREEN}Build complete${NC}"
 echo ""
 
 # Set environment variables for tests
@@ -90,7 +90,7 @@ echo ""
 # Run tests with detailed output
 npm run test:integration -- --verbose --detectOpenHandles || {
     echo ""
-    echo -e "${RED}✗ Integration tests failed${NC}"
+    echo -e "${RED}Integration tests failed${NC}"
     echo ""
     echo "Troubleshooting:"
     echo "  • Check CloudWatch Logs for Lambda errors"
@@ -105,7 +105,7 @@ npm run test:integration -- --verbose --detectOpenHandles || {
 }
 
 echo ""
-echo -e "${GREEN}✓ All integration tests passed!${NC}"
+echo -e "${GREEN}All integration tests passed!${NC}"
 echo ""
 
 # Display test summary
@@ -125,7 +125,7 @@ ALARM_COUNT=$(aws cloudwatch describe-alarms \
     --output text)
 
 if [ "$ALARM_COUNT" -gt 0 ]; then
-    echo -e "${YELLOW}⚠️  Warning: $ALARM_COUNT alarm(s) in ALARM state${NC}"
+    echo -e "${YELLOW}Warning: $ALARM_COUNT alarm(s) in ALARM state${NC}"
     aws cloudwatch describe-alarms \
         --alarm-name-prefix "VocalShield" \
         --state-value ALARM \
@@ -133,7 +133,7 @@ if [ "$ALARM_COUNT" -gt 0 ]; then
         --query 'MetricAlarms[*].[AlarmName,StateReason]' \
         --output table
 else
-    echo -e "${GREEN}✓ No alarms in ALARM state${NC}"
+    echo -e "${GREEN}No alarms in ALARM state${NC}"
 fi
 
 echo ""

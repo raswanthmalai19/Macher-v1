@@ -1,9 +1,7 @@
 /**
  * Property-Based Test: DynamoDB Error Resilience
- * Feature: Competition MVP Backend
  * 
- * Property 24: DynamoDB Error Resilience
- * **Validates: Requirements 8.3**
+ * DynamoDB Error Resilience
  * 
  * For any DynamoDB operation failure (connection timeout, throttling, service error),
  * the Audio_Processor should log the error and continue processing audio and fraud
@@ -42,7 +40,7 @@ interface FraudAnalysisResult {
   };
 }
 
-describe('Property 24: DynamoDB Error Resilience', () => {
+describe('DynamoDB Error Resilience', () => {
   let consoleLogSpy: jest.SpyInstance;
   let consoleErrorSpy: jest.SpyInstance;
 

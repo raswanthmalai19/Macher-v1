@@ -12,8 +12,6 @@ import { devConfig } from '../../lib/config/dev';
  * - Routes integrate with correct Lambda functions
  * - API Gateway has correct execution role
  * - Connection idle timeout is configured
- * 
- * Requirements: 2.1, 2.6
  */
 describe('WebSocket API Configuration', () => {
   let template: Template;

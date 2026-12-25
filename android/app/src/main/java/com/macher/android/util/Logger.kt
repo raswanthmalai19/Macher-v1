@@ -12,7 +12,7 @@ import android.util.Log
  * Privacy: Never logs PII (names, phone numbers, audio data)
  * All PII must be hashed using ErrorLog.hashPhoneNumber() or ErrorLog.hashPII()
  * 
- * Enhanced with structured error logging (Task 9.5):
+ * Enhanced with structured error logging:
  * - ErrorLog support for structured error tracking
  * - PII hashing utilities
  * - JSON-formatted error logs
@@ -68,7 +68,7 @@ object Logger {
     }
     
     /**
-     * Log a structured error with full context (Task 9.5).
+     * Log a structured error with full context.
      * 
      * This method logs errors in JSON format for structured analysis.
      * All PII in the ErrorLog must be pre-hashed.
@@ -92,7 +92,7 @@ object Logger {
     }
     
     /**
-     * Log an error with automatic ErrorLog creation (Task 9.5).
+     * Log an error with automatic ErrorLog creation.
      * 
      * Convenience method that creates an ErrorLog from an exception
      * and logs it in structured format.
@@ -124,7 +124,7 @@ object Logger {
     }
     
     /**
-     * Hash phone number for privacy-preserving logging (Task 9.5).
+     * Hash phone number for privacy-preserving logging.
      * 
      * Use this when you need to log a phone number for correlation
      * but want to preserve user privacy.
@@ -137,7 +137,7 @@ object Logger {
     }
     
     /**
-     * Hash any PII for privacy-preserving logging (Task 9.5).
+     * Hash any PII for privacy-preserving logging.
      * 
      * Use this for caller names, email addresses, or any other PII.
      * 

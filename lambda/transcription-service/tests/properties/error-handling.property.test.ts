@@ -1,13 +1,12 @@
 /**
  * Property-Based Tests: Error Handling
- * Feature: real-time-audio-transcription
  * 
  * Properties:
- * - Property 16: Error Logging with Context
- * - Property 17: Unrecoverable Error Handling
- * - Property 18: Low-Confidence Segment Marking
- * - Property 19: Rate Limit Handling
- * - Property 28: Malformed Input Validation
+ * - Error Logging with Context
+ * - Unrecoverable Error Handling
+ * - Low-Confidence Segment Marking
+ * - Rate Limit Handling
+ * - Malformed Input Validation
  */
 
 import * as fc from 'fast-check';
@@ -15,13 +14,12 @@ import { ErrorResponse, ErrorRecord, TranscriptSegment } from '../../src/types';
 
 describe('Error Handling Properties', () => {
   /**
-   * Property 16: Error Logging with Context
-   * **Validates: Requirements 7.1**
+   * Error Logging with Context
    * 
    * For any error (from Amazon Transcribe or internal), the system should log the
    * error with full context including error code, error message, timestamp, and session ID.
    */
-  describe('Property 16: Error Logging with Context', () => {
+  describe('Error Logging with Context', () => {
     test('error records should include all required context fields', () => {
       fc.assert(
         fc.property(
@@ -118,13 +116,12 @@ describe('Error Handling Properties', () => {
   });
 
   /**
-   * Property 17: Unrecoverable Error Handling
-   * **Validates: Requirements 7.4**
+   * Unrecoverable Error Handling
    * 
    * For any unrecoverable error, the system should gracefully terminate the session,
    * clean up resources, and return an error response to the Audio Processor.
    */
-  describe('Property 17: Unrecoverable Error Handling', () => {
+  describe('Unrecoverable Error Handling', () => {
     test('unrecoverable errors should be marked as non-retryable', () => {
       fc.assert(
         fc.property(
@@ -203,13 +200,12 @@ describe('Error Handling Properties', () => {
   });
 
   /**
-   * Property 18: Low-Confidence Segment Marking
-   * **Validates: Requirements 7.5, 10.3**
+   * Low-Confidence Segment Marking
    * 
    * For any transcript segment with confidence score below 0.8, the segment should
    * be flagged as low-confidence in the output.
    */
-  describe('Property 18: Low-Confidence Segment Marking', () => {
+  describe('Low-Confidence Segment Marking', () => {
     test('segments with confidence below 0.8 should be identifiable', () => {
       fc.assert(
         fc.property(
@@ -313,13 +309,12 @@ describe('Error Handling Properties', () => {
   });
 
   /**
-   * Property 19: Rate Limit Handling
-   * **Validates: Requirements 7.6**
+   * Rate Limit Handling
    * 
    * For any API rate limit error from Amazon Transcribe, the system should queue
    * the request and retry with appropriate delays rather than failing immediately.
    */
-  describe('Property 19: Rate Limit Handling', () => {
+  describe('Rate Limit Handling', () => {
     test('rate limit errors should be marked as retryable', () => {
       fc.assert(
         fc.property(
@@ -392,13 +387,12 @@ describe('Error Handling Properties', () => {
   });
 
   /**
-   * Property 28: Malformed Input Validation
-   * **Validates: Requirements 9.5**
+   * Malformed Input Validation
    * 
    * For any malformed or invalid input from the Audio Processor, the system should
    * return a validation error response with specific details about what was invalid.
    */
-  describe('Property 28: Malformed Input Validation', () => {
+  describe('Malformed Input Validation', () => {
     test('validation errors should provide specific error details', () => {
       fc.assert(
         fc.property(

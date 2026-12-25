@@ -7,9 +7,7 @@
  * - Oversized entries
  * - PII sanitization edge cases
  * 
- * Feature: monitoring-and-observability
  * Task: 2.4 Write unit tests for edge cases
- * Validates: Requirements 5.4
  */
 
 import { StructuredLogger } from '../../lib/monitoring/structured-logger';

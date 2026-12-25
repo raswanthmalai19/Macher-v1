@@ -26,12 +26,12 @@ import com.macher.android.ui.theme.*
  * Shows metadata vs manipulation contributions, triggers, and confidence.
  * Designed for simplicity and accessibility per product requirements.
  * 
- * Performance optimizations (Task 10.3):
+ * Performance optimizations:
  * - Uses remember for expensive calculations
  * - Uses derivedStateOf for computed values
  * - Minimizes recomposition with stable parameters
  * 
- * Accessibility (Task 12.1):
+ * Accessibility:
  * - Content descriptions for screen readers
  * - Semantic roles for interactive elements
  * 
@@ -110,8 +110,8 @@ fun RiskBreakdownCard(
 /**
  * Displays risk percentage badge with confidence indicator.
  * 
- * Performance: Uses remember to cache color calculations (Task 10.3)
- * Accessibility (Task 12.1): Content description for screen readers
+ * Performance: Uses remember to cache color calculations
+ * Accessibility: Content description for screen readers
  */
 @Composable
 fun RiskPercentageBadge(
@@ -176,8 +176,8 @@ fun RiskPercentageBadge(
 /**
  * Visual gauge showing risk score with gradient bar.
  * 
- * Performance: Uses derivedStateOf for percentage calculation (Task 10.3)
- * Accessibility (Task 12.1): Content description for screen readers
+ * Performance: Uses derivedStateOf for percentage calculation
+ * Accessibility: Content description for screen readers
  */
 @Composable
 fun RiskScoreGauge(
@@ -249,8 +249,8 @@ fun RiskScoreGauge(
 /**
  * Stacked bar chart showing contribution from each detection layer.
  * 
- * Performance: Uses remember for all calculations to minimize recomposition (Task 10.3)
- * Accessibility (Task 12.1): Content description for screen readers
+ * Performance: Uses remember for all calculations to minimize recomposition
+ * Accessibility: Content description for screen readers
  */
 @Composable
 fun ContributionChart(
@@ -352,7 +352,7 @@ fun ContributionChart(
 /**
  * Legend item showing color, label, value, and percentage.
  * 
- * Performance: Uses remember for formatted value string (Task 10.3)
+ * Performance: Uses remember for formatted value string
  */
 @Composable
 fun ContributionLegendItem(
@@ -400,7 +400,7 @@ fun ContributionLegendItem(
 /**
  * Badge displaying the primary threat category.
  * 
- * Accessibility (Task 12.1): Content description for screen readers
+ * Accessibility: Content description for screen readers
  */
 @Composable
 fun PrimaryThreatBadge(threat: String) {

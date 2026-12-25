@@ -21,8 +21,6 @@ export interface KnowledgeBaseConstructProps {
  * - Uploads scam pattern documents from knowledge-base/ directory
  * - Configures IAM permissions for Bedrock access
  * - Outputs bucket name for Knowledge Base configuration
- * 
- * Requirements: 4.1, 4.2, 4.3, 11.1, 11.2, 11.5
  */
 export class KnowledgeBaseConstruct extends Construct {
   public readonly bucket: s3.Bucket;
@@ -36,7 +34,6 @@ export class KnowledgeBaseConstruct extends Construct {
     const region = cdk.Stack.of(this).region;
 
     // Create S3 bucket for Knowledge Base documents
-    // Requirements: 11.2, 11.6
     this.bucket = new s3.Bucket(this, 'KnowledgeBaseBucket', {
       bucketName: `vocalshield-knowledge-base-${accountId}`,
       encryption: s3.BucketEncryption.S3_MANAGED, // AWS managed encryption
@@ -57,7 +54,6 @@ export class KnowledgeBaseConstruct extends Construct {
     this.bucketName = this.bucket.bucketName;
 
     // Upload scam pattern documents to S3
-    // Requirements: 11.1, 11.3, 11.5
     new s3deploy.BucketDeployment(this, 'DeployScamPatterns', {
       sources: [s3deploy.Source.asset('knowledge-base')],
       destinationBucket: this.bucket,

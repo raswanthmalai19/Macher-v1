@@ -7,8 +7,7 @@ import { EnvironmentConfig } from '../../lib/config/types';
 /**
  * Property-Based Tests for Secrets Not Exposed
  * 
- * Property 11: Secrets Not Exposed
- * **Validates: Requirements 10.7**
+ * Secrets Not Exposed
  * 
  * For any CloudFormation output or CloudWatch log entry, that output or log SHALL NOT 
  * contain plaintext secrets, API keys, or sensitive configuration values from Secrets Manager.
@@ -19,7 +18,7 @@ import { EnvironmentConfig } from '../../lib/config/types';
  * 3. No hardcoded secrets in resource properties
  * 4. Secrets are only referenced via ARNs or dynamic references
  */
-describe('Property 11: Secrets Not Exposed', () => {
+describe('Secrets Not Exposed', () => {
   /**
    * Generator for valid environment configurations
    * Tests across different environments to ensure secrets are never exposed

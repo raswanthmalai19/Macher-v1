@@ -61,7 +61,7 @@
             android:foregroundServiceType="microphone"
             android:exported="false" />
 
-        <!-- Manifest-declared PHONE_STATE receiver — wakes app even under MIUI background restrictions.
+        <!-- Manifest-declared PHONE_STATE receiver, wakes app even under MIUI background restrictions.
              ACTION_PHONE_STATE_CHANGED is on Android's implicit-broadcast exemption list so
              this works on API 26+ with READ_PHONE_STATE permission. -->
         <receiver

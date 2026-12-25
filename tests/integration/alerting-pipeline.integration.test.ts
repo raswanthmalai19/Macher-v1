@@ -9,8 +9,6 @@
  * - Simulate alarm state transitions
  * - Verify notification formatting and delivery
  * - Test error handling and retry logic
- * 
- * Requirements: 3.1-3.8, 16.1-16.7
  */
 
 import { AlarmManager } from '../../lib/monitoring/alarm-manager';

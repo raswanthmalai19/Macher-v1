@@ -3,8 +3,6 @@
  * 
  * These tests verify specific examples, edge cases, and error conditions
  * for the configuration management system.
- * 
- * Requirements: 2.2, 7.1, 7.4, 7.5
  */
 
 import { ConfigurationManager } from '../../../pipeline/config/ConfigurationManager';

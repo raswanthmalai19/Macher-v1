@@ -82,7 +82,6 @@ export class TranscriptProcessor {
 
   /**
    * Process incoming transcript event from Amazon Transcribe
-   * Requirements: 4.2, 6.1
    */
   async processTranscriptEvent(sessionId: string, event: TranscribeEvent): Promise<void> {
     const state = this.sessions.get(sessionId);
@@ -110,7 +109,6 @@ export class TranscriptProcessor {
 
   /**
    * Handle metadata events (language detection)
-   * Requirements: 5.3
    */
   private handleMetadata(sessionId: string, state: SessionTranscriptState, event: TranscribeEvent): void {
     if (event.metadata?.languageCode) {
@@ -122,7 +120,7 @@ export class TranscriptProcessor {
         confidence: event.metadata.languageConfidence 
       });
 
-      // Requirement 5.4: Log warning if confidence is low
+      // Log warning if confidence is low
       if (event.metadata.languageConfidence && event.metadata.languageConfidence < 0.7) {
         this.logger.warn('Low language identification confidence', { 
           sessionId, 
@@ -135,7 +133,6 @@ export class TranscriptProcessor {
 
   /**
    * Handle transcript results (partial and final)
-   * Requirements: 4.2, 4.4, 4.5, 6.2
    */
   private async handleTranscriptResults(
     sessionId: string, 
@@ -199,7 +196,6 @@ export class TranscriptProcessor {
 
   /**
    * Handle partial transcript result
-   * Requirements: 4.2, 4.4
    */
   private async handlePartialResult(
     sessionId: string, 
@@ -232,7 +228,6 @@ export class TranscriptProcessor {
 
   /**
    * Handle final transcript result
-   * Requirements: 4.5, 6.2, 6.3
    */
   private async handleFinalResult(
     sessionId: string, 
@@ -240,11 +235,11 @@ export class TranscriptProcessor {
     segment: TranscriptSegment
   ): Promise<void> {
     // Remove any partial results that are now superseded
-    // Requirement 4.5: Final result supersedes partial results
+    // Final result supersedes partial results
     state.partialResults.delete(segment.segmentId);
 
     // Add to final segments (maintaining chronological order)
-    // Requirement 6.3: Chronological ordering
+    // Chronological ordering
     state.segments.push(segment);
     state.segments.sort((a, b) => a.startTime - b.startTime);
 
@@ -272,7 +267,6 @@ export class TranscriptProcessor {
 
   /**
    * Get current transcript for a session
-   * Requirements: 6.1, 6.4, 6.5
    */
   getCurrentTranscript(sessionId: string): AggregatedTranscript {
     const state = this.sessions.get(sessionId);
@@ -305,7 +299,6 @@ export class TranscriptProcessor {
 
   /**
    * Register callback for partial results
-   * Requirements: 4.3
    */
   onPartialResult(sessionId: string, callback: TranscriptCallback): void {
     const state = this.sessions.get(sessionId);
@@ -332,7 +325,6 @@ export class TranscriptProcessor {
 
   /**
    * Get low confidence segments
-   * Requirements: 7.5, 10.3
    */
   getLowConfidenceSegments(sessionId: string): TranscriptSegment[] {
     const state = this.sessions.get(sessionId);

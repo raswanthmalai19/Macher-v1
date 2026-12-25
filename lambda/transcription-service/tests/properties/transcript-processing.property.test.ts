@@ -1,12 +1,11 @@
 /**
  * Property-Based Tests: Transcript Processing
- * Feature: real-time-audio-transcription
  * 
  * Properties:
- * - Property 8: Partial Result Processing
- * - Property 9: Final Result Supersedes Partial
- * - Property 14: Chronological Segment Ordering
- * - Property 15: Complete Transcript on Session End
+ * - Partial Result Processing
+ * - Final Result Supersedes Partial
+ * - Chronological Segment Ordering
+ * - Complete Transcript on Session End
  */
 
 import * as fc from 'fast-check';
@@ -14,13 +13,12 @@ import { TranscriptSegment } from '../../src/types';
 
 describe('Transcript Processing Properties', () => {
   /**
-   * Property 8: Partial Result Processing
-   * **Validates: Requirements 4.2, 4.4**
+   * Partial Result Processing
    * 
    * For any partial result received from Amazon Transcribe, the system should extract
    * the stabilized text and mark the segment as partial (not final) in the output.
    */
-  describe('Property 8: Partial Result Processing', () => {
+  describe('Partial Result Processing', () => {
     test('partial results should be marked as partial and not final', () => {
       fc.assert(
         fc.property(
@@ -92,13 +90,12 @@ describe('Transcript Processing Properties', () => {
   });
 
   /**
-   * Property 9: Final Result Supersedes Partial
-   * **Validates: Requirements 4.5**
+   * Final Result Supersedes Partial
    * 
    * For any final transcript segment received, if there were previous partial results
    * for the same time range, those partial results should be marked as superseded.
    */
-  describe('Property 9: Final Result Supersedes Partial', () => {
+  describe('Final Result Supersedes Partial', () => {
     test('final results should be marked as final and not partial', () => {
       fc.assert(
         fc.property(
@@ -207,13 +204,12 @@ describe('Transcript Processing Properties', () => {
   });
 
   /**
-   * Property 14: Chronological Segment Ordering
-   * **Validates: Requirements 6.3**
+   * Chronological Segment Ordering
    * 
    * For any aggregated transcript, the segments should be ordered chronologically
    * by their start timestamps.
    */
-  describe('Property 14: Chronological Segment Ordering', () => {
+  describe('Chronological Segment Ordering', () => {
     test('segments should be ordered by start time', () => {
       fc.assert(
         fc.property(
@@ -302,13 +298,12 @@ describe('Transcript Processing Properties', () => {
   });
 
   /**
-   * Property 15: Complete Transcript on Session End
-   * **Validates: Requirements 6.1, 6.5**
+   * Complete Transcript on Session End
    * 
    * For any transcription session, calling endSession should return both an array
    * of individual segments and a concatenated full transcript text.
    */
-  describe('Property 15: Complete Transcript on Session End', () => {
+  describe('Complete Transcript on Session End', () => {
     test('full transcript should be concatenation of all segment texts', () => {
       fc.assert(
         fc.property(

@@ -3,12 +3,10 @@ import { BootstrapChecker } from '../../../pipeline/deploy/BootstrapChecker';
 import { CDKDeployer } from '../../../pipeline/deploy/CDKDeployer';
 
 describe('CDK Deployment Property Tests', () => {
-  // Feature: deployment-cicd-pipeline, Property 16: Conditional bootstrap
   // For any CDK deployment to an account/region, if the account is not bootstrapped,
   // the pipeline should execute bootstrap before deployment; if already bootstrapped,
   // it should skip bootstrap.
-  // Validates: Requirements 4.1
-  test('Property 16: Conditional bootstrap', async () => {
+  test('Conditional bootstrap', async () => {
     await fc.assert(
       fc.asyncProperty(
         fc.record({
@@ -49,10 +47,8 @@ describe('CDK Deployment Property Tests', () => {
     );
   });
 
-  // Feature: deployment-cicd-pipeline, Property 19: Deployment failure safety
   // For any CDK deployment failure, the previous working stack should remain intact and unchanged.
-  // Validates: Requirements 4.5
-  test('Property 19: Deployment failure safety', async () => {
+  test('Deployment failure safety', async () => {
     await fc.assert(
       fc.asyncProperty(
         fc.record({

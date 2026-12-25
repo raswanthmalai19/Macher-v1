@@ -4,7 +4,7 @@ import { FraudAnalysisResult } from './bedrock-client';
 /**
  * Unit tests for fraud alert message formatter
  * 
- * Requirements 5.2: Format FraudAnalysisResponse as JSON containing Risk_Score, 
+ * Format FraudAnalysisResponse as JSON containing Risk_Score, 
  * Threat_Level, fraud indicators, and timestamp
  * 
  * Tests verify:

@@ -1,18 +1,15 @@
 /**
- * Feature: competition-mvp-backend, Property 25: Structured Error Logging
  * 
  * For any error encountered by the Audio_Processor, the log entry should be valid JSON
  * containing timestamp, level (ERROR), component, requestId, error type, error message,
  * and context.
- * 
- * Validates: Requirements 8.4
  */
 
 import * as fc from 'fast-check';
 import { StructuredLogger } from '../../lib/monitoring/structured-logger';
 import { LogLevel } from '../../lib/monitoring/types';
 
-describe('Property 25: Structured Error Logging', () => {
+describe('Structured Error Logging', () => {
   let consoleLogSpy: jest.SpyInstance;
   let logger: StructuredLogger;
 

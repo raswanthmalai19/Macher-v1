@@ -1,10 +1,7 @@
 /**
- * Feature: competition-mvp-backend, Property 8: Analysis Trigger Threshold
  * 
  * For any accumulated transcription, when it reaches 50 words OR 10 seconds of speech,
  * the Audio_Processor should trigger fraud analysis exactly once for that segment.
- * 
- * Validates: Requirements 3.7
  */
 
 import * as fc from 'fast-check';
@@ -16,7 +13,7 @@ jest.mock('aws-xray-sdk-core', () => ({
   captureAWSv3Client: jest.fn((client) => client),
 }));
 
-describe('Property 8: Analysis Trigger Threshold', () => {
+describe('Analysis Trigger Threshold', () => {
   let audioProcessorModule: any;
 
   beforeAll(async () => {
@@ -88,7 +85,7 @@ describe('Property 8: Analysis Trigger Threshold', () => {
           const session = createSession(wordCount, speechDuration);
           const initialAnalysisCount = session.analysisCount;
 
-          // Property 1: Threshold should be met when wordCount >= 50
+          // Threshold should be met when wordCount >= 50
           const shouldTrigger = checkAnalysisThreshold(session);
           expect(shouldTrigger).toBe(true);
 
@@ -97,10 +94,10 @@ describe('Property 8: Analysis Trigger Threshold', () => {
             triggerFraudAnalysis(session);
           }
 
-          // Property 2: Analysis count should increment by exactly 1
+          // Analysis count should increment by exactly 1
           expect(session.analysisCount).toBe(initialAnalysisCount + 1);
 
-          // Property 3: Buffer should be cleared after analysis
+          // Buffer should be cleared after analysis
           expect(session.transcriptionBuffer.length).toBe(0);
           expect(session.wordCount).toBe(0);
           expect(session.speechDuration).toBe(0);
@@ -127,7 +124,7 @@ describe('Property 8: Analysis Trigger Threshold', () => {
           const session = createSession(wordCount, speechDuration);
           const initialAnalysisCount = session.analysisCount;
 
-          // Property 1: Threshold should be met when speechDuration >= 10
+          // Threshold should be met when speechDuration >= 10
           const shouldTrigger = checkAnalysisThreshold(session);
           expect(shouldTrigger).toBe(true);
 
@@ -136,10 +133,10 @@ describe('Property 8: Analysis Trigger Threshold', () => {
             triggerFraudAnalysis(session);
           }
 
-          // Property 2: Analysis count should increment by exactly 1
+          // Analysis count should increment by exactly 1
           expect(session.analysisCount).toBe(initialAnalysisCount + 1);
 
-          // Property 3: Buffer should be cleared after analysis
+          // Buffer should be cleared after analysis
           expect(session.transcriptionBuffer.length).toBe(0);
           expect(session.wordCount).toBe(0);
           expect(session.speechDuration).toBe(0);
@@ -167,19 +164,19 @@ describe('Property 8: Analysis Trigger Threshold', () => {
           const initialWordCount = session.wordCount;
           const initialDuration = session.speechDuration;
 
-          // Property 1: Threshold should NOT be met
+          // Threshold should NOT be met
           const shouldTrigger = checkAnalysisThreshold(session);
           expect(shouldTrigger).toBe(false);
 
-          // Property 2: Analysis should not be triggered
+          // Analysis should not be triggered
           if (shouldTrigger) {
             triggerFraudAnalysis(session);
           }
 
-          // Property 3: Analysis count should remain unchanged
+          // Analysis count should remain unchanged
           expect(session.analysisCount).toBe(initialAnalysisCount);
 
-          // Property 4: Buffer should NOT be cleared
+          // Buffer should NOT be cleared
           expect(session.wordCount).toBe(initialWordCount);
           expect(session.speechDuration).toBe(initialDuration);
 
@@ -256,16 +253,16 @@ describe('Property 8: Analysis Trigger Threshold', () => {
             triggerFraudAnalysis(session);
           }
 
-          // Property 1: Buffer should be completely cleared
+          // Buffer should be completely cleared
           expect(session.transcriptionBuffer.length).toBe(0);
 
-          // Property 2: Word count should be reset to 0
+          // Word count should be reset to 0
           expect(session.wordCount).toBe(0);
 
-          // Property 3: Speech duration should be reset to 0
+          // Speech duration should be reset to 0
           expect(session.speechDuration).toBe(0);
 
-          // Property 4: Analysis count should increment
+          // Analysis count should increment
           expect(session.analysisCount).toBeGreaterThan(0);
 
           return true;

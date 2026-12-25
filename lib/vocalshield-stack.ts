@@ -53,22 +53,22 @@ export class VocalShieldStack extends cdk.Stack {
     cdk.Tags.of(this).add('ManagedBy', config.tags.ManagedBy);
     cdk.Tags.of(this).add('CostCenter', config.tags.CostCenter);
 
-    // Create VPC and network foundation (Task 2.1)
+    // Create VPC and network foundation
     this.vpc = new VpcConstruct(this, 'VpcConstruct', config);
 
-    // Create Knowledge Base S3 bucket and IAM roles (Task 2.5)
+    // Create Knowledge Base S3 bucket and IAM roles
     // Note: Bedrock Knowledge Base, Agent, and Guardrails must be created manually
     this.knowledgeBase = new KnowledgeBaseConstruct(this, 'KnowledgeBase', { config });
 
-    // Create DynamoDB tables (Task 3.1, 3.2)
+    // Create DynamoDB tables
     this.dynamoDbTables = new DynamoDbTablesConstruct(this, 'DynamoDbTables', config);
 
-    // Create Secrets Manager (Task 4.1)
+    // Create Secrets Manager
     this.secretsManager = new SecretsManagerConstruct(this, 'SecretsManager', {
       environment: config.tags.Environment,
     });
 
-    // Create Lambda functions (Task 5.1, 5.2, 5.3)
+    // Create Lambda functions
     this.lambdaFunctions = new LambdaFunctionsConstruct(this, 'LambdaFunctions', {
       config,
       connectionsTableName: this.dynamoDbTables.connectionsTable.tableName,
@@ -79,17 +79,17 @@ export class VocalShieldStack extends cdk.Stack {
       guardianLinksTableArn: this.dynamoDbTables.guardianLinksTable.tableArn,
     });
 
-    // Create SQS queues (Task 9.2 - created early for WebSocket API integration)
+    // Create SQS queues (Created early for WebSocket API integration)
     this.sqsQueues = new SqsQueuesConstruct(this, 'SqsQueues', {
       config,
     });
 
-    // Create SNS topic for Family Loop notifications (Task 10.1)
+    // Create SNS topic for Family Loop notifications
     this.snsTopic = new SnsTopicConstruct(this, 'SnsTopic', {
       config,
     });
 
-    // Create Monitoring SNS Topics for alerts (Task 8.2, 9.2)
+    // Create Monitoring SNS Topics for alerts
     this.monitoringSnsTopics = new MonitoringSnsTopicsConstruct(this, 'MonitoringSnsTopics', {
       config,
       emailSubscriptions: {
@@ -110,7 +110,7 @@ export class VocalShieldStack extends cdk.Stack {
       this.snsTopic.familyLoopTopic.topicArn
     );
 
-    // Create WebSocket API (Task 8.1)
+    // Create WebSocket API
     this.webSocketApi = new WebSocketApiConstruct(this, 'WebSocketApi', {
       config,
       connectHandler: this.lambdaFunctions.connectHandler,
@@ -198,7 +198,7 @@ export class VocalShieldStack extends cdk.Stack {
       exportName: `${config.tags.Environment}-VocalShield-GuardianSyncApiUrl`,
     });
 
-    // Create CloudWatch Dashboard (Task 12.1)
+    // Create CloudWatch Dashboard
     this.cloudWatchDashboard = new CloudWatchDashboardConstruct(this, 'CloudWatchDashboard', {
       config,
       webSocketApi: this.webSocketApi.webSocketApi,
@@ -211,7 +211,7 @@ export class VocalShieldStack extends cdk.Stack {
       audioQueue: this.sqsQueues.audioQueue,
     });
 
-    // Create CloudWatch Alarms (Task 12.2)
+    // Create CloudWatch Alarms
     this.cloudWatchAlarms = new CloudWatchAlarmsConstruct(this, 'CloudWatchAlarms', {
       config,
       connectHandler: this.lambdaFunctions.connectHandler,
@@ -220,7 +220,7 @@ export class VocalShieldStack extends cdk.Stack {
       audioQueueDlq: this.sqsQueues.audioQueueDLQ,
     });
 
-    // Create Fraud Detection infrastructure (Task 18.1)
+    // Create Fraud Detection infrastructure
     // Note: Bedrock resources must be created manually via setup scripts before deployment
     const bedrockAgentId = process.env.BEDROCK_AGENT_ID;
     const bedrockAgentAliasId = process.env.BEDROCK_AGENT_ALIAS_ID;
@@ -245,28 +245,28 @@ export class VocalShieldStack extends cdk.Stack {
         `${this.fraudDetection.api.url}analyze`
       );
     } else {
-      console.warn('⚠️  Fraud Detection not deployed: Bedrock resources not configured');
+      console.warn('Fraud Detection not deployed: Bedrock resources not configured');
       console.warn('   Run setup scripts in lambda/fraud-detection/scripts/ to create Bedrock resources');
     }
 
     // TODO: Implement infrastructure components in subsequent tasks
-    // - DynamoDB tables (Task 3)
-    // - Secrets Manager and Parameter Store (Task 4)
-    // - Lambda functions (Task 5)
-    // - IAM roles and policies (Task 7)
-    // - WebSocket API Gateway (Task 8)
-    // - Event-driven architecture (Task 9)
-    // - SNS notification system (Task 10)
-    // - CloudWatch monitoring (Task 12)
-    // - AWS X-Ray tracing (Task 13)
-    // - CloudWatch Synthetics canary (Task 14)
-    // - AWS WAF (Task 15)
-    // - Cost management (Task 16)
-    // - CloudWatch Evidently (Task 17)
-    // - AWS Backup (Task 18)
-    // - Stack outputs (Task 21)
+    // - DynamoDB tables
+    // - Secrets Manager and Parameter Store
+    // - Lambda functions
+    // - IAM roles and policies
+    // - WebSocket API Gateway
+    // - Event-driven architecture
+    // - SNS notification system
+    // - CloudWatch monitoring
+    // - AWS X-Ray tracing
+    // - CloudWatch Synthetics canary
+    // - AWS WAF
+    // - Cost management
+    // - CloudWatch Evidently
+    // - AWS Backup
+    // - Stack outputs
 
-    // Stack outputs (Task 2.6, 21.1)
+    // Stack outputs
     // WebSocket API endpoint for mobile app configuration
     new cdk.CfnOutput(this, 'WebSocketApiEndpoint', {
       value: this.webSocketApi.webSocketApi.apiEndpoint,
@@ -280,7 +280,7 @@ export class VocalShieldStack extends cdk.Stack {
       exportName: `${config.tags.Environment}-VocalShield-WebSocketApiId`,
     });
 
-    // API Keys stored in Secrets Manager (Requirement 12.2, 12.7)
+    // API Keys stored in Secrets Manager
     new cdk.CfnOutput(this, 'ApiKeysSecretArn', {
       value: this.secretsManager.apiKeysSecret.secretArn,
       description: 'Secrets Manager ARN for API keys (includes auto-generated WebSocket API key)',
@@ -345,7 +345,7 @@ export class VocalShieldStack extends cdk.Stack {
       description: 'CloudWatch Dashboard URL',
     });
 
-    // Deployment Information (Requirement 7.7, 7.8)
+    // Deployment Information
     new cdk.CfnOutput(this, 'Region', {
       value: this.region,
       description: 'AWS Region where stack is deployed (us-east-1)',

@@ -89,8 +89,7 @@ def conversation_segment_strategy(draw):
     )
 
 
-# Property 5: Fraud Indicator Monotonicity
-# **Validates: Requirements 4.6, 8.2, 9.2**
+# Fraud Indicator Monotonicity
 
 @pytest.mark.property
 @given(
@@ -99,15 +98,13 @@ def conversation_segment_strategy(draw):
         "act now", "immediately", "urgent", "limited time", "will be arrested"
     ])
 )
-def test_property_5_urgency_increases_detection(base_text, urgency_phrase):
+def test_urgency_increases_detection(base_text, urgency_phrase):
     """
-    Property 5: Fraud Indicator Monotonicity (Urgency)
+    Fraud Indicator Monotonicity (Urgency)
     
     For any transcript segment, adding urgency indicators should increase
     the likelihood of urgency detection compared to the same segment without
     those indicators.
-    
-    **Validates: Requirements 4.6, 8.2**
     """
     # Analyze base text without urgency
     urgency_without, phrases_without = detect_urgency_indicators(base_text)
@@ -131,15 +128,13 @@ def test_property_5_urgency_increases_detection(base_text, urgency_phrase):
         "credit card", "bank account", "wire transfer", "pay now", "verify your account"
     ])
 )
-def test_property_5_financial_demand_increases_detection(base_text, financial_phrase):
+def test_financial_demand_increases_detection(base_text, financial_phrase):
     """
-    Property 5: Fraud Indicator Monotonicity (Financial Demands)
+    Fraud Indicator Monotonicity (Financial Demands)
     
     For any transcript segment, adding financial demand indicators should increase
     the likelihood of financial demand detection compared to the same segment without
     those indicators.
-    
-    **Validates: Requirements 4.6, 9.2**
     """
     # Analyze base text without financial demand
     financial_without, phrases_without = detect_financial_demands(base_text)
@@ -163,15 +158,13 @@ def test_property_5_financial_demand_increases_detection(base_text, financial_ph
         "gift card", "bitcoin", "wire transfer", "Western Union", "cash only"
     ])
 )
-def test_property_5_unusual_payment_increases_detection(base_text, payment_phrase):
+def test_unusual_payment_increases_detection(base_text, payment_phrase):
     """
-    Property 5: Fraud Indicator Monotonicity (Unusual Payment Methods)
+    Fraud Indicator Monotonicity (Unusual Payment Methods)
     
     For any transcript segment, adding unusual payment method indicators should
     increase the likelihood of unusual payment detection compared to the same
     segment without those indicators.
-    
-    **Validates: Requirements 4.6, 9.2**
     """
     # Analyze base text without unusual payment
     unusual_without, type_without, phrases_without = detect_unusual_payment_methods(base_text)
@@ -192,14 +185,12 @@ def test_property_5_unusual_payment_increases_detection(base_text, payment_phras
 
 @pytest.mark.property
 @given(text=st.text(min_size=0, max_size=500))
-def test_property_5_monotonicity_never_decreases(text):
+def test_monotonicity_never_decreases(text):
     """
-    Property 5: Fraud Indicator Monotonicity (General)
+    Fraud Indicator Monotonicity (General)
     
     For any text, the number of detected fraud indicators should never decrease
     when more content is added (monotonicity property).
-    
-    **Validates: Requirements 4.6, 8.2, 9.2**
     """
     # Detect indicators in original text
     urgency1, urgency_phrases1 = detect_urgency_indicators(text)
@@ -223,20 +214,17 @@ def test_property_5_monotonicity_never_decreases(text):
         "Unusual payment count should not decrease when adding content"
 
 
-# Property 10: Urgency Detection
-# **Validates: Requirements 8.1, 8.4**
+# Urgency Detection
 
 @pytest.mark.property
 @given(text_with_urgency_strategy())
-def test_property_10_urgency_detection_with_indicators(text_with_urgency):
+def test_urgency_detection_with_indicators(text_with_urgency):
     """
-    Property 10: Urgency Detection
+    Urgency Detection
     
     For any transcript containing urgency indicators (time pressure, threats,
     immediate action demands), the system should detect the urgency and set
     the urgency flag in the analysis result.
-    
-    **Validates: Requirements 8.1, 8.4**
     """
     urgency_detected, matched_phrases = detect_urgency_indicators(text_with_urgency)
     
@@ -256,14 +244,12 @@ def test_property_10_urgency_detection_with_indicators(text_with_urgency):
 
 @pytest.mark.property
 @given(st.text(min_size=0, max_size=500))
-def test_property_10_urgency_detection_returns_valid_result(text):
+def test_urgency_detection_returns_valid_result(text):
     """
-    Property 10: Urgency Detection (Valid result)
+    Urgency Detection (Valid result)
     
     For any text input, urgency detection should return a valid result
     (boolean flag and list of matched phrases).
-    
-    **Validates: Requirements 8.1, 8.4**
     """
     urgency_detected, matched_phrases = detect_urgency_indicators(text)
     
@@ -291,14 +277,12 @@ def test_property_10_urgency_detection_returns_valid_result(text):
     "act now", "immediately", "urgent", "limited time", "expires today",
     "will be arrested", "legal action", "must act now"
 ]), min_size=1, max_size=5))
-def test_property_10_multiple_urgency_indicators(urgency_phrases):
+def test_multiple_urgency_indicators(urgency_phrases):
     """
-    Property 10: Urgency Detection (Multiple indicators)
+    Urgency Detection (Multiple indicators)
     
     For any text containing multiple urgency indicators, all should be detected
     and included in the matched phrases list.
-    
-    **Validates: Requirements 8.1, 8.4**
     """
     # Create text with multiple urgency indicators
     text = " ".join(urgency_phrases)
@@ -314,20 +298,17 @@ def test_property_10_multiple_urgency_indicators(urgency_phrases):
         "At least one urgency phrase should be matched"
 
 
-# Property 11: Financial Demand Detection
-# **Validates: Requirements 9.1, 9.4**
+# Financial Demand Detection
 
 @pytest.mark.property
 @given(text_with_financial_demand_strategy())
-def test_property_11_financial_demand_detection_with_indicators(text_with_financial):
+def test_financial_demand_detection_with_indicators(text_with_financial):
     """
-    Property 11: Financial Demand Detection
+    Financial Demand Detection
     
     For any transcript containing requests for payment or financial information,
     the system should detect the financial demand, set the financial demand flag,
     and include the payment type in the analysis result.
-    
-    **Validates: Requirements 9.1, 9.4**
     """
     financial_detected, matched_phrases = detect_financial_demands(text_with_financial)
     
@@ -347,14 +328,12 @@ def test_property_11_financial_demand_detection_with_indicators(text_with_financ
 
 @pytest.mark.property
 @given(st.text(min_size=0, max_size=500))
-def test_property_11_financial_demand_returns_valid_result(text):
+def test_financial_demand_returns_valid_result(text):
     """
-    Property 11: Financial Demand Detection (Valid result)
+    Financial Demand Detection (Valid result)
     
     For any text input, financial demand detection should return a valid result
     (boolean flag and list of matched phrases).
-    
-    **Validates: Requirements 9.1, 9.4**
     """
     financial_detected, matched_phrases = detect_financial_demands(text)
     
@@ -382,14 +361,12 @@ def test_property_11_financial_demand_returns_valid_result(text):
     "credit card", "bank account", "wire transfer", "pay now",
     "verify your account", "social security number", "send money"
 ]), min_size=1, max_size=5))
-def test_property_11_multiple_financial_demands(financial_phrases):
+def test_multiple_financial_demands(financial_phrases):
     """
-    Property 11: Financial Demand Detection (Multiple demands)
+    Financial Demand Detection (Multiple demands)
     
     For any text containing multiple financial demand indicators, all should be
     detected and included in the matched phrases list.
-    
-    **Validates: Requirements 9.1, 9.4**
     """
     # Create text with multiple financial demands
     text = " ".join(financial_phrases)
@@ -405,20 +382,17 @@ def test_property_11_multiple_financial_demands(financial_phrases):
         "At least one financial phrase should be matched"
 
 
-# Property 12: Unusual Payment Method Flagging
-# **Validates: Requirements 9.5**
+# Unusual Payment Method Flagging
 
 @pytest.mark.property
 @given(text_with_unusual_payment_strategy())
-def test_property_12_unusual_payment_detection_with_indicators(text_with_payment):
+def test_unusual_payment_detection_with_indicators(text_with_payment):
     """
-    Property 12: Unusual Payment Method Flagging
+    Unusual Payment Method Flagging
     
     For any transcript mentioning unusual payment methods (gift cards,
     cryptocurrency, wire transfers to individuals), the system should flag
     these as high-risk payment types.
-    
-    **Validates: Requirements 9.5**
     """
     unusual_detected, payment_type, matched_phrases = detect_unusual_payment_methods(text_with_payment)
     
@@ -442,14 +416,12 @@ def test_property_12_unusual_payment_detection_with_indicators(text_with_payment
 
 @pytest.mark.property
 @given(st.text(min_size=0, max_size=500))
-def test_property_12_unusual_payment_returns_valid_result(text):
+def test_unusual_payment_returns_valid_result(text):
     """
-    Property 12: Unusual Payment Method Flagging (Valid result)
+    Unusual Payment Method Flagging (Valid result)
     
     For any text input, unusual payment detection should return a valid result
     (boolean flag, optional payment type, and list of matched phrases).
-    
-    **Validates: Requirements 9.5**
     """
     unusual_detected, payment_type, matched_phrases = detect_unusual_payment_methods(text)
     
@@ -485,14 +457,12 @@ def test_property_12_unusual_payment_returns_valid_result(text):
     payment_type=st.sampled_from(["gift card", "bitcoin", "wire transfer", "cash", "money order"]),
     base_text=st.text(min_size=10, max_size=100)
 )
-def test_property_12_payment_type_identification(payment_type, base_text):
+def test_payment_type_identification(payment_type, base_text):
     """
-    Property 12: Unusual Payment Method Flagging (Type identification)
+    Unusual Payment Method Flagging (Type identification)
     
     For any text mentioning a specific unusual payment method, the system
     should correctly identify the payment type category.
-    
-    **Validates: Requirements 9.5**
     """
     # Map payment types to example phrases
     payment_phrases = {
@@ -521,20 +491,17 @@ def test_property_12_payment_type_identification(payment_type, base_text):
         f"Detected type '{detected_type}' should be one of {valid_types}"
 
 
-# Property 8: Escalation Detection Across Segments
-# **Validates: Requirements 7.3**
+# Escalation Detection Across Segments
 
 @pytest.mark.property
 @given(st.lists(conversation_segment_strategy(), min_size=2, max_size=10))
-def test_property_8_escalation_detection_with_increasing_scores(segments):
+def test_escalation_detection_with_increasing_scores(segments):
     """
-    Property 8: Escalation Detection Across Segments
+    Escalation Detection Across Segments
     
     For any multi-segment conversation where fraud indicators increase over time,
     the system should detect the escalation pattern and reflect it in increasing
     fraud scores.
-    
-    **Validates: Requirements 7.3**
     """
     # Sort segments by timestamp to ensure chronological order
     sorted_segments = sorted(segments, key=lambda s: s.timestamp)
@@ -556,14 +523,12 @@ def test_property_8_escalation_detection_with_increasing_scores(segments):
     base_score=st.integers(min_value=0, max_value=40),
     num_segments=st.integers(min_value=3, max_value=8)
 )
-def test_property_8_escalation_detected_with_strong_increase(base_score, num_segments):
+def test_escalation_detected_with_strong_increase(base_score, num_segments):
     """
-    Property 8: Escalation Detection (Strong increase pattern)
+    Escalation Detection (Strong increase pattern)
     
     For any conversation with consistently increasing fraud scores (strong escalation),
     the system should detect escalation and return a high escalation rate.
-    
-    **Validates: Requirements 7.3**
     """
     # Create segments with steadily increasing fraud scores
     segments = []
@@ -604,14 +569,12 @@ def test_property_8_escalation_detected_with_strong_increase(base_score, num_seg
     score=st.integers(min_value=0, max_value=100),
     num_segments=st.integers(min_value=3, max_value=8)
 )
-def test_property_8_no_escalation_with_flat_scores(score, num_segments):
+def test_no_escalation_with_flat_scores(score, num_segments):
     """
-    Property 8: Escalation Detection (Flat pattern)
+    Escalation Detection (Flat pattern)
     
     For any conversation with consistent fraud scores (no escalation),
     the system should not detect escalation.
-    
-    **Validates: Requirements 7.3**
     """
     # Create segments with the same fraud score
     if score <= 30:
@@ -643,14 +606,12 @@ def test_property_8_no_escalation_with_flat_scores(score, num_segments):
 
 @pytest.mark.property
 @given(st.lists(conversation_segment_strategy(), min_size=1, max_size=1))
-def test_property_8_single_segment_no_escalation(segments):
+def test_single_segment_no_escalation(segments):
     """
-    Property 8: Escalation Detection (Single segment)
+    Escalation Detection (Single segment)
     
     For any single-segment conversation, escalation detection should return
     False (no escalation possible with only one segment).
-    
-    **Validates: Requirements 7.3**
     """
     escalation_detected, escalation_rate = detect_escalation(segments)
     
@@ -661,19 +622,16 @@ def test_property_8_single_segment_no_escalation(segments):
         f"Escalation rate should be 0.0 for single segment, got {escalation_rate}"
 
 
-# Property 9: Inconsistency Detection
-# **Validates: Requirements 7.4**
+# Inconsistency Detection
 
 @pytest.mark.property
 @given(st.lists(conversation_segment_strategy(), min_size=2, max_size=10))
-def test_property_9_inconsistency_detection_returns_valid_result(segments):
+def test_inconsistency_detection_returns_valid_result(segments):
     """
-    Property 9: Inconsistency Detection
+    Inconsistency Detection
     
     For any multi-segment conversation, the inconsistency detection should return
     a valid result (boolean flag and list of inconsistency descriptions).
-    
-    **Validates: Requirements 7.4**
     """
     # Sort segments by timestamp
     sorted_segments = sorted(segments, key=lambda s: s.timestamp)
@@ -711,14 +669,12 @@ def test_property_9_inconsistency_detection_returns_valid_result(segments):
     identity2=st.sampled_from(["police", "government", "utility company"]),
     num_segments=st.integers(min_value=2, max_value=5)
 )
-def test_property_9_multiple_identities_detected(identity1, identity2, num_segments):
+def test_multiple_identities_detected(identity1, identity2, num_segments):
     """
-    Property 9: Inconsistency Detection (Multiple identities)
+    Inconsistency Detection (Multiple identities)
     
     For any conversation where the caller claims multiple different identities,
     the system should detect this as an inconsistency.
-    
-    **Validates: Requirements 7.4**
     """
     assume(identity1 != identity2)  # Ensure different identities
     
@@ -756,14 +712,12 @@ def test_property_9_multiple_identities_detected(identity1, identity2, num_segme
     amount2=st.integers(min_value=1000, max_value=5000),
     amount3=st.integers(min_value=5000, max_value=10000)
 )
-def test_property_9_multiple_amounts_detected(amount1, amount2, amount3):
+def test_multiple_amounts_detected(amount1, amount2, amount3):
     """
-    Property 9: Inconsistency Detection (Multiple amounts)
+    Inconsistency Detection (Multiple amounts)
     
     For any conversation where multiple different amounts are mentioned,
     the system should detect this as a potential inconsistency.
-    
-    **Validates: Requirements 7.4**
     """
     assume(amount1 != amount2 and amount2 != amount3 and amount1 != amount3)
     
@@ -806,14 +760,12 @@ def test_property_9_multiple_amounts_detected(amount1, amount2, amount3):
 
 @pytest.mark.property
 @given(st.lists(conversation_segment_strategy(), min_size=1, max_size=1))
-def test_property_9_single_segment_no_inconsistency(segments):
+def test_single_segment_no_inconsistency(segments):
     """
-    Property 9: Inconsistency Detection (Single segment)
+    Inconsistency Detection (Single segment)
     
     For any single-segment conversation, inconsistency detection should return
     False (no inconsistencies possible with only one segment).
-    
-    **Validates: Requirements 7.4**
     """
     inconsistencies_detected, inconsistency_list = detect_inconsistencies(segments)
     
@@ -829,14 +781,12 @@ def test_property_9_single_segment_no_inconsistency(segments):
     text=st.text(min_size=20, max_size=200),
     num_segments=st.integers(min_value=2, max_value=5)
 )
-def test_property_9_consistent_text_no_inconsistency(text, num_segments):
+def test_consistent_text_no_inconsistency(text, num_segments):
     """
-    Property 9: Inconsistency Detection (Consistent text)
+    Inconsistency Detection (Consistent text)
     
     For any conversation with consistent text across segments (no contradictions),
     the system should not detect inconsistencies.
-    
-    **Validates: Requirements 7.4**
     """
     # Create segments with the same consistent text
     segments = []

@@ -222,7 +222,7 @@ data class ScenarioProgress(
 }
 
 /**
- * Performance metrics for monitoring detection latency (Task 10.4).
+ * Performance metrics for monitoring detection latency.
  * 
  * Tracks timing for each stage of the detection pipeline to ensure
  * the system meets the <500ms latency requirement. Used for dashboard

@@ -4,8 +4,6 @@
  * Generates API documentation from OpenAPI specs, architecture diagrams from CDK code,
  * changelogs from commit messages, validates documentation links, and publishes
  * versioned documentation.
- * 
- * Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 16.6
  */
 
 import { execSync } from 'child_process';
@@ -85,8 +83,6 @@ export class DocumentationGenerator {
    * 
    * @param openApiPath - Path to OpenAPI spec file (YAML or JSON)
    * @returns Generation result
-   * 
-   * Requirements: 16.1
    */
   async generateApiDocs(openApiPath: string): Promise<DocGenerationResult> {
     try {
@@ -144,8 +140,6 @@ export class DocumentationGenerator {
    * 
    * @param cdkPath - Path to CDK infrastructure code
    * @returns Generation result
-   * 
-   * Requirements: 16.2
    */
   async generateArchitectureDiagrams(cdkPath: string): Promise<DocGenerationResult> {
     try {
@@ -188,8 +182,6 @@ export class DocumentationGenerator {
    * @param fromCommit - Starting commit hash (optional, defaults to last tag)
    * @param toCommit - Ending commit hash (optional, defaults to HEAD)
    * @returns Generation result
-   * 
-   * Requirements: 16.4
    */
   async generateChangelog(fromCommit?: string, toCommit: string = 'HEAD'): Promise<DocGenerationResult> {
     try {
@@ -229,8 +221,6 @@ export class DocumentationGenerator {
    * 
    * @param docsPath - Path to documentation directory
    * @returns Validation result
-   * 
-   * Requirements: 16.5
    */
   async validateDocumentationLinks(docsPath: string = this.outputDir): Promise<LinkValidationResult> {
     try {
@@ -283,8 +273,6 @@ export class DocumentationGenerator {
    * @param metadata - Documentation metadata
    * @param destination - Destination path or URL
    * @returns Generation result
-   * 
-   * Requirements: 16.3, 16.6
    */
   async publishDocumentation(metadata: DocMetadata, destination: string): Promise<DocGenerationResult> {
     try {

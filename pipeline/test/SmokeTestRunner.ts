@@ -3,8 +3,6 @@
  * 
  * This module executes post-deployment smoke tests to verify
  * critical functionality of API Gateway, Lambda, and DynamoDB.
- * 
- * Requirements: 15.1, 15.2, 15.3, 15.4, 15.5, 15.6
  */
 
 import { TestResult, TestFailure } from '../types';
@@ -41,8 +39,6 @@ export class SmokeTestRunner {
 
   /**
    * Executes a single smoke test with retries.
-   * 
-   * Requirements: 15.2, 15.3, 15.4
    * 
    * @param test - Smoke test to execute
    * @returns Promise resolving to test result (true if passed, false if failed)
@@ -108,8 +104,6 @@ export class SmokeTestRunner {
 
   /**
    * Executes a suite of smoke tests.
-   * 
-   * Requirements: 15.1, 15.6
    * 
    * @param tests - Array of smoke tests to execute
    * @returns Promise resolving to test results
@@ -193,8 +187,6 @@ export class SmokeTestRunner {
 
   /**
    * Validates critical paths are functional.
-   * 
-   * Requirements: 15.2, 15.3, 15.4
    * 
    * @param endpoint - Base API endpoint
    * @returns Promise resolving to true if all critical paths pass

@@ -3,8 +3,6 @@
  * 
  * Provides comprehensive validation for all API inputs to ensure data integrity
  * and provide descriptive error messages for malformed requests.
- * 
- * Requirements: 9.5
  */
 
 import {
@@ -71,7 +69,6 @@ function isValidAudioData(value: unknown): boolean {
 
 /**
  * Validate AudioFormat object
- * Requirements: 2.1, 2.4
  */
 export function validateAudioFormat(format: unknown): ValidationResult {
   const errors: string[] = [];
@@ -123,7 +120,6 @@ export function validateAudioFormat(format: unknown): ValidationResult {
 
 /**
  * Validate AudioChunk object
- * Requirements: 3.1, 9.5
  */
 export function validateAudioChunk(chunk: unknown): ValidationResult {
   const errors: string[] = [];
@@ -181,7 +177,6 @@ export function validateAudioChunk(chunk: unknown): ValidationResult {
 
 /**
  * Validate language options array
- * Requirements: 5.1, 5.2
  */
 export function validateLanguageOptions(options: unknown): ValidationResult {
   const errors: string[] = [];
@@ -218,7 +213,6 @@ export function validateLanguageOptions(options: unknown): ValidationResult {
 
 /**
  * Validate StartTranscriptionRequest
- * Requirements: 9.5
  */
 export function validateStartTranscriptionRequest(request: unknown): ValidationResult {
   const errors: string[] = [];
@@ -272,7 +266,6 @@ export function validateStartTranscriptionRequest(request: unknown): ValidationR
 
 /**
  * Validate SendAudioRequest
- * Requirements: 9.5
  */
 export function validateSendAudioRequest(request: unknown): ValidationResult {
   const errors: string[] = [];
@@ -311,7 +304,6 @@ export function validateSendAudioRequest(request: unknown): ValidationResult {
 
 /**
  * Validate EndTranscriptionRequest
- * Requirements: 9.5
  */
 export function validateEndTranscriptionRequest(request: unknown): ValidationResult {
   const errors: string[] = [];
@@ -340,7 +332,6 @@ export function validateEndTranscriptionRequest(request: unknown): ValidationRes
 
 /**
  * Validate JSON string and parse it
- * Requirements: 9.5
  */
 export function validateAndParseJSON(body: string | undefined): { valid: boolean; data?: unknown; errors: string[] } {
   if (!body) {

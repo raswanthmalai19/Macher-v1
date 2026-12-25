@@ -27,8 +27,6 @@ export interface WebSocketApiConstructProps {
  * - Connection idle timeout: 10 minutes (API Gateway default)
  * - API Gateway execution role with Lambda invoke permissions
  * - API key authentication enforced on $connect route
- * 
- * Requirements: 1.1, 1.4, 1.5, 12.1, 12.2
  */
 export class WebSocketApiConstruct extends Construct {
   public readonly webSocketApi: apigatewayv2.WebSocketApi;
@@ -96,7 +94,7 @@ export class WebSocketApiConstruct extends Construct {
       stageName: config.tags.Environment,
       autoDeploy: true,
       throttle: {
-        // Rate limiting: 100 requests per minute per API key (Requirement 12.4)
+        // Rate limiting: 100 requests per minute per API key
         // API Gateway throttling is per second, so 100/60 ≈ 1.67 requests/second
         // We'll use 2 requests/second with burst of 10 to allow for short bursts
         rateLimit: 100, // requests per second (this is actually total, not per key)

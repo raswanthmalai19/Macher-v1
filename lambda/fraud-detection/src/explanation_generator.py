@@ -3,8 +3,6 @@ Explanation Generation Functions
 
 This module provides functions for generating human-readable explanations
 of fraud analysis results for non-technical users.
-
-Requirements: 12.1, 12.2, 12.3, 12.4
 """
 
 from typing import List, Optional, TYPE_CHECKING
@@ -47,8 +45,6 @@ def generate_explanation(
         
     Returns:
         Human-readable explanation string
-        
-    Requirements: 12.1, 12.2, 12.3, 12.4
     """
     if not transcript_text:
         return "Unable to generate explanation: no transcript provided."

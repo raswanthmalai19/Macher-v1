@@ -1,7 +1,5 @@
 /**
  * Property-Based Tests for Documentation Generator
- * 
- * Requirements: 16.6
  */
 
 import * as fc from 'fast-check';
@@ -16,10 +14,9 @@ jest.mock('../../../pipeline/logger', () => ({
 
 describe('Documentation Generator Property Tests', () => {
   /**
-   * Property 75: Documentation metadata
-   * Validates: Requirements 16.6
+   * Documentation metadata
    */
-  test('Property 75: published documentation should include version, commit and timestamp', async () => {
+  test('Published documentation should include version, commit and timestamp', async () => {
     const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'macher-docs-'));
     const generator = new DocumentationGenerator(folder);
     try {

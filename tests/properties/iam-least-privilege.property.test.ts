@@ -7,15 +7,13 @@ import { devConfig } from '../../lib/config/dev';
 /**
  * Property-Based Tests for IAM Least Privilege
  * 
- * Property 3: IAM Least Privilege
+ * IAM Least Privilege
  * 
- * Universal Property: ALL IAM policies MUST follow least privilege principles:
+ * ALL IAM policies MUST follow least privilege principles:
  * - No wildcard (*) resources except for X-Ray tracing
  * - No wildcard (*) actions
  * - Policies scoped to specific resources
  * - No overly permissive policies
- * 
- * Validates: Requirements 3.8, 5.1, 5.2, 5.3, 5.4, 5.5
  */
 
 describe('IAM Least Privilege Properties', () => {
@@ -28,12 +26,12 @@ describe('IAM Least Privilege Properties', () => {
   });
 
   /**
-   * Property 3: IAM Least Privilege - No Wildcard Resources
+   * IAM Least Privilege - No Wildcard Resources
    * 
-   * Universal Property: IAM policies MUST NOT use wildcard (*) resources
+   * IAM policies MUST NOT use wildcard (*) resources
    * except for X-Ray tracing which requires it
    */
-  test('Property 3a: IAM policies do not use wildcard resources (except X-Ray and Transcribe)', () => {
+  test('IAM policies do not use wildcard resources (except X-Ray and Transcribe)', () => {
     fc.assert(
       fc.property(
         fc.constant(template),
@@ -84,11 +82,11 @@ describe('IAM Least Privilege Properties', () => {
   });
 
   /**
-   * Property 3b: IAM Least Privilege - No Wildcard Actions
+   * IAM Least Privilege - No Wildcard Actions
    * 
-   * Universal Property: IAM policies MUST NOT use wildcard (*) actions
+   * IAM policies MUST NOT use wildcard (*) actions
    */
-  test('Property 3b: IAM policies do not use wildcard actions', () => {
+  test('IAM policies do not use wildcard actions', () => {
     fc.assert(
       fc.property(
         fc.constant(template),
@@ -117,11 +115,11 @@ describe('IAM Least Privilege Properties', () => {
   });
 
   /**
-   * Property 3c: IAM Least Privilege - Scoped DynamoDB Permissions
+   * IAM Least Privilege - Scoped DynamoDB Permissions
    * 
-   * Universal Property: DynamoDB permissions MUST be scoped to specific tables
+   * DynamoDB permissions MUST be scoped to specific tables
    */
-  test('Property 3c: DynamoDB permissions are scoped to specific tables', () => {
+  test('DynamoDB permissions are scoped to specific tables', () => {
     fc.assert(
       fc.property(
         fc.constant(template),
@@ -167,11 +165,11 @@ describe('IAM Least Privilege Properties', () => {
   });
 
   /**
-   * Property 3d: IAM Least Privilege - Scoped Secrets Manager Permissions
+   * IAM Least Privilege - Scoped Secrets Manager Permissions
    * 
-   * Universal Property: Secrets Manager permissions MUST be scoped to macher/* secrets
+   * Secrets Manager permissions MUST be scoped to macher/* secrets
    */
-  test('Property 3d: Secrets Manager permissions are scoped to macher/* secrets', () => {
+  test('Secrets Manager permissions are scoped to macher/* secrets', () => {
     fc.assert(
       fc.property(
         fc.constant(template),
@@ -217,11 +215,11 @@ describe('IAM Least Privilege Properties', () => {
   });
 
   /**
-   * Property 3e: IAM Least Privilege - Scoped Parameter Store Permissions
+   * IAM Least Privilege - Scoped Parameter Store Permissions
    * 
-   * Universal Property: Parameter Store permissions MUST be scoped to /macher/* parameters
+   * Parameter Store permissions MUST be scoped to /macher/* parameters
    */
-  test('Property 3e: Parameter Store permissions are scoped to /macher/* parameters', () => {
+  test('Parameter Store permissions are scoped to /macher/* parameters', () => {
     fc.assert(
       fc.property(
         fc.constant(template),
@@ -267,11 +265,11 @@ describe('IAM Least Privilege Properties', () => {
   });
 
   /**
-   * Property 3f: IAM Least Privilege - No Dangerous Permissions
+   * IAM Least Privilege - No Dangerous Permissions
    * 
-   * Universal Property: IAM policies MUST NOT grant dangerous permissions
+   * IAM policies MUST NOT grant dangerous permissions
    */
-  test('Property 3f: IAM policies do not grant dangerous permissions', () => {
+  test('IAM policies do not grant dangerous permissions', () => {
     fc.assert(
       fc.property(
         fc.constant(template),

@@ -66,7 +66,6 @@ function log(entry: Omit<LogEntry, 'timestamp'>): void {
 
 /**
  * Create error response
- * Requirements: 9.3, 9.4
  */
 function createErrorResponse(
   statusCode: number,
@@ -99,7 +98,6 @@ function createErrorResponse(
 
 /**
  * Create success response
- * Requirements: 9.3, 9.4
  */
 function createSuccessResponse(statusCode: number, body: unknown): APIGatewayProxyResultV2 {
   return {
@@ -113,7 +111,6 @@ function createSuccessResponse(statusCode: number, body: unknown): APIGatewayPro
 
 /**
  * Handle start transcription request
- * Requirements: 9.1, 9.5
  */
 async function handleStartTranscription(
   body: string,
@@ -221,7 +218,6 @@ async function handleStartTranscription(
 
 /**
  * Handle send audio request
- * Requirements: 9.1, 9.4, 9.5
  */
 async function handleSendAudio(
   body: string,
@@ -320,7 +316,6 @@ async function handleSendAudio(
 
 /**
  * Handle end transcription request
- * Requirements: 9.1, 9.3, 9.5
  */
 async function handleEndTranscription(
   body: string,
@@ -422,8 +417,6 @@ async function handleEndTranscription(
  * - POST /transcription/start - Start a new transcription session
  * - POST /transcription/audio - Send audio chunk to session
  * - POST /transcription/end - End transcription session
- * 
- * Requirements: 9.1, 9.3, 9.4, 9.6
  */
 export async function handler(
   event: APIGatewayProxyEventV2

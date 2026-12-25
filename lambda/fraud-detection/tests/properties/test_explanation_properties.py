@@ -1,7 +1,5 @@
 """
 Property-based tests for explanation generation.
-
-Tests validate Requirements 12.1, 12.2, 12.3, 12.4
 """
 
 from hypothesis import given, strategies as st, assume
@@ -46,13 +44,10 @@ def scam_patterns(draw):
 
 class TestExplanationPresenceProperty:
     """
-    Property 17: Explanation Presence for Flagged Calls
+    Explanation Presence for Flagged Calls
     
     For any call with fraud_score > 30, an explanation should be generated
     and should not be empty.
-    
-    Feature: ai-powered-fraud-detection, Property 17: Explanation Presence for Flagged Calls
-    Validates: Requirements 12.1
     """
     
     @given(
@@ -64,7 +59,7 @@ class TestExplanationPresenceProperty:
         financial_phrases=phrases,
         transcript_text=transcripts
     )
-    def test_property_17_explanation_presence_for_flagged_calls(
+    def test_explanation_presence_for_flagged_calls(
         self,
         fraud_score,
         detected_patterns,
@@ -100,7 +95,7 @@ class TestExplanationPresenceProperty:
         fraud_score=st.integers(min_value=0, max_value=30),
         transcript_text=transcripts
     )
-    def test_property_17_safe_calls_have_explanations(self, fraud_score, transcript_text):
+    def test_safe_calls_have_explanations(self, fraud_score, transcript_text):
         """Test that even safe calls have explanations."""
         assume(len(transcript_text.strip()) > 0)
         
@@ -123,13 +118,10 @@ class TestExplanationPresenceProperty:
 
 class TestExplanationIndicatorReferencesProperty:
     """
-    Property 18: Explanation Indicator References
+    Explanation Indicator References
     
     For any explanation with detected indicators (patterns, urgency, financial demands),
     the explanation should reference those indicators.
-    
-    Feature: ai-powered-fraud-detection, Property 18: Explanation Indicator References
-    Validates: Requirements 12.2, 12.4
     """
     
     @given(
@@ -137,7 +129,7 @@ class TestExplanationIndicatorReferencesProperty:
         detected_patterns=scam_patterns(),
         transcript_text=transcripts
     )
-    def test_property_18_patterns_referenced_in_explanation(
+    def test_patterns_referenced_in_explanation(
         self,
         fraud_score,
         detected_patterns,
@@ -171,7 +163,7 @@ class TestExplanationIndicatorReferencesProperty:
         urgency_phrases=st.lists(st.text(min_size=5, max_size=20), min_size=1, max_size=3),
         transcript_text=transcripts
     )
-    def test_property_18_urgency_referenced_in_explanation(
+    def test_urgency_referenced_in_explanation(
         self,
         fraud_score,
         urgency_phrases,
@@ -200,7 +192,7 @@ class TestExplanationIndicatorReferencesProperty:
         financial_phrases=st.lists(st.text(min_size=5, max_size=20), min_size=1, max_size=3),
         transcript_text=transcripts
     )
-    def test_property_18_financial_demands_referenced_in_explanation(
+    def test_financial_demands_referenced_in_explanation(
         self,
         fraud_score,
         financial_phrases,
@@ -227,20 +219,17 @@ class TestExplanationIndicatorReferencesProperty:
 
 class TestExplanationTranscriptCitationsProperty:
     """
-    Property 19: Explanation Transcript Citations
+    Explanation Transcript Citations
     
     For any explanation with specific indicators, relevant portions of the
     transcript should be cited.
-    
-    Feature: ai-powered-fraud-detection, Property 19: Explanation Transcript Citations
-    Validates: Requirements 12.3
     """
     
     @given(
         fraud_score=fraud_scores,
         transcript_text=st.text(min_size=50, max_size=200)
     )
-    def test_property_19_urgency_phrases_cited(self, fraud_score, transcript_text):
+    def test_urgency_phrases_cited(self, fraud_score, transcript_text):
         """Test that urgency phrases from transcript are cited."""
         assume(len(transcript_text.strip()) > 0)
         
@@ -267,7 +256,7 @@ class TestExplanationTranscriptCitationsProperty:
         fraud_score=fraud_scores,
         transcript_text=st.text(min_size=50, max_size=200)
     )
-    def test_property_19_financial_phrases_cited(self, fraud_score, transcript_text):
+    def test_financial_phrases_cited(self, fraud_score, transcript_text):
         """Test that financial phrases from transcript are cited."""
         assume(len(transcript_text.strip()) > 0)
         

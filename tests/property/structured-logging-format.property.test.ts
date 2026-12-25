@@ -1,18 +1,15 @@
 /**
- * Feature: competition-mvp-backend, Property 31: Structured Logging Format
  * 
  * For any operation logged by the Audio_Processor, the log entry should be valid JSON
  * containing timestamp, level (INFO/WARN/ERROR), component, requestId, message,
  * Connection_ID, and Call_Session ID.
- * 
- * Validates: Requirements 10.1, 10.2, 10.3
  */
 
 import * as fc from 'fast-check';
 import { StructuredLogger } from '../../lib/monitoring/structured-logger';
 import { LogLevel } from '../../lib/monitoring/types';
 
-describe('Property 31: Structured Logging Format', () => {
+describe('Structured Logging Format', () => {
   let consoleLogSpy: jest.SpyInstance;
   let logger: StructuredLogger;
 

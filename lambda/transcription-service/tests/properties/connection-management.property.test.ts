@@ -1,12 +1,11 @@
 /**
  * Property-Based Tests: Connection Management
- * Feature: real-time-audio-transcription
  * 
  * Properties:
- * - Property 1: WebSocket Connection Initialization
- * - Property 2: Connection Retry with Exponential Backoff
- * - Property 3: Connection Health Monitoring
- * - Property 4: Graceful Connection Termination
+ * - WebSocket Connection Initialization
+ * - Connection Retry with Exponential Backoff
+ * - Connection Health Monitoring
+ * - Graceful Connection Termination
  */
 
 import * as fc from 'fast-check';
@@ -14,14 +13,13 @@ import { TranscriptionConfig } from '../../src/types';
 
 describe('Connection Management Properties', () => {
   /**
-   * Property 1: WebSocket Connection Initialization
-   * **Validates: Requirements 1.1, 1.3, 4.1, 5.1**
+   * WebSocket Connection Initialization
    * 
    * For any transcription session initialization, establishing a connection should
    * result in an open WebSocket connection configured for 16kHz, 16-bit, mono PCM
    * audio format with partial results enabled.
    */
-  describe('Property 1: WebSocket Connection Initialization', () => {
+  describe('WebSocket Connection Initialization', () => {
     test('connection config should always specify correct audio format', () => {
       fc.assert(
         fc.property(
@@ -81,13 +79,12 @@ describe('Connection Management Properties', () => {
   });
 
   /**
-   * Property 2: Connection Retry with Exponential Backoff
-   * **Validates: Requirements 1.4, 7.2**
+   * Connection Retry with Exponential Backoff
    * 
    * For any connection failure or network timeout, the system should retry the
    * operation up to 3 times with exponential backoff (initial: 1s, multiplier: 2x, max: 8s).
    */
-  describe('Property 2: Connection Retry with Exponential Backoff', () => {
+  describe('Connection Retry with Exponential Backoff', () => {
     test('retry delays should follow exponential backoff pattern', () => {
       fc.assert(
         fc.property(
@@ -161,13 +158,12 @@ describe('Connection Management Properties', () => {
   });
 
   /**
-   * Property 3: Connection Health Monitoring
-   * **Validates: Requirements 1.5, 1.6, 7.3**
+   * Connection Health Monitoring
    * 
    * For any active WebSocket connection, if the connection is artificially terminated,
    * the system should detect the disconnection within 5 seconds and attempt to reconnect.
    */
-  describe('Property 3: Connection Health Monitoring', () => {
+  describe('Connection Health Monitoring', () => {
     test('health check interval should be less than detection timeout', () => {
       fc.assert(
         fc.property(
@@ -225,13 +221,12 @@ describe('Connection Management Properties', () => {
   });
 
   /**
-   * Property 4: Graceful Connection Termination
-   * **Validates: Requirements 1.7**
+   * Graceful Connection Termination
    * 
    * For any transcription session, calling endSession should result in the WebSocket
    * connection being properly closed and all resources cleaned up.
    */
-  describe('Property 4: Graceful Connection Termination', () => {
+  describe('Graceful Connection Termination', () => {
     test('session status should transition to closed after termination', () => {
       fc.assert(
         fc.property(

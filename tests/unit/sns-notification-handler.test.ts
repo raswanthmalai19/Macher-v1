@@ -3,8 +3,6 @@
  * 
  * Tests notification formatting, message structure, remediation steps,
  * and dashboard link generation.
- * 
- * Requirements: 3.8, 16.6, 16.7
  */
 
 import { SNSNotificationHandler } from '../../lib/monitoring/sns-notification-handler';
@@ -33,36 +31,36 @@ describe('SNSNotificationHandler - Notification Formatting', () => {
         region
       );
 
-      // Requirement 3.8: Notification SHALL include alarm severity level
+      // Notification SHALL include alarm severity level
       expect(message.severity).toBe(severity);
       
-      // Requirement 3.8: Notification SHALL include affected component
+      // Notification SHALL include affected component
       expect(message.alarmName).toBe(alarmName);
       expect(message.alarmDescription).toBe(alarmDescription);
       
-      // Requirement 3.8: Notification SHALL include metric value
+      // Notification SHALL include metric value
       expect(message.currentValue).toBe(currentValue);
       
-      // Requirement 3.8: Notification SHALL include threshold
+      // Notification SHALL include threshold
       expect(message.threshold).toBe(threshold);
       
-      // Requirement 16.6: Notification SHALL include alarm name
+      // Notification SHALL include alarm name
       expect(message.alarmName).toBe(alarmName);
       
-      // Requirement 16.6: Notification SHALL include metric value
+      // Notification SHALL include metric value
       expect(message.metricName).toBe(metricName);
       
-      // Requirement 16.6: Notification SHALL include timestamp
+      // Notification SHALL include timestamp
       expect(message.timestamp).toBeDefined();
       expect(new Date(message.timestamp).getTime()).not.toBeNaN();
       
-      // Requirement 16.6: Notification SHALL include direct link to Dashboard
+      // Notification SHALL include direct link to Dashboard
       expect(message.dashboardLink).toBeDefined();
       expect(message.dashboardLink).toContain('console.aws.amazon.com/cloudwatch');
       expect(message.dashboardLink).toContain(dashboardName);
       expect(message.dashboardLink).toContain(region);
       
-      // Requirement 16.7: Notification SHALL include suggested remediation steps
+      // Notification SHALL include suggested remediation steps
       expect(message.remediationSteps).toBeDefined();
       expect(Array.isArray(message.remediationSteps)).toBe(true);
       expect(message.remediationSteps.length).toBeGreaterThan(0);

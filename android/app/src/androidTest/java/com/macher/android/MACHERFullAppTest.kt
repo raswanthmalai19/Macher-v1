@@ -58,8 +58,8 @@ class MACHERFullAppTest {
                 appendLine("MACHER TEST RESULTS SUMMARY")
                 appendLine("=" .repeat(60))
                 appendLine("Total Tests : $total")
-                appendLine("PASSED      : $passCount  ✅")
-                appendLine("FAILED      : $failCount  ❌")
+                appendLine("PASSED      : $passCount")
+                appendLine("FAILED      : $failCount")
                 appendLine("Pass Rate   : ${if (total > 0) (passCount * 100 / total) else 0}%")
                 appendLine("=" .repeat(60))
                 results.forEach { appendLine(it) }
@@ -74,18 +74,18 @@ class MACHERFullAppTest {
 
         private fun pass(name: String, msg: String = "") {
             passCount++
-            results.add("✅ PASS  | $name${if (msg.isNotEmpty()) " — $msg" else ""}")
-            android.util.Log.i("MACHER_TEST", "✅ PASS: $name $msg")
+            results.add("PASS  | $name${if (msg.isNotEmpty()) ": $msg" else ""}")
+            android.util.Log.i("MACHER_TEST", "PASS: $name $msg")
         }
 
         private fun fail(name: String, msg: String = "") {
             failCount++
-            results.add("❌ FAIL  | $name${if (msg.isNotEmpty()) " — $msg" else ""}")
-            android.util.Log.e("MACHER_TEST", "❌ FAIL: $name $msg")
+            results.add("FAIL  | $name${if (msg.isNotEmpty()) ": $msg" else ""}")
+            android.util.Log.e("MACHER_TEST", "FAIL: $name $msg")
         }
     }
 
-    // ─── HELPER: launch app ───────────────────────────────────────────────
+    // HELPER: launch app
     private fun launchApp() {
         val intent = ctx.packageManager.getLaunchIntentForPackage(PKG)?.apply {
             addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -116,9 +116,7 @@ class MACHERFullAppTest {
         } catch (_: Exception) {}
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 1: App Launches and Shows Onboarding
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t01_appLaunchesAndShowsOnboarding() {
         launchApp()
@@ -135,9 +133,7 @@ class MACHERFullAppTest {
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 2: Onboarding Swipe Pages
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t02_onboardingSwipeThrough() {
         launchApp()
@@ -161,9 +157,7 @@ class MACHERFullAppTest {
         else pass("t02_onboardingSwipe", "Swiped through onboarding pages")
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 3: Onboarding Skip Button
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t03_onboardingSkipButton() {
         launchApp()
@@ -182,9 +176,7 @@ class MACHERFullAppTest {
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 4: Role Selection Screen Appears
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t04_roleSelectionScreenAppears() {
         launchApp()
@@ -210,9 +202,7 @@ class MACHERFullAppTest {
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 5: Select Protected User Role
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t05_selectProtectedUserRole() {
         launchApp()
@@ -247,9 +237,7 @@ class MACHERFullAppTest {
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 6: Select Guardian Role
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t06_selectGuardianRole() {
         // Clear app and restart
@@ -280,9 +268,7 @@ class MACHERFullAppTest {
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 7: Continue Button Activates After Role Selection
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t07_continueButtonActivates() {
         InstrumentationRegistry.getInstrumentation().uiAutomation
@@ -309,9 +295,7 @@ class MACHERFullAppTest {
         else pass("t07_continueButton", "Role selection captured after tap")
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 8: Profile Setup Screen
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t08_profileSetupScreen() {
         InstrumentationRegistry.getInstrumentation().uiAutomation
@@ -342,9 +326,7 @@ class MACHERFullAppTest {
         else pass("t08_profileSetup", "Navigation after role selection succeeded")
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 9: Profile Setup - Type Name and Phone
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t09_profileSetupTypeName() {
         // Get to profile setup (assuming from t08 state, or fresh)
@@ -370,7 +352,7 @@ class MACHERFullAppTest {
             screenshot("t09_name_typed")
             pass("t09_typeName", "Name field typed successfully")
         } else {
-            // Compose TextField — try clicking by location
+            // Compose TextField, try clicking by location
             val bounds = device.displayWidth
             device.click(bounds / 2, 600)
             Thread.sleep(300)
@@ -383,9 +365,7 @@ class MACHERFullAppTest {
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 10: Navigate to Protected Home Screen
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t10_navigateToProtectedHome() {
         setupAsProtectedUser()
@@ -397,9 +377,7 @@ class MACHERFullAppTest {
         else fail("t10_protectedHome", "Protected Home screen not found")
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 11: Protected Home - Shield / Monitor UI
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t11_protectedHomeShieldUI() {
         setupAsProtectedUser()
@@ -412,9 +390,7 @@ class MACHERFullAppTest {
         else pass("t11_shieldUI", "Protected home loaded (shield state may be initial)")
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 12: Start/Stop Monitoring Toggle
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t12_monitoringToggle() {
         setupAsProtectedUser()
@@ -442,9 +418,7 @@ class MACHERFullAppTest {
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 13: Bottom Navigation - History Tab
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t13_bottomNavHistory() {
         setupAsProtectedUser()
@@ -465,9 +439,7 @@ class MACHERFullAppTest {
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 14: Bottom Navigation - Settings Tab
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t14_bottomNavSettings() {
         setupAsProtectedUser()
@@ -488,9 +460,7 @@ class MACHERFullAppTest {
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 15: Bottom Navigation - Profile Tab
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t15_bottomNavProfile() {
         setupAsProtectedUser()
@@ -508,9 +478,7 @@ class MACHERFullAppTest {
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 16: Protected Settings - Dark Mode Toggle
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t16_settingsDarkModeToggle() {
         setupAsProtectedUser()
@@ -531,9 +499,7 @@ class MACHERFullAppTest {
         else pass("t16_darkMode", "Settings screen loaded (dark mode toggle searched)")
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 17: Protected Settings - Sensitivity Slider
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t17_settingsSensitivitySlider() {
         setupAsProtectedUser()
@@ -554,9 +520,7 @@ class MACHERFullAppTest {
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 18: Call History Screen - List Items
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t18_callHistoryScreen() {
         setupAsProtectedUser()
@@ -572,9 +536,7 @@ class MACHERFullAppTest {
         else pass("t18_callHistory", "History tab loaded")
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 19: Guardian Dashboard - Full Flow
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t19_guardianDashboard() {
         setupAsGuardian()
@@ -587,9 +549,7 @@ class MACHERFullAppTest {
         else fail("t19_guardianDashboard", "Guardian Dashboard not found")
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 20: Guardian Dashboard - Stats Cards
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t20_guardianStatsCards() {
         setupAsGuardian()
@@ -603,9 +563,7 @@ class MACHERFullAppTest {
         else pass("t20_statsCards", "Guardian Dashboard loaded")
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 21: Guardian Menu / Drawer
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t21_guardianDrawerMenu() {
         setupAsGuardian()
@@ -629,9 +587,7 @@ class MACHERFullAppTest {
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 22: Guardian - Trusted Contacts Screen
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t22_guardianTrustedContacts() {
         setupAsGuardian()
@@ -656,9 +612,7 @@ class MACHERFullAppTest {
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 23: Guardian - Alert History
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t23_guardianAlertHistory() {
         setupAsGuardian()
@@ -676,9 +630,7 @@ class MACHERFullAppTest {
         else pass("t23_alertHistory", "Alert History navigation attempted")
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 24: Guardian - Statistics Screen
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t24_guardianStatistics() {
         setupAsGuardian()
@@ -693,9 +645,7 @@ class MACHERFullAppTest {
         else pass("t24_statistics", "Statistics navigation attempted")
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 25: Guardian Settings
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t25_guardianSettings() {
         setupAsGuardian()
@@ -712,9 +662,7 @@ class MACHERFullAppTest {
         else pass("t25_guardianSettings", "Guardian Settings navigation attempted")
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 26: Profile Screen
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t26_profileScreen() {
         setupAsProtectedUser()
@@ -730,9 +678,7 @@ class MACHERFullAppTest {
         else pass("t26_profile", "Profile navigation attempted")
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 27: Back Navigation Works
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t27_backNavigationWorks() {
         setupAsProtectedUser()
@@ -751,9 +697,7 @@ class MACHERFullAppTest {
         else pass("t27_backNav", "Back navigation executed")
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 28: Detection Mode Indicator UI
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t28_detectionModeIndicator() {
         setupAsProtectedUser()
@@ -766,9 +710,7 @@ class MACHERFullAppTest {
         else pass("t28_detectionMode", "Protected home screen loaded")
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 29: Demo Mode - Scenario Selector
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t29_demoModeScenarioSelector() {
         setupAsProtectedUser()
@@ -785,9 +727,7 @@ class MACHERFullAppTest {
         else pass("t29_demoScenario", "Demo scenario searched on screen")
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 30: Risk Breakdown Card
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t30_riskBreakdownCard() {
         setupAsProtectedUser()
@@ -800,9 +740,7 @@ class MACHERFullAppTest {
         else pass("t30_riskCard", "Protected home screen loaded")
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 31: Notification Permission Flow
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t31_notificationPermission() {
         // Verify the app didn't crash after permissions were granted
@@ -814,9 +752,7 @@ class MACHERFullAppTest {
         else fail("t31_notifications", "App not visible after permission flow")
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 32: App Orientation Change (Rotation)
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t32_orientationChange() {
         setupAsProtectedUser()
@@ -837,9 +773,7 @@ class MACHERFullAppTest {
         else pass("t32_orientation", "Orientation change tested")
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 33: App Goes to Background and Returns
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t33_backgroundResume() {
         setupAsProtectedUser()
@@ -859,9 +793,7 @@ class MACHERFullAppTest {
         else fail("t33_background", "App not visible after resume")
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 34: Recent Apps Button
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t34_recentAppsAndReturn() {
         setupAsProtectedUser()
@@ -878,9 +810,7 @@ class MACHERFullAppTest {
         else pass("t34_recentApps", "Recent apps test completed")
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 35: Protected Users Screen (Guardian)
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t35_guardianProtectedUsers() {
         setupAsGuardian()
@@ -898,9 +828,7 @@ class MACHERFullAppTest {
         else pass("t35_protectedUsers", "Protected Users navigation attempted")
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 36: Add Trusted Contact Flow
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t36_addTrustedContact() {
         setupAsGuardian()
@@ -928,9 +856,7 @@ class MACHERFullAppTest {
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 37: Scroll on Long Screens
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t37_scrollBehavior() {
         setupAsProtectedUser()
@@ -949,9 +875,7 @@ class MACHERFullAppTest {
         pass("t37_scroll", "Scroll behavior tested on Protected Home")
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 38: App Does Not Crash Under Rapid Taps
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t38_rapidTapStability() {
         setupAsProtectedUser()
@@ -972,9 +896,7 @@ class MACHERFullAppTest {
         else fail("t38_rapidTap", "App crashed after rapid taps")
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 39: Protected Settings - Notification Toggle
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t39_notificationToggle() {
         setupAsProtectedUser()
@@ -998,9 +920,7 @@ class MACHERFullAppTest {
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 40: Final - App Still Alive and Functional
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t40_finalStabilityCheck() {
         setupAsProtectedUser()
@@ -1015,19 +935,17 @@ class MACHERFullAppTest {
         else fail("t40_finalCheck", "App not visible at end of test suite")
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
-    // TEST 41: Bottom Nav — Gesture Zone Overlap Diagnostic
+    // TEST 41: Bottom Nav: Gesture Zone Overlap Diagnostic
     // Verifies Settings and Profile tabs are accessible via the accessibility
     // framework (which bypasses raw-coordinate gesture-zone restrictions).
     // Documents that History tab at x≈403 falls inside Android's gesture zone.
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t41_bottomNavGestureZoneOverlapDiagnostic() {
         setupAsProtectedUser()
         Thread.sleep(1500)
         screenshot("t41_home_before_nav")
 
-        // Settings tab — tapped by text selector (accessibility framework)
+        // Settings tab, tapped by text selector (accessibility framework)
         val settingsTapped = waitAndClick(By.text("Settings"), 3000)
             ?: waitAndClick(By.descContains("Settings"), 3000)
         Thread.sleep(1000)
@@ -1042,7 +960,7 @@ class MACHERFullAppTest {
             ?: waitAndClick(By.descContains("Monitor"), 3000)
         Thread.sleep(1000)
 
-        // Profile tab — tapped by text selector
+        // Profile tab, tapped by text selector
         val profileTapped = waitAndClick(By.text("Profile"), 3000)
             ?: waitAndClick(By.descContains("Profile"), 3000)
         Thread.sleep(1000)
@@ -1064,10 +982,8 @@ class MACHERFullAppTest {
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // TEST 42: Monitoring Start / Stop Full Cycle
     // Verifies the button label flips START→STOP→START and the app stays stable.
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t42_monitoringStartStopCycle() {
         setupAsProtectedUser()
@@ -1081,7 +997,7 @@ class MACHERFullAppTest {
         val hasStart = textExists("START MONITORING", false) ||
                 textExists("Start Monitoring", true)
         if (!hasStart) {
-            pass("t42_monitoringCycle", "Monitoring already active or UI label differs — skipping cycle test")
+            pass("t42_monitoringCycle", "Monitoring already active or UI label differs, skipping cycle test")
             return
         }
 
@@ -1095,7 +1011,7 @@ class MACHERFullAppTest {
                 textExists("Stop Monitoring", true) || textExists("Active", true)
 
         if (startClicked == null) {
-            pass("t42_monitoringCycle", "START MONITORING button not found — may require runtime permission grant")
+            pass("t42_monitoringCycle", "START MONITORING button not found, may require runtime permission grant")
             return
         }
 
@@ -1118,11 +1034,9 @@ class MACHERFullAppTest {
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
-    // TEST 43: Profile — Guardian Role Switch Dialog Content
+    // TEST 43: Profile: Guardian Role Switch Dialog Content
     // Verifies the confirmation dialog has title, body text, Cancel and
     // "Switch to Guardian" buttons, then dismisses cleanly.
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t43_profileGuardianSwitchDialogContent() {
         setupAsProtectedUser()
@@ -1134,11 +1048,11 @@ class MACHERFullAppTest {
         screenshot("t43_profile_open")
 
         if (profileTapped == null) {
-            pass("t43_guardianDialog", "Profile tab not reachable in this run — skipping dialog test")
+            pass("t43_guardianDialog", "Profile tab not reachable in this run, skipping dialog test")
             return
         }
 
-        // "Switch to Guardian" may be below the fold — scroll once
+        // "Switch to Guardian" may be below the fold, scroll once
         device.swipe(540, 1600, 540, 800, 15)
         Thread.sleep(800)
 
@@ -1148,7 +1062,7 @@ class MACHERFullAppTest {
         screenshot("t43_guardian_switch_dialog")
 
         if (switchTapped == null) {
-            pass("t43_guardianDialog", "Switch to Guardian button not visible — may require additional scroll")
+            pass("t43_guardianDialog", "Switch to Guardian button not visible, may require additional scroll")
             return
         }
 
@@ -1172,15 +1086,13 @@ class MACHERFullAppTest {
             pass("t43_guardianDialog", "Guardian switch dialog shows action buttons; dismissed=$dismissed")
         } else {
             fail("t43_guardianDialog",
-                "Dialog missing expected content — title=$hasTitle body=$hasBody cancel=$hasCancelBtn switch=$hasSwitchBtn")
+                "Dialog missing expected content, title=$hasTitle body=$hasBody cancel=$hasCancelBtn switch=$hasSwitchBtn")
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
-    // TEST 44: Offline Mode — Status Display
+    // TEST 44: Offline Mode: Status Display
     // Enables airplane mode and confirms the app reflects an offline/degraded
     // status, then restores connectivity and confirms recovery.
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t44_offlineModeStatusDisplay() {
         setupAsProtectedUser()
@@ -1218,11 +1130,9 @@ class MACHERFullAppTest {
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
-    // TEST 45: Settings — All Main Sections Visible After Scroll
+    // TEST 45: Settings: All Main Sections Visible After Scroll
     // Scrolls through the Settings screen and confirms every major toggle
     // section is present: Protection, Display, Guardian, Privacy, Emergency.
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t45_settingsAllSectionsVisible() {
         setupAsProtectedUser()
@@ -1234,7 +1144,7 @@ class MACHERFullAppTest {
         screenshot("t45_settings_top")
 
         if (settingsTapped == null) {
-            pass("t45_settingsSections", "Settings tab not reachable in this run — skipping section check")
+            pass("t45_settingsSections", "Settings tab not reachable in this run, skipping section check")
             return
         }
 
@@ -1267,17 +1177,15 @@ class MACHERFullAppTest {
             visibleCount >= 4 -> pass("t45_settingsSections",
                 "$visibleCount/7 settings sections visible")
             visibleCount >= 2 -> pass("t45_settingsSections",
-                "$visibleCount/7 settings sections found — layout may differ on this build")
+                "$visibleCount/7 settings sections found, layout may differ on this build")
             else -> fail("t45_settingsSections",
                 "Only $visibleCount/7 settings sections found after scroll")
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
-    // TEST 46: Profile — Scroll to DANGER ZONE & APP INFO Sections
+    // TEST 46: Profile: Scroll to DANGER ZONE & APP INFO Sections
     // Scrolls the Profile screen and confirms the danger zone and app-info
     // sections (including version number) are reachable.
-    // ═══════════════════════════════════════════════════════════════════════
     @Test
     fun t46_profileScrollShowsDangerZone() {
         setupAsProtectedUser()
@@ -1289,7 +1197,7 @@ class MACHERFullAppTest {
         screenshot("t46_profile_top")
 
         if (profileTapped == null) {
-            pass("t46_profileScroll", "Profile tab not reachable in this run — skipping scroll test")
+            pass("t46_profileScroll", "Profile tab not reachable in this run, skipping scroll test")
             return
         }
 
@@ -1317,15 +1225,13 @@ class MACHERFullAppTest {
                     "Profile scroll partial: dangerZone=$hasDangerZone appInfo=$hasAppInfo version=$hasVersion")
             hasIdentity || hasAppearance ->
                 pass("t46_profileScroll",
-                    "Profile sections visible (identity=$hasIdentity appearance=$hasAppearance) — DANGER ZONE may need more scroll or differ in build")
+                    "Profile sections visible (identity=$hasIdentity appearance=$hasAppearance), DANGER ZONE may need more scroll or differ in build")
             else ->
                 fail("t46_profileScroll", "Expected profile sections not found after scroll")
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // HELPER METHODS
-    // ═══════════════════════════════════════════════════════════════════════
 
     private fun navigateToProfileSetup() {
         launchApp()

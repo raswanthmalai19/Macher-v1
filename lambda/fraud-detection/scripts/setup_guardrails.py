@@ -6,8 +6,6 @@ This script creates and configures Amazon Bedrock Guardrails for PII detection
 and redaction. The guardrails protect user privacy by anonymizing sensitive
 information before analysis.
 
-Requirements: 10.1, 10.2, 10.3
-
 Usage:
     python setup_guardrails.py --region us-east-1
 """
@@ -127,7 +125,7 @@ def create_guardrail(bedrock_client: Any) -> Dict[str, Any]:
         guardrail_arn = response['guardrailArn']
         version = response['version']
         
-        print(f"✓ Guardrail created successfully")
+        print("Guardrail created successfully")
         print(f"  Guardrail ID: {guardrail_id}")
         print(f"  Guardrail ARN: {guardrail_arn}")
         print(f"  Version: {version}")
@@ -140,7 +138,7 @@ def create_guardrail(bedrock_client: Any) -> Dict[str, Any]:
         }
     
     except ClientError as e:
-        print(f"✗ Failed to create guardrail: {e}")
+        print(f"Failed to create guardrail: {e}")
         raise
 
 
@@ -158,7 +156,7 @@ def create_guardrail_version(
     Returns:
         Version identifier
     """
-    print(f"Creating guardrail version...")
+    print("Creating guardrail version...")
     
     try:
         response = bedrock_client.create_guardrail_version(
@@ -168,11 +166,11 @@ def create_guardrail_version(
         
         version = response['version']
         
-        print(f"✓ Guardrail version created: {version}")
+        print(f"Guardrail version created: {version}")
         return version
     
     except ClientError as e:
-        print(f"✗ Failed to create guardrail version: {e}")
+        print(f"Failed to create guardrail version: {e}")
         raise
 
 
@@ -189,7 +187,7 @@ def test_guardrail(
         guardrail_id: Guardrail ID
         guardrail_version: Guardrail version
     """
-    print(f"Testing guardrail with sample data...")
+    print("Testing guardrail with sample data...")
     
     # Test cases with various PII types
     test_cases = [
@@ -230,16 +228,16 @@ def test_guardrail(
             outputs = response.get('outputs', [])
             if outputs:
                 redacted_text = outputs[0].get('text', '')
-                print(f"  ✓ {test_case['name']}")
+                print(f"  {test_case['name']}")
                 print(f"    Original: {test_case['text']}")
                 print(f"    Redacted: {redacted_text}")
             else:
-                print(f"  ⚠ {test_case['name']}: No output returned")
+                print(f"  {test_case['name']}: No output returned")
         
         except ClientError as e:
-            print(f"  ✗ {test_case['name']}: {e}")
+            print(f"  {test_case['name']}: {e}")
     
-    print(f"✓ Guardrail testing complete")
+    print("Guardrail testing complete")
 
 
 def main():

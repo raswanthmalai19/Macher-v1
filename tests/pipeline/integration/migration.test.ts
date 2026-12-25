@@ -1,6 +1,5 @@
 /**
  * Integration Test for Migration Flow
- * Requirements: 14.1, 14.2, 14.3, 14.4, 14.6
  */
 
 describe('Migration Flow Integration Test', () => {

@@ -3,8 +3,6 @@ CostMonitor - AWS cost tracking and Free Tier compliance monitoring
 
 Queries AWS Cost Explorer to track spending, compares against Free Tier limits,
 generates cost trends, predicts monthly costs, and sends alerts on threshold breaches.
-
-Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6
 """
 
 import json
@@ -106,8 +104,6 @@ class DataPoint:
 class CostMonitor:
     """
     Monitors AWS costs and Free Tier usage for MACHER deployments
-    
-    Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6
     """
     
     def __init__(self, region: str = 'us-east-1'):
@@ -137,8 +133,6 @@ class CostMonitor:
             
         Returns:
             CostReport with current cost information
-            
-        Requirements: 10.1
         """
         try:
             logger.info(f"Querying costs for environment: {environment}")
@@ -212,8 +206,6 @@ class CostMonitor:
             
         Returns:
             Tuple of (is_compliant, list of warnings)
-            
-        Requirements: 10.2
         """
         logger.info("Comparing usage against Free Tier limits")
         
@@ -241,8 +233,6 @@ class CostMonitor:
             
         Returns:
             List of DataPoint objects showing daily costs
-            
-        Requirements: 10.4
         """
         try:
             logger.info(f"Generating {days}-day cost trend for {environment}")
@@ -287,8 +277,6 @@ class CostMonitor:
             
         Returns:
             Predicted monthly cost in USD
-            
-        Requirements: 10.5
         """
         try:
             logger.info(f"Predicting monthly cost for {environment}")
@@ -350,8 +338,6 @@ class CostMonitor:
             current_cost: Current cost in USD
             threshold: Threshold percentage (e.g., 80 for 80%)
             webhook_url: Optional webhook URL for notifications
-            
-        Requirements: 10.3, 10.6
         """
         logger.warning(
             f"Cost alert for {environment}: ${current_cost:.2f} "

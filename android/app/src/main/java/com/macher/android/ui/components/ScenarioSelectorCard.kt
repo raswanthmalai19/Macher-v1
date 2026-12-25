@@ -26,7 +26,7 @@ import com.macher.android.ui.theme.*
  * Allows manual selection of preloaded scam scenarios for competition
  * demonstrations. Displays all 6 scenarios with expected risk levels.
  * 
- * Accessibility (Task 12.1): Content descriptions and semantic roles
+ * Accessibility: Content descriptions and semantic roles
  * 
  * @param scenarios List of available demo scenarios
  * @param selectedScenarioId Currently selected scenario ID, null if none selected
@@ -96,7 +96,7 @@ fun ScenarioSelectorCard(
 /**
  * Individual scenario card with title, description, and expected risk.
  * 
- * Accessibility (Task 12.1): Content descriptions and button role
+ * Accessibility: Content descriptions and button role
  */
 @Composable
 fun ScenarioCard(

@@ -165,8 +165,7 @@ def agent_response_strategy(draw):
     )
 
 
-# Property 6: Partial Transcript Handling
-# **Validates: Requirements 3.3**
+# Partial Transcript Handling
 
 @pytest.mark.property
 @given(
@@ -174,15 +173,13 @@ def agent_response_strategy(draw):
     context=conversation_context_strategy()
 )
 @settings(max_examples=100, deadline=None)
-def test_property_6_partial_transcript_handling(partial_transcript, context):
+def test_partial_transcript_handling(partial_transcript, context):
     """
-    Property 6: Partial Transcript Handling
+    Partial Transcript Handling
     
     For any partial or incomplete transcript segment, the system should produce
     a valid analysis result without errors, even when conversation context is limited.
     This verifies robustness in handling real-world streaming transcription scenarios.
-    
-    **Validates: Requirements 3.3**
     """
     # Mock Bedrock Agent Runtime client
     with patch('boto3.client') as mock_boto_client:
@@ -302,14 +299,12 @@ Explanation: Partial transcript analyzed. Limited context available for comprehe
     context_size=st.integers(min_value=0, max_value=3)
 )
 @settings(max_examples=100, deadline=None)
-def test_property_6_partial_transcript_with_limited_context(partial_transcript, context_size):
+def test_partial_transcript_with_limited_context(partial_transcript, context_size):
     """
-    Property 6: Partial Transcript Handling (Limited context variant)
+    Partial Transcript Handling (Limited context variant)
     
     For any partial transcript with limited conversation context, the system
     should still produce valid analysis without requiring extensive history.
-    
-    **Validates: Requirements 3.3**
     """
     # Skip empty transcripts
     assume(partial_transcript and partial_transcript.strip())
@@ -370,21 +365,18 @@ Explanation: Analysis based on limited context and partial transcript."""
             "Should produce valid threat level with limited context"
 
 
-# Property 7: Pattern Detection Completeness
-# **Validates: Requirements 6.2, 6.3**
+# Pattern Detection Completeness
 
 @pytest.mark.property
 @given(transcript_with_patterns=transcript_with_patterns_strategy())
 @settings(max_examples=100, deadline=None)
-def test_property_7_pattern_detection_completeness(transcript_with_patterns):
+def test_pattern_detection_completeness(transcript_with_patterns):
     """
-    Property 7: Pattern Detection Completeness
+    Pattern Detection Completeness
     
     For any transcript containing multiple distinct scam patterns, all present
     patterns should be detected and included in the analysis result. This verifies
     that the agent can identify multiple fraud indicators simultaneously.
-    
-    **Validates: Requirements 6.2, 6.3**
     """
     transcript, expected_patterns = transcript_with_patterns
     
@@ -474,15 +466,13 @@ Explanation: Multiple scam patterns detected: {patterns_text}. High likelihood o
     context=conversation_context_strategy()
 )
 @settings(max_examples=50, deadline=None)
-def test_property_7_pattern_detection_with_context(transcript_with_patterns, context):
+def test_pattern_detection_with_context(transcript_with_patterns, context):
     """
-    Property 7: Pattern Detection Completeness (With context variant)
+    Pattern Detection Completeness (With context variant)
     
     For any transcript containing multiple patterns, pattern detection should work
     correctly even when conversation context is present, ensuring context doesn't
     interfere with pattern identification.
-    
-    **Validates: Requirements 6.2, 6.3**
     """
     transcript, expected_patterns = transcript_with_patterns
     
@@ -552,21 +542,18 @@ Explanation: Detected patterns: {patterns_text}"""
             "Fraud score should be valid with context"
 
 
-# Property 15: Confidence Score Validity
-# **Validates: Requirements 11.1, 11.5**
+# Confidence Score Validity
 
 @pytest.mark.property
 @given(agent_response=agent_response_strategy())
 @settings(max_examples=100, deadline=None)
-def test_property_15_confidence_score_validity(agent_response):
+def test_confidence_score_validity(agent_response):
     """
-    Property 15: Confidence Score Validity
+    Confidence Score Validity
     
     For any analysis result, the confidence score should be between 0 and 100
     (inclusive) and should be present alongside the fraud score. This verifies
     that confidence scoring is consistently applied.
-    
-    **Validates: Requirements 11.1, 11.5**
     """
     # Mock Bedrock Agent Runtime client (not needed for parsing test)
     with patch('boto3.client') as mock_boto_client:
@@ -609,14 +596,12 @@ def test_property_15_confidence_score_validity(agent_response):
     confidence_score=st.integers(min_value=0, max_value=100)
 )
 @settings(max_examples=100, deadline=None)
-def test_property_15_confidence_score_always_present(fraud_score, confidence_score):
+def test_confidence_score_always_present(fraud_score, confidence_score):
     """
-    Property 15: Confidence Score Validity (Always present variant)
+    Confidence Score Validity (Always present variant)
     
     For any fraud score value, a corresponding confidence score should always
     be present in the analysis result, ensuring paired scoring.
-    
-    **Validates: Requirements 11.1, 11.5**
     """
     # Create agent response with specific scores
     response_text = f"""Fraud Score: {fraud_score}
@@ -663,14 +648,12 @@ Explanation: Test analysis with fraud score {fraud_score} and confidence {confid
     transcript=st.text(min_size=20, max_size=200, alphabet=st.characters(blacklist_characters='\x00'))
 )
 @settings(max_examples=50, deadline=None)
-def test_property_15_confidence_score_in_complete_workflow(transcript):
+def test_confidence_score_in_complete_workflow(transcript):
     """
-    Property 15: Confidence Score Validity (Complete workflow variant)
+    Confidence Score Validity (Complete workflow variant)
     
     For any transcript analysis through the complete workflow, the final
     analysis result should contain a valid confidence score.
-    
-    **Validates: Requirements 11.1, 11.5**
     """
     # Skip empty transcripts
     assume(transcript and transcript.strip())

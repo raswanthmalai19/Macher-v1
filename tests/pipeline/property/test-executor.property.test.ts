@@ -3,8 +3,6 @@
  * 
  * These tests verify universal properties of the test execution system
  * using randomized test data to ensure correctness across all inputs.
- * 
- * Requirements: 3.4, 15.1, 15.6
  */
 
 import * as fc from 'fast-check';
@@ -32,14 +30,11 @@ const smokeTest: SmokeTest = {
 
 describe('Test Execution Framework Property Tests', () => {
   /**
-   * Feature: deployment-cicd-pipeline, Property 13: Test failure reporting
    * 
    * For any test failure, the pipeline should report the failure with its
    * test name, error message and stack trace, and never lose one.
-   * 
-   * Validates: Requirements 3.4
    */
-  describe('Property 13: Test failure reporting', () => {
+  describe('Test failure reporting', () => {
     test('every failed test should be reported with its name and message', async () => {
       await fc.assert(
         fc.asyncProperty(
@@ -81,14 +76,11 @@ describe('Test Execution Framework Property Tests', () => {
   });
 
   /**
-   * Feature: deployment-cicd-pipeline, Property 66: Smoke test timing
    * 
    * For any smoke test execution, the test should complete within the configured
    * timeout period or fail.
-   * 
-   * Validates: Requirements 15.1, 15.6
    */
-  describe('Property 66: Smoke test timing', () => {
+  describe('Smoke test timing', () => {
     let fetchMock: jest.SpyInstance;
 
     beforeEach(() => {

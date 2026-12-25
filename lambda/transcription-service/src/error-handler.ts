@@ -2,7 +2,6 @@
  * Error Handler for Transcription Service
  * 
  * Provides centralized error handling, categorization, and logging
- * Requirements: 7.1, 7.4, 9.5
  */
 
 import { ErrorResponse } from './types';
@@ -50,7 +49,7 @@ export class ErrorHandler {
 
   /**
    * Handle and log an error with full context
-   * Requirement 7.1: Error logging with context
+   * Error logging with context
    */
   handleError(
     error: Error | TranscriptionError,
@@ -117,7 +116,7 @@ export class ErrorHandler {
 
   /**
    * Create a validation error
-   * Requirement 9.5: Malformed input validation
+   * Malformed input validation
    */
   createValidationError(message: string, details?: Record<string, unknown>): TranscriptionError {
     return new TranscriptionError(
@@ -170,7 +169,7 @@ export class ErrorHandler {
 
   /**
    * Parse Amazon Transcribe API error
-   * Requirement 7.6: Rate limit handling
+   * Rate limit handling
    */
   parseTranscribeError(error: any): TranscriptionError {
     const errorCode = error.code || error.name || 'UNKNOWN_ERROR';
@@ -198,7 +197,7 @@ export class ErrorHandler {
 
   /**
    * Check if error is a rate limit error
-   * Requirement 7.6: Rate limit handling
+   * Rate limit handling
    */
   isRateLimitError(error: Error | TranscriptionError): boolean {
     if (error instanceof TranscriptionError) {

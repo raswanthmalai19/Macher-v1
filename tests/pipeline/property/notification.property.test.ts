@@ -1,7 +1,5 @@
 /**
  * Property-Based Tests for Notification Manager
- * 
- * Requirements: 9.1, 9.2, 9.3, 9.4, 9.6
  */
 
 import * as fc from 'fast-check';
@@ -27,10 +25,9 @@ describe('Notification Manager Property Tests', () => {
   const manager = new NotificationManager();
 
   /**
-   * Property 40: Comprehensive notification content
-   * Validates: Requirements 9.1, 9.2, 9.3, 9.6
+   * Comprehensive notification content
    */
-  test('Property 40: notifications should contain all required metadata', () => {
+  test('Notifications should contain all required metadata', () => {
     fc.assert(
       fc.property(payloads, (payload) => {
         const notification = manager.formatNotificationMessage(payload);
@@ -47,10 +44,9 @@ describe('Notification Manager Property Tests', () => {
   });
 
   /**
-   * Property 41: Slack delivery
-   * Validates: Requirements 9.4
+   * Slack delivery
    */
-  test('Property 41: a Slack message should count as sent only when Slack accepts it', async () => {
+  test('A Slack message should count as sent only when Slack accepts it', async () => {
     const fetchMock = jest.spyOn(global, 'fetch');
     try {
       await fc.assert(

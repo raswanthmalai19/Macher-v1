@@ -1,6 +1,5 @@
 /**
  * Unit Tests for DriftDetector
- * Requirements: 12.1, 12.2, 12.4, 12.6
  */
 
 import {

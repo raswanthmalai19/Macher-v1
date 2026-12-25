@@ -5,15 +5,12 @@ import { mockClient } from 'aws-sdk-client-mock';
 import { bedrockCircuitBreaker } from '../../lambda/audio-processor/circuit-breaker';
 
 /**
- * Feature: competition-mvp-backend, Property 23: Fraud Detection Fallback
  * 
  * For any Fraud_Detector failure (Bedrock unavailable, timeout, error), the Audio_Processor
  * should return a default response with Threat_Level=CAUTION and appropriate error message
  * to the mobile client.
- * 
- * Validates: Requirements 8.2
  */
-describe('Property 23: Fraud Detection Fallback', () => {
+describe('Fraud Detection Fallback', () => {
   const bedrockMock = mockClient(BedrockAgentRuntimeClient);
 
   beforeEach(() => {

@@ -14,7 +14,7 @@ import java.util.UUID
  * Privacy: Phone numbers are stored but should be hashed in logs.
  * No audio data or transcription text is stored.
  * 
- * Performance: Indexes on phoneNumber and timestamp for efficient queries (Task 10.2)
+ * Performance: Indexes on phoneNumber and timestamp for efficient queries
  */
 @Entity(
     tableName = "call_records",

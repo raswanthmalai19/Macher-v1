@@ -1,11 +1,8 @@
 /**
- * Feature: competition-mvp-backend, Property 10: PII Redaction Before Analysis
  * 
  * For any transcription containing PII (names, phone numbers, addresses, SSNs),
  * the Guardrails should redact all PII before the text reaches the Bedrock Agent
  * for fraud analysis.
- * 
- * Validates: Requirements 4.2
  */
 
 import * as fc from 'fast-check';
@@ -18,7 +15,7 @@ jest.mock('aws-xray-sdk-core', () => ({
   captureAWSv3Client: jest.fn((client) => client),
 }));
 
-describe('Property 10: PII Redaction Before Analysis', () => {
+describe('PII Redaction Before Analysis', () => {
   let bedrockClientMock: any;
   let consoleLogSpy: jest.SpyInstance;
 
@@ -171,7 +168,7 @@ describe('Property 10: PII Redaction Before Analysis', () => {
   /**
    * Property: Any transcription with PII should have PII redacted before Bedrock analysis
    * 
-   * Requirement 4.2: Guardrails redact all PII before analysis
+   * Guardrails redact all PII before analysis
    */
   it('should redact PII from any transcription containing personal information', async () => {
     await fc.assert(
@@ -243,7 +240,7 @@ describe('Property 10: PII Redaction Before Analysis', () => {
   /**
    * Property: Guardrail action should be logged for all transcriptions
    * 
-   * Requirement 4.2: Verify guardrail activity is monitored
+   * Verify guardrail activity is monitored
    */
   it('should log guardrail action for any transcription', async () => {
     await fc.assert(
@@ -303,7 +300,7 @@ describe('Property 10: PII Redaction Before Analysis', () => {
   /**
    * Property: PII entity types should be logged when redacted
    * 
-   * Requirement 4.2: Verify specific PII types are tracked
+   * Verify specific PII types are tracked
    */
   it('should log specific PII entity types that were redacted', async () => {
     await fc.assert(
@@ -362,7 +359,7 @@ describe('Property 10: PII Redaction Before Analysis', () => {
   /**
    * Property: Transcriptions without PII should be processed normally
    * 
-   * Requirement 4.2: Verify non-PII transcriptions work correctly
+   * Verify non-PII transcriptions work correctly
    */
   it('should process transcriptions without PII normally', async () => {
     await fc.assert(
@@ -415,7 +412,7 @@ describe('Property 10: PII Redaction Before Analysis', () => {
   /**
    * Property: Multiple PII types in same transcription should all be redacted
    * 
-   * Requirement 4.2: Verify comprehensive PII redaction
+   * Verify comprehensive PII redaction
    */
   it('should redact all PII types when multiple types are present', async () => {
     await fc.assert(
@@ -470,7 +467,7 @@ describe('Property 10: PII Redaction Before Analysis', () => {
   /**
    * Property: PII redaction should not prevent fraud analysis
    * 
-   * Requirement 4.2: Verify analysis continues after PII redaction
+   * Verify analysis continues after PII redaction
    */
   it('should complete fraud analysis even when PII is redacted', async () => {
     await fc.assert(

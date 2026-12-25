@@ -50,7 +50,6 @@ class CircularAudioBuffer {
   /**
    * Add a chunk to the buffer
    * If buffer is full, remove oldest chunk
-   * Requirements: 3.3, 3.4
    */
   add(chunk: AudioChunk): AudioChunk | null {
     let droppedChunk: AudioChunk | null = null;
@@ -126,7 +125,6 @@ export class AudioStreamHandler {
 
   /**
    * Initialize audio stream for a session
-   * Requirements: 3.1
    */
   initializeStream(sessionId: string, connection: WebSocketConnection): void {
     this.logger.info('Initializing audio stream', { sessionId, connectionId: connection.connectionId });
@@ -142,7 +140,6 @@ export class AudioStreamHandler {
 
   /**
    * Validate audio format
-   * Requirements: 2.1, 2.4
    */
   validateAudioFormat(audioChunk: AudioChunk): ValidationResult {
     const errors: string[] = [];
@@ -188,7 +185,6 @@ export class AudioStreamHandler {
 
   /**
    * Convert audio format to required specification
-   * Requirements: 2.2, 2.5
    * 
    * Note: This is a simplified implementation for MVP.
    * In production, use a proper audio processing library like ffmpeg or sox.
@@ -220,7 +216,7 @@ export class AudioStreamHandler {
       conversionTimeMs: conversionTime 
     });
 
-    // Requirement 2.3: Conversion should complete within 50ms
+    // Conversion should complete within 50ms
     if (conversionTime > 50) {
       this.logger.warn('Audio conversion exceeded 50ms threshold', { 
         conversionTimeMs: conversionTime 
@@ -232,7 +228,6 @@ export class AudioStreamHandler {
 
   /**
    * Buffer and stream audio chunk
-   * Requirements: 3.1, 3.2, 3.5
    */
   async bufferAndStream(sessionId: string, audioChunk: AudioChunk): Promise<void> {
     const buffer = this.buffers.get(sessionId);
@@ -247,7 +242,7 @@ export class AudioStreamHandler {
     }
 
     // Validate audio format
-    // Requirement 9.5: Malformed input validation
+    // Malformed input validation
     const validation = this.validateAudioFormat(audioChunk);
     
     if (!validation.isValid) {
@@ -294,7 +289,6 @@ export class AudioStreamHandler {
 
   /**
    * Send buffered audio to Amazon Transcribe
-   * Requirements: 3.2, 3.6
    */
   private async sendBufferedAudio(sessionId: string): Promise<void> {
     const buffer = this.buffers.get(sessionId);
@@ -330,7 +324,7 @@ export class AudioStreamHandler {
         latencyMs: latency 
       });
 
-      // Requirement 3.6: End-to-end latency should not exceed 150ms
+      // End-to-end latency should not exceed 150ms
       if (latency > 150) {
         this.logger.warn('Audio streaming latency exceeded 150ms threshold', { 
           sessionId, 
@@ -349,7 +343,6 @@ export class AudioStreamHandler {
 
   /**
    * Flush remaining buffered audio
-   * Requirements: 3.2
    */
   async flushBuffer(sessionId: string): Promise<void> {
     this.logger.info('Flushing audio buffer', { sessionId });

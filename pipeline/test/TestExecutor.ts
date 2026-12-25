@@ -3,8 +3,6 @@
  * 
  * This module handles execution of unit tests, property-based tests,
  * integration tests, and smoke tests with coverage reporting.
- * 
- * Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 15.1, 15.2, 15.3, 15.4
  */
 
 import { TestResult, CoverageReport } from '../types';
@@ -33,8 +31,6 @@ export class TestExecutor {
 
   /**
    * Executes unit tests using Jest.
-   * 
-   * Requirements: 3.1
    * 
    * @param testPath - Path to test files or directory (optional)
    * @returns Promise resolving to test result
@@ -87,8 +83,6 @@ export class TestExecutor {
 
   /**
    * Executes property-based tests using fast-check.
-   * 
-   * Requirements: 3.2
    * 
    * @param testPath - Path to property test files or directory (optional)
    * @param iterations - Number of iterations per property (defaults to 100)
@@ -143,8 +137,6 @@ export class TestExecutor {
   /**
    * Executes integration tests with LocalStack.
    * 
-   * Requirements: 3.3
-   * 
    * @param environment - Environment to test against (defaults to 'test')
    * @returns Promise resolving to test result
    */
@@ -196,8 +188,6 @@ export class TestExecutor {
   /**
    * Executes smoke tests against a deployed environment.
    * 
-   * Requirements: 15.1, 15.2, 15.3, 15.4
-   * 
    * @param endpoint - API endpoint to test
    * @returns Promise resolving to test result
    */
@@ -248,8 +238,6 @@ export class TestExecutor {
 
   /**
    * Generates a coverage report from test results.
-   * 
-   * Requirements: 3.5
    * 
    * @param results - Array of test results
    * @returns Coverage report

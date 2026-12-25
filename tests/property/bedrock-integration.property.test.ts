@@ -1,11 +1,8 @@
 /**
- * Feature: competition-mvp-backend, Property 9: Bedrock Agent Integration
  * 
  * For any transcription ready for analysis, the Audio_Processor should invoke
  * Amazon Bedrock Agent with Claude 3.5 Sonnet, passing the redacted transcription
  * and call session context with correct parameters.
- * 
- * Validates: Requirements 4.1
  */
 
 import * as fc from 'fast-check';
@@ -18,7 +15,7 @@ jest.mock('aws-xray-sdk-core', () => ({
   captureAWSv3Client: jest.fn((client) => client),
 }));
 
-describe('Property 9: Bedrock Agent Integration', () => {
+describe('Bedrock Agent Integration', () => {
   let bedrockClientMock: any;
 
   beforeAll(() => {
@@ -92,7 +89,7 @@ describe('Property 9: Bedrock Agent Integration', () => {
   /**
    * Property: Any valid transcription should invoke Bedrock Agent with correct parameters
    * 
-   * Requirement 4.1: Invoke Amazon Bedrock Agent with Claude 3.5 Sonnet
+   * Invoke Amazon Bedrock Agent with Claude 3.5 Sonnet
    */
   it('should invoke Bedrock Agent with correct parameters for any valid transcription', async () => {
     await fc.assert(
@@ -118,13 +115,13 @@ describe('Property 9: Bedrock Agent Integration', () => {
           const command = calls[0].args[0] as any;
           const input = command.input;
 
-          // Requirement 4.1: Verify correct parameters
+          // Verify correct parameters
           expect(input.agentId).toBe('test-agent-id-12345');
           expect(input.agentAliasId).toBe('test-alias-id-67890');
           expect(input.sessionId).toBe(sessionId);
           expect(input.inputText).toBe(transcription);
           
-          // Requirement 4.1, 11.4: Verify enableTrace is true to capture Guardrails and Knowledge Base activity
+          // Verify enableTrace is true to capture Guardrails and Knowledge Base activity
           expect(input.enableTrace).toBe(true);
 
           // Verify result structure
@@ -148,7 +145,7 @@ describe('Property 9: Bedrock Agent Integration', () => {
   /**
    * Property: Bedrock Agent should always be invoked with enableTrace set to true
    * 
-   * Requirement 4.1, 11.4: Enable trace to capture Guardrails and Knowledge Base activity
+   * Enable trace to capture Guardrails and Knowledge Base activity
    */
   it('should always enable trace for Guardrails and Knowledge Base monitoring', async () => {
     await fc.assert(
@@ -174,7 +171,7 @@ describe('Property 9: Bedrock Agent Integration', () => {
           const command = calls[0].args[0] as any;
           const input = command.input;
 
-          // Requirement 4.1, 11.4: enableTrace must be true
+          // EnableTrace must be true
           expect(input.enableTrace).toBe(true);
 
           return true;
@@ -187,7 +184,7 @@ describe('Property 9: Bedrock Agent Integration', () => {
   /**
    * Property: Bedrock Agent should return a valid FraudAnalysisResult structure
    * 
-   * Requirement 4.1: Verify the response structure is correct
+   * Verify the response structure is correct
    */
   it('should return a valid FraudAnalysisResult for any transcription', async () => {
     await fc.assert(
@@ -235,7 +232,7 @@ describe('Property 9: Bedrock Agent Integration', () => {
   /**
    * Property: Session ID should be passed correctly to Bedrock Agent
    * 
-   * Requirement 4.1: Verify sessionId parameter is used correctly
+   * Verify sessionId parameter is used correctly
    */
   it('should pass the session ID correctly to Bedrock Agent', async () => {
     await fc.assert(
@@ -274,7 +271,7 @@ describe('Property 9: Bedrock Agent Integration', () => {
   /**
    * Property: Transcription text should be passed as inputText to Bedrock Agent
    * 
-   * Requirement 4.1: Verify transcription is sent correctly
+   * Verify transcription is sent correctly
    */
   it('should pass transcription text as inputText to Bedrock Agent', async () => {
     await fc.assert(
@@ -313,7 +310,7 @@ describe('Property 9: Bedrock Agent Integration', () => {
   /**
    * Property: Agent ID and Alias ID should be consistent across all invocations
    * 
-   * Requirement 4.1: Verify agent configuration is consistent
+   * Verify agent configuration is consistent
    */
   it('should use consistent agent ID and alias ID for all invocations', async () => {
     await fc.assert(
@@ -364,7 +361,7 @@ describe('Property 9: Bedrock Agent Integration', () => {
   /**
    * Property: Bedrock Agent should handle empty fraud indicators gracefully
    * 
-   * Requirement 4.1: Verify response parsing handles edge cases
+   * Verify response parsing handles edge cases
    */
   it('should handle responses with empty fraud indicators', async () => {
     await fc.assert(
@@ -414,7 +411,7 @@ describe('Property 9: Bedrock Agent Integration', () => {
   /**
    * Property: Token usage should be tracked for all invocations
    * 
-   * Requirement 4.8: Verify token usage tracking
+   * Verify token usage tracking
    */
   it('should track token usage for all Bedrock Agent invocations', async () => {
     await fc.assert(

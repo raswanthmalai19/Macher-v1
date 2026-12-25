@@ -3,8 +3,6 @@
  * 
  * These tests verify specific examples, edge cases, and error conditions
  * for the Free Tier validation system.
- * 
- * Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6
  */
 
 import { FreeTierValidator } from '../../../pipeline/deploy/FreeTierValidator';

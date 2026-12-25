@@ -22,7 +22,7 @@ import java.nio.ByteOrder
  * 
  * Note: This is a regular class (not a Service). It is instantiated and
  * managed by MonitoringManager. On non-rooted Android devices, only the
- * local microphone can be captured — the remote caller's audio is not
+ * local microphone can be captured, the remote caller's audio is not
  * accessible to third-party apps.
  */
 class AudioCaptureService {
@@ -83,7 +83,7 @@ class AudioCaptureService {
         
         try {
             // Note: Caller must check RECORD_AUDIO permission before invoking startCapture.
-            // Initialize AudioRecord — try multiple sources in priority order.
+            // Initialize AudioRecord, try multiple sources in priority order.
             initializeAudioRecordFromCurrentSource()
             
             if (audioRecord?.state != AudioRecord.STATE_INITIALIZED) {

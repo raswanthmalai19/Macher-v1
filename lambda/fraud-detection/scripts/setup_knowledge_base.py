@@ -6,8 +6,6 @@ This script creates and configures an Amazon Bedrock Knowledge Base for storing
 scam patterns and fraud detection knowledge. It creates an S3 bucket, uploads
 initial scam pattern documents, and sets up the Knowledge Base with vector embeddings.
 
-Requirements: 2.1, 2.3, 6.1
-
 Usage:
     python setup_knowledge_base.py --region us-east-1
 """
@@ -70,7 +68,7 @@ def create_s3_bucket(s3_client: Any, bucket_name: str, region: str) -> str:
             }
         )
         
-        print(f"✓ S3 bucket created: {bucket_name}")
+        print(f"S3 bucket created: {bucket_name}")
         return bucket_name
     
     except ClientError as e:
@@ -78,7 +76,7 @@ def create_s3_bucket(s3_client: Any, bucket_name: str, region: str) -> str:
             print(f"  Bucket already exists: {bucket_name}")
             return bucket_name
         else:
-            print(f"✗ Failed to create S3 bucket: {e}")
+            print(f"Failed to create S3 bucket: {e}")
             raise
 
 
@@ -93,7 +91,7 @@ def upload_scam_patterns(s3_client: Any, bucket_name: str) -> List[str]:
     Returns:
         List of uploaded file keys
     """
-    print(f"Uploading scam pattern documents...")
+    print("Uploading scam pattern documents...")
     
     # Define scam patterns
     scam_patterns = [
@@ -218,13 +216,13 @@ def upload_scam_patterns(s3_client: Any, bucket_name: str) -> List[str]:
             )
             
             uploaded_keys.append(key)
-            print(f"  ✓ Uploaded: {key}")
+            print(f"  Uploaded: {key}")
         
         except ClientError as e:
-            print(f"  ✗ Failed to upload {key}: {e}")
+            print(f"  Failed to upload {key}: {e}")
             raise
     
-    print(f"✓ Uploaded {len(uploaded_keys)} scam pattern documents")
+    print(f"Uploaded {len(uploaded_keys)} scam pattern documents")
     return uploaded_keys
 
 
@@ -254,7 +252,7 @@ def create_opensearch_collection(
         collection_id = response['createCollectionDetail']['id']
         collection_arn = response['createCollectionDetail']['arn']
         
-        print(f"✓ OpenSearch collection created")
+        print("OpenSearch collection created")
         print(f"  Collection ID: {collection_id}")
         print(f"  Collection ARN: {collection_arn}")
         
@@ -274,7 +272,7 @@ def create_opensearch_collection(
                 print(f"  Collection status: {status} (waited {elapsed_time}s)")
                 
                 if status == 'ACTIVE':
-                    print(f"✓ Collection is active")
+                    print("Collection is active")
                     break
                 elif status == 'FAILED':
                     raise Exception("Collection creation failed")
@@ -282,7 +280,7 @@ def create_opensearch_collection(
         return collection_arn
     
     except ClientError as e:
-        print(f"✗ Failed to create OpenSearch collection: {e}")
+        print(f"Failed to create OpenSearch collection: {e}")
         raise
 
 
@@ -337,7 +335,7 @@ def create_knowledge_base(
         kb_arn = response['knowledgeBase']['knowledgeBaseArn']
         kb_status = response['knowledgeBase']['status']
         
-        print(f"✓ Knowledge Base created")
+        print("Knowledge Base created")
         print(f"  KB ID: {kb_id}")
         print(f"  KB ARN: {kb_arn}")
         print(f"  Status: {kb_status}")
@@ -349,7 +347,7 @@ def create_knowledge_base(
         }
     
     except ClientError as e:
-        print(f"✗ Failed to create Knowledge Base: {e}")
+        print(f"Failed to create Knowledge Base: {e}")
         raise
 
 
@@ -369,7 +367,7 @@ def create_data_source(
     Returns:
         Data source ID
     """
-    print(f"Creating data source for Knowledge Base...")
+    print("Creating data source for Knowledge Base...")
     
     try:
         response = bedrock_agent_client.create_data_source(
@@ -386,11 +384,11 @@ def create_data_source(
         
         data_source_id = response['dataSource']['dataSourceId']
         
-        print(f"✓ Data source created: {data_source_id}")
+        print(f"Data source created: {data_source_id}")
         return data_source_id
     
     except ClientError as e:
-        print(f"✗ Failed to create data source: {e}")
+        print(f"Failed to create data source: {e}")
         raise
 
 
@@ -407,7 +405,7 @@ def start_ingestion_job(
         kb_id: Knowledge Base ID
         data_source_id: Data source ID
     """
-    print(f"Starting ingestion job...")
+    print("Starting ingestion job...")
     
     try:
         response = bedrock_agent_client.start_ingestion_job(
@@ -416,11 +414,11 @@ def start_ingestion_job(
         )
         
         ingestion_job_id = response['ingestionJob']['ingestionJobId']
-        print(f"✓ Ingestion job started: {ingestion_job_id}")
-        print(f"  This will take a few minutes to complete.")
+        print(f"Ingestion job started: {ingestion_job_id}")
+        print("  This will take a few minutes to complete.")
         
     except ClientError as e:
-        print(f"✗ Failed to start ingestion job: {e}")
+        print(f"Failed to start ingestion job: {e}")
         raise
 
 
@@ -472,7 +470,7 @@ def create_kb_role(
         )
         
         role_arn = response['Role']['Arn']
-        print(f"✓ IAM role created: {role_arn}")
+        print(f"IAM role created: {role_arn}")
         
         # Attach policies
         policy_document = {
@@ -512,7 +510,7 @@ def create_kb_role(
             PolicyDocument=json.dumps(policy_document)
         )
         
-        print(f"✓ IAM policies attached")
+        print("IAM policies attached")
         
         # Wait for role to propagate
         print("  Waiting for IAM role to propagate (10 seconds)...")
@@ -522,11 +520,11 @@ def create_kb_role(
     
     except ClientError as e:
         if e.response['Error']['Code'] == 'EntityAlreadyExists':
-            print(f"  Role already exists, retrieving ARN...")
+            print("  Role already exists, retrieving ARN...")
             response = iam_client.get_role(RoleName=role_name)
             return response['Role']['Arn']
         else:
-            print(f"✗ Failed to create IAM role: {e}")
+            print(f"Failed to create IAM role: {e}")
             raise
 
 
@@ -625,7 +623,7 @@ def main():
         print(f"  OpenSearch Collection: {collection_name}")
         print()
         print("Next steps:")
-        print(f"  1. Wait for ingestion job to complete (check AWS Console)")
+        print("  1. Wait for ingestion job to complete (check AWS Console)")
         print(f"  2. Run setup_bedrock_agent.py with --knowledge-base-id {kb_details['kb_id']}")
         print()
         

@@ -1,17 +1,15 @@
 import * as fc from 'fast-check';
 
 /**
- * Property 10: Notification Content Safety
+ * Notification Content Safety
  * 
  * For any fraud alert message published to SNS, that message SHALL contain 
  * sessionId, timestamp, fraudScore, and descriptive text, but SHALL NOT 
  * contain raw audio data or audio file references.
- * 
- * Validates: Requirements 9.6
  */
 
-describe('Property 10: Notification Content Safety', () => {
-  test('Property 10: Notifications SHALL contain required fields', () => {
+describe('Notification Content Safety', () => {
+  test('Notifications SHALL contain required fields', () => {
     fc.assert(
       fc.property(
         fc.record({
@@ -52,7 +50,7 @@ describe('Property 10: Notification Content Safety', () => {
     );
   });
 
-  test('Property 10: Notifications SHALL NOT contain audio data', () => {
+  test('Notifications SHALL NOT contain audio data', () => {
     fc.assert(
       fc.property(
         fc.record({
@@ -84,7 +82,7 @@ describe('Property 10: Notification Content Safety', () => {
     );
   });
 
-  test('Property 10: Notifications SHALL NOT contain audio file references', () => {
+  test('Notifications SHALL NOT contain audio file references', () => {
     fc.assert(
       fc.property(
         fc.record({
@@ -124,7 +122,7 @@ describe('Property 10: Notification Content Safety', () => {
     );
   });
 
-  test('Property 10: Notification message SHALL be human-readable', () => {
+  test('Notification message SHALL be human-readable', () => {
     fc.assert(
       fc.property(
         fc.record({
@@ -159,7 +157,7 @@ describe('Property 10: Notification Content Safety', () => {
     );
   });
 
-  test('Property 10: Notification SHALL have reasonable size', () => {
+  test('Notification SHALL have reasonable size', () => {
     fc.assert(
       fc.property(
         fc.record({

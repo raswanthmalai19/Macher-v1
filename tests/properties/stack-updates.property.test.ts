@@ -6,18 +6,15 @@ import { VocalShieldStack } from '../../lib/vocalshield-stack';
 import { getConfig } from '../../lib/config';
 
 /**
- * Property 12: Stack Update Data Preservation
+ * Stack Update Data Preservation
  * 
  * For any CDK stack update operation, stateful resources (DynamoDB tables) 
  * SHALL retain their existing data after the update completes.
  * 
- * Validates: Requirements 1.5
- * 
- * Feature: aws-infrastructure-foundation
- * Property 12: Stack Update Data Preservation
+ * Stack Update Data Preservation
  */
 
-describe('Property 12: Stack Update Data Preservation', () => {
+describe('Stack Update Data Preservation', () => {
   const numTests = 100;
 
   // Building a stack takes about a second and always gives the same result,

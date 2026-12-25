@@ -1,9 +1,7 @@
 /**
  * Property-Based Tests: Sensitive Data Access Logging
- * Feature: monitoring-and-observability
  * 
- * Property 22: Sensitive Data Access Logging
- * **Validates: Requirements 10.6**
+ * Sensitive Data Access Logging
  * 
  * For any DynamoDB operation accessing items marked as sensitive, an access log entry
  * should be created with userId, timestamp, operation type, and item key. The test verifies:
@@ -23,7 +21,7 @@ import { MetricPublisher } from '../../../lib/monitoring/metric-publisher';
 jest.mock('../../../lib/monitoring/structured-logger');
 jest.mock('../../../lib/monitoring/metric-publisher');
 
-describe('Property 22: Sensitive Data Access Logging', () => {
+describe('Sensitive Data Access Logging', () => {
   let mockLogger: jest.Mocked<StructuredLogger>;
   let mockMetricPublisher: jest.Mocked<MetricPublisher>;
 

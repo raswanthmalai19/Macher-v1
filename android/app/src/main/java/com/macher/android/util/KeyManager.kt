@@ -18,7 +18,7 @@ import javax.crypto.SecretKey
  * 
  * Privacy: Keys never leave the secure hardware and cannot be extracted.
  * 
- * Requirements: 15.2 (Database encryption with secure key storage)
+ * Database encryption with secure key storage
  */
 object KeyManager {
     

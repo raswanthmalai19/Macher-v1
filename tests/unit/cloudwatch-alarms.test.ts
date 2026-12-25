@@ -11,8 +11,6 @@ import { devConfig } from '../../lib/config/dev';
  * - Alarms have correct thresholds and evaluation periods
  * - Alarms are configured to send notifications to SNS topic
  * - Alarm topic ARN is exported as stack output
- * 
- * Requirements: 6.8, 7.5
  */
 describe('CloudWatch Alarms Configuration', () => {
   let template: Template;

@@ -21,9 +21,7 @@ import com.macher.android.ui.theme.MacherTheme
  * - Color coding and visual indicators
  */
 
-// ═══════════════════════════════════════════════════════════════
 // RiskBreakdownCard Previews
-// ═══════════════════════════════════════════════════════════════
 
 @Preview(name = "Risk Breakdown - High Risk", showBackground = true)
 @Composable
@@ -154,9 +152,7 @@ fun PreviewRiskBreakdownNoTriggers() {
     }
 }
 
-// ═══════════════════════════════════════════════════════════════
 // TriggerListView Previews
-// ═══════════════════════════════════════════════════════════════
 
 @Preview(name = "Trigger List - Multiple Triggers", showBackground = true)
 @Composable
@@ -217,9 +213,7 @@ fun PreviewTriggerListSingle() {
     }
 }
 
-// ═══════════════════════════════════════════════════════════════
 // ScenarioSelectorCard Previews
-// ═══════════════════════════════════════════════════════════════
 
 @Preview(name = "Scenario Selector - No Selection", showBackground = true)
 @Composable
@@ -271,9 +265,7 @@ fun PreviewScenarioCardSelected() {
     }
 }
 
-// ═══════════════════════════════════════════════════════════════
 // ScenarioProgressCard Previews
-// ═══════════════════════════════════════════════════════════════
 
 @Preview(name = "Scenario Progress - Playing", showBackground = true)
 @Composable
@@ -367,9 +359,7 @@ fun PreviewScenarioProgressComplete() {
     }
 }
 
-// ═══════════════════════════════════════════════════════════════
 // DetectionModeIndicator Previews
-// ═══════════════════════════════════════════════════════════════
 
 @Preview(name = "Detection Mode - Full Protection", showBackground = true)
 @Composable
@@ -404,9 +394,7 @@ fun PreviewDetectionModeDemo() {
     }
 }
 
-// ═══════════════════════════════════════════════════════════════
 // Accessibility Previews (Large Text)
-// ═══════════════════════════════════════════════════════════════
 
 @Preview(
     name = "Risk Breakdown - Large Font",
@@ -456,9 +444,7 @@ fun PreviewDetectionModeLargeFont() {
     }
 }
 
-// ═══════════════════════════════════════════════════════════════
 // Edge Case Previews
-// ═══════════════════════════════════════════════════════════════
 
 @Preview(name = "Risk Breakdown - Long Text", showBackground = true)
 @Composable
@@ -512,9 +498,7 @@ fun PreviewScenarioProgressLongTitle() {
     }
 }
 
-// ═══════════════════════════════════════════════════════════════
 // RiskDetailModal and CallInfoCard Previews
-// ═══════════════════════════════════════════════════════════════
 
 @Preview(name = "Call Info Card - High Risk Call", showBackground = true)
 @Composable

@@ -1,7 +1,7 @@
 /**
  * Cost monitoring module for tracking Bedrock token usage and Free Tier compliance
  * 
- * Requirements 4.8, 9.7: Track token usage and log warnings when approaching $200 credit limit
+ * Track token usage and log warnings when approaching $200 credit limit
  */
 
 /**
@@ -112,8 +112,8 @@ export function resetCumulativeUsage(): void {
 /**
  * Track token usage for a Bedrock API call and check thresholds
  * 
- * Requirements 4.8: Track Bedrock input and output tokens for each API call
- * Requirements 9.7: Log WARNING at 80% and ERROR at 95% of $200 credit limit
+ * - Track Bedrock input and output tokens for each API call
+ * - Log WARNING at 80% and ERROR at 95% of $200 credit limit
  * 
  * @param inputTokens - Number of input tokens used in this call
  * @param outputTokens - Number of output tokens used in this call
@@ -153,7 +153,7 @@ export function trackTokenUsage(
     percentageUsed,
   });
   
-  // Requirements 9.7: Check thresholds and log warnings/errors
+  // Check thresholds and log warnings/errors
   if (cumulativeCost >= ERROR_THRESHOLD) {
     // 95% threshold - ERROR level
     log({

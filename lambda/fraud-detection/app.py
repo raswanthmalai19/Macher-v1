@@ -38,7 +38,7 @@ notification_service_url = os.environ.get("NOTIFICATION_SERVICE_URL", "")
 
 # Validate required environment variables
 if not all([bedrock_agent_id, bedrock_agent_alias_id, guardrail_id, guardrail_version, knowledge_base_id]):
-    print("⚠️  WARNING: Bedrock resources not configured!")
+    print("WARNING: Bedrock resources not configured!")
     print("   Required environment variables:")
     print("   - BEDROCK_AGENT_ID")
     print("   - BEDROCK_AGENT_ALIAS_ID")

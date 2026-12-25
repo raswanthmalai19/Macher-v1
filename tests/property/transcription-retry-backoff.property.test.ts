@@ -1,9 +1,7 @@
 /**
  * Property-Based Test: Transcription Retry with Exponential Backoff
- * Feature: Competition MVP Backend
  * 
- * Property 22: Transcription Retry with Exponential Backoff
- * **Validates: Requirements 8.1**
+ * Transcription Retry with Exponential Backoff
  * 
  * For any Transcription_Service failure, the Audio_Processor should retry up to 3 times
  * with exponential backoff delays (1s, 2s, 4s), and if all retries fail, should log the
@@ -12,7 +10,7 @@
 
 import * as fc from 'fast-check';
 
-describe('Property 22: Transcription Retry with Exponential Backoff', () => {
+describe('Transcription Retry with Exponential Backoff', () => {
   /**
    * Test that retry delays follow the exponential backoff pattern
    */
@@ -31,7 +29,7 @@ describe('Property 22: Transcription Retry with Exponential Backoff', () => {
           )
         }),
         (testData) => {
-          // Requirements 8.1: Verify exponential backoff delays
+          // Verify exponential backoff delays
           const maxRetries = 3;
           const expectedDelays = [1000, 2000, 4000]; // 1s, 2s, 4s
           
@@ -102,7 +100,7 @@ describe('Property 22: Transcription Retry with Exponential Backoff', () => {
           sequenceNumber: fc.integer({ min: 1, max: 1000 })
         }),
         (testData) => {
-          // Requirements 8.1: Verify maximum retry count
+          // Verify maximum retry count
           const maxRetries = 3;
           const totalAttempts = maxRetries + 1; // Initial + retries
           
@@ -132,7 +130,7 @@ describe('Property 22: Transcription Retry with Exponential Backoff', () => {
       fc.property(
         fc.constant(null),
         () => {
-          // Requirements 8.1: Verify exponential backoff (not linear)
+          // Verify exponential backoff (not linear)
           const delays = [1000, 2000, 4000];
           
           // Exponential pattern: each delay is 2x the previous
@@ -167,7 +165,7 @@ describe('Property 22: Transcription Retry with Exponential Backoff', () => {
           retryCount: fc.integer({ min: 0, max: 2 }) // 0, 1, or 2 (before final attempt)
         }),
         (testData) => {
-          // Requirements 8.1, 8.4: Verify delay is logged before retry
+          // Verify delay is logged before retry
           const backoffDelays = [1000, 2000, 4000];
           const expectedDelay = backoffDelays[testData.retryCount];
           
@@ -211,7 +209,7 @@ describe('Property 22: Transcription Retry with Exponential Backoff', () => {
           successOnRetry: fc.integer({ min: 0, max: 3 }) // Which attempt succeeds
         }),
         (testData) => {
-          // Requirements 8.1: Verify retries stop on success
+          // Verify retries stop on success
           const maxRetries = 3;
           const attempts: Array<{ retryCount: number; success: boolean }> = [];
           
@@ -250,7 +248,7 @@ describe('Property 22: Transcription Retry with Exponential Backoff', () => {
           errorMessage: fc.string({ minLength: 10, maxLength: 200 })
         }),
         (testData) => {
-          // Requirements 8.1, 8.4: Verify final error is logged
+          // Verify final error is logged
           const maxRetries = 3;
           const totalDuration = 7000; // 1s + 2s + 4s
           
@@ -291,7 +289,7 @@ describe('Property 22: Transcription Retry with Exponential Backoff', () => {
           retryCount: fc.integer({ min: 0, max: 3 })
         }),
         (testData) => {
-          // Requirements 8.4: Verify retryCount is logged
+          // Verify retryCount is logged
           const maxRetries = 3;
           
           // Simulate log entry for this retry attempt
@@ -332,7 +330,7 @@ describe('Property 22: Transcription Retry with Exponential Backoff', () => {
       fc.property(
         fc.constant(null),
         () => {
-          // Requirements 8.1: Verify delays are sequential
+          // Verify delays are sequential
           const delays = [1000, 2000, 4000];
           
           // Calculate cumulative time at each retry
@@ -379,7 +377,7 @@ describe('Property 22: Transcription Retry with Exponential Backoff', () => {
           )
         }),
         (testData) => {
-          // Requirements 3.5, 8.1: Verify processing continues after retry failure
+          // Verify processing continues after retry failure
           const processedSequences: number[] = [];
           
           // Simulate failed sequence (all retries exhausted)

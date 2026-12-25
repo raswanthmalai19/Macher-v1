@@ -58,7 +58,7 @@ abstract class MacherDatabase : RoomDatabase() {
          * Privacy: All data at rest is encrypted using AES-256 encryption.
          * Encryption keys are managed by Android Keystore and never exposed.
          * 
-         * Requirements: 15.2 (Database encryption)
+         * Database encryption
          */
         fun getDatabase(context: android.content.Context): MacherDatabase {
             return INSTANCE ?: synchronized(this) {
@@ -123,7 +123,7 @@ abstract class MacherDatabase : RoomDatabase() {
          * This permanently removes all data and makes it unrecoverable.
          * Used when user requests complete data deletion.
          * 
-         * Requirements: 15.5 (Data deletion)
+         * Data deletion
          * 
          * @param context Application context
          */

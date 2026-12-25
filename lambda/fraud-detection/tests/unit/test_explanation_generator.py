@@ -1,7 +1,5 @@
 """
 Unit tests for explanation generation functions.
-
-Tests validate Requirements 12.1, 12.2, 12.3, 12.4
 """
 
 import pytest

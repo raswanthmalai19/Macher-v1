@@ -1,10 +1,9 @@
 /**
  * Property-Based Tests: Performance Metrics
- * Feature: real-time-audio-transcription
  * 
  * Properties:
- * - Property 30: Session Metrics Collection
- * - Property 31: Latency Threshold Alerting
+ * - Session Metrics Collection
+ * - Latency Threshold Alerting
  */
 
 import * as fc from 'fast-check';
@@ -12,14 +11,13 @@ import { SessionMetrics } from '../../src/types';
 
 describe('Performance Metrics Properties', () => {
   /**
-   * Property 30: Session Metrics Collection
-   * **Validates: Requirements 10.1, 10.2, 10.5**
+   * Session Metrics Collection
    * 
    * For any transcription session, the system should collect and provide metrics
    * including: total audio chunks processed, total segments received, average latency,
    * connection retries, and low-confidence segment count.
    */
-  describe('Property 30: Session Metrics Collection', () => {
+  describe('Session Metrics Collection', () => {
     test('session metrics should include all required fields', () => {
       fc.assert(
         fc.property(
@@ -166,13 +164,12 @@ describe('Performance Metrics Properties', () => {
   });
 
   /**
-   * Property 31: Latency Threshold Alerting
-   * **Validates: Requirements 10.6**
+   * Latency Threshold Alerting
    * 
    * For any transcription session, if the average latency exceeds 500ms, the system
    * should trigger an alert.
    */
-  describe('Property 31: Latency Threshold Alerting', () => {
+  describe('Latency Threshold Alerting', () => {
     test('alert should trigger when average latency exceeds threshold', () => {
       fc.assert(
         fc.property(

@@ -1,10 +1,7 @@
 /**
  * Property-based tests for ServiceMetricTracker
  * 
- * Feature: monitoring-and-observability
- * Property 13: Service Metric Tracking
- * 
- * **Validates: Requirements 7.6, 7.7**
+ * Service Metric Tracking
  * 
  * These tests verify that service metric tracking behaves correctly across
  * all valid inputs using property-based testing with fast-check.
@@ -19,12 +16,10 @@ import { MetricUnit } from '../../../lib/monitoring/types';
 jest.mock('../../../lib/monitoring/metric-publisher');
 
 describe('ServiceMetricTracker - Property Tests', () => {
-  describe('Property 13: Service Metric Tracking', () => {
+  describe('Service Metric Tracking', () => {
     /**
      * Property: For any service operation (Transcribe processing, Bedrock invocation),
      * timing and resource consumption metrics should be published to CloudWatch.
-     * 
-     * **Validates: Requirements 7.6, 7.7**
      */
     it('should publish Transcribe metrics for all valid audio durations and processing times', async () => {
       await fc.assert(

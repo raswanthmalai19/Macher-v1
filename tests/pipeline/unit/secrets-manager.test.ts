@@ -3,8 +3,6 @@
  * 
  * These tests verify specific examples, edge cases, and error conditions
  * for the secrets management system.
- * 
- * Requirements: 8.1, 8.2, 8.3, 8.6
  */
 
 import { SecretsManager } from '../../../pipeline/secrets/SecretsManager';

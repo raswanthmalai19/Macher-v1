@@ -1,10 +1,7 @@
 /**
- * Feature: competition-mvp-backend, Property 7: Transcription Accumulation
  * 
  * For any sequence of transcription segments, the Audio_Processor should accumulate them
  * in order until the analysis threshold is reached, maintaining correct word count and timing.
- * 
- * Validates: Requirements 3.6
  */
 
 import * as fc from 'fast-check';
@@ -17,7 +14,7 @@ jest.mock('aws-xray-sdk-core', () => ({
   captureAWSv3Client: jest.fn((client) => client),
 }));
 
-describe('Property 7: Transcription Accumulation', () => {
+describe('Transcription Accumulation', () => {
   let audioProcessorModule: any;
   let callSessions: Map<string, any>;
 
@@ -93,23 +90,23 @@ describe('Property 7: Transcription Accumulation', () => {
             }
           }
 
-          // Property 1: Only non-partial segments should be in the buffer
+          // Only non-partial segments should be in the buffer
           const nonPartialSegments = segments.filter(s => !s.isPartial);
           expect(session.transcriptionBuffer.length).toBe(nonPartialSegments.length);
 
-          // Property 2: Buffer should contain text from non-partial segments in order
+          // Buffer should contain text from non-partial segments in order
           for (let i = 0; i < nonPartialSegments.length; i++) {
             expect(session.transcriptionBuffer[i]).toBe(nonPartialSegments[i].text);
           }
 
-          // Property 3: Word count should match the total words in accumulated text
+          // Word count should match the total words in accumulated text
           const expectedWordCount = nonPartialSegments.reduce((count, seg) => {
             const words = seg.text.trim().split(/\s+/).filter(w => w.length > 0);
             return count + words.length;
           }, 0);
           expect(session.wordCount).toBe(expectedWordCount);
 
-          // Property 4: Speech duration should be sum of non-partial segment durations
+          // Speech duration should be sum of non-partial segment durations
           const expectedDuration = nonPartialSegments.reduce((total, seg) => {
             return total + (seg.endTime - seg.startTime);
           }, 0);

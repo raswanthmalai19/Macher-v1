@@ -1,6 +1,5 @@
 /**
  * Unit Tests for BlueGreenManager
- * Requirements: 13.1, 13.2, 13.4, 13.6
  */
 
 import { execSync } from 'child_process';

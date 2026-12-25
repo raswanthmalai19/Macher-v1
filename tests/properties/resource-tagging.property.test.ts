@@ -5,16 +5,14 @@ import { devConfig } from '../../lib/config';
 import * as fc from 'fast-check';
 
 /**
- * Property 1: Comprehensive Resource Tagging
+ * Comprehensive Resource Tagging
  * 
  * For any AWS resource created by the Infrastructure_Stack, that resource 
  * SHALL have all required tags: Project=MACHER, Environment 
  * (dev/staging/production), ManagedBy=CDK, and CostCenter.
- * 
- * Validates: Requirements 1.6, 7.1, 12.1, 12.2, 12.3, 12.4, 12.5
  */
 
-describe('Property 1: Comprehensive Resource Tagging', () => {
+describe('Comprehensive Resource Tagging', () => {
   const requiredTags = {
     Project: devConfig.tags.Project,
     Environment: devConfig.tags.Environment,
@@ -22,7 +20,7 @@ describe('Property 1: Comprehensive Resource Tagging', () => {
     CostCenter: devConfig.tags.CostCenter,
   };
 
-  test('Property 1: All taggable resources SHALL have required tags', () => {
+  test('All taggable resources SHALL have required tags', () => {
     fc.assert(
       fc.property(
         // Generate different environment configurations
@@ -93,7 +91,7 @@ describe('Property 1: Comprehensive Resource Tagging', () => {
     );
   });
 
-  test('Property 1: Stack-level tags are applied', () => {
+  test('Stack-level tags are applied', () => {
     const app = new cdk.App();
     const stack = new VocalShieldStack(app, 'TestStack', devConfig);
     
@@ -102,7 +100,7 @@ describe('Property 1: Comprehensive Resource Tagging', () => {
     expect(stackTags).toBeDefined();
   });
 
-  test('Property 1: Lambda functions have all required tags', () => {
+  test('Lambda functions have all required tags', () => {
     const app = new cdk.App();
     const stack = new VocalShieldStack(app, 'TestStack', devConfig);
     const template = Template.fromStack(stack);
@@ -132,7 +130,7 @@ describe('Property 1: Comprehensive Resource Tagging', () => {
     });
   });
 
-  test('Property 1: DynamoDB tables have all required tags', () => {
+  test('DynamoDB tables have all required tags', () => {
     const app = new cdk.App();
     const stack = new VocalShieldStack(app, 'TestStack', devConfig);
     const template = Template.fromStack(stack);
@@ -160,7 +158,7 @@ describe('Property 1: Comprehensive Resource Tagging', () => {
     });
   });
 
-  test('Property 1: Tag values are consistent across all resources', () => {
+  test('Tag values are consistent across all resources', () => {
     fc.assert(
       fc.property(
         fc.record({

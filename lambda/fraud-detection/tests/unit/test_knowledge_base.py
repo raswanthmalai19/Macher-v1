@@ -3,8 +3,6 @@ Unit tests for Knowledge Base Manager.
 
 These tests verify specific examples, edge cases, and error conditions
 for the scam pattern knowledge base system.
-
-Requirements: 2.2, 2.4, 2.5
 """
 
 import pytest

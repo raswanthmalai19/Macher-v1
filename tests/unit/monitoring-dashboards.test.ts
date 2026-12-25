@@ -9,15 +9,13 @@ import { devConfig } from '../../lib/config/dev';
 /**
  * Unit tests for Monitoring Dashboards Construct
  * 
- * Task 6.2: Write unit tests for dashboard configuration
+ * Write unit tests for dashboard configuration
  * 
  * Tests verify:
  * - Multiple dashboards are created (System Overview, Performance, Cost)
  * - Dashboard JSON structure is valid
  * - All required widgets are present for each dashboard type
  * - Widget types match metric types
- * 
- * Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6
  */
 describe('Monitoring Dashboards Construct', () => {
   let app: cdk.App;

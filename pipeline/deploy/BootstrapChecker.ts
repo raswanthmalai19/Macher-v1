@@ -3,8 +3,6 @@
  * 
  * This module checks if an AWS account/region is bootstrapped for CDK deployments
  * and determines if bootstrap is required before deployment.
- * 
- * Requirements: 4.1
  */
 
 import { BootstrapResult } from '../types';
@@ -22,8 +20,6 @@ const REQUIRED_BOOTSTRAP_VERSION = 6;
 export class BootstrapChecker {
   /**
    * Checks if an AWS account/region is bootstrapped for CDK.
-   * 
-   * Requirements: 4.1
    * 
    * @param account - AWS account ID
    * @param region - AWS region
@@ -64,8 +60,6 @@ export class BootstrapChecker {
   /**
    * Retrieves the CDK bootstrap version for an account/region.
    * 
-   * Requirements: 4.1
-   * 
    * @param account - AWS account ID
    * @param region - AWS region
    * @returns Promise resolving to bootstrap version number, or 0 if not bootstrapped
@@ -104,8 +98,6 @@ export class BootstrapChecker {
   /**
    * Determines if bootstrap is required based on current version.
    * 
-   * Requirements: 4.1
-   * 
    * @param requiredVersion - Minimum required bootstrap version (defaults to 6)
    * @param currentVersion - Current bootstrap version (defaults to 0)
    * @returns True if bootstrap is required, false otherwise
@@ -124,8 +116,6 @@ export class BootstrapChecker {
 
   /**
    * Performs a complete bootstrap check for an account/region.
-   * 
-   * Requirements: 4.1
    * 
    * @param account - AWS account ID
    * @param region - AWS region

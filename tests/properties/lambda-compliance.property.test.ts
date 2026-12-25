@@ -8,12 +8,10 @@ import { devConfig } from '../../lib/config/dev';
  * Property-Based Tests for Lambda Function Compliance
  * 
  * These tests validate universal properties that must hold for all Lambda functions:
- * - Property 8: All Lambda functions use ARM64 architecture (Free Tier optimization)
- * - Property 2: No audio data is persisted to storage
- * - Property 7: All Lambda functions use structured JSON logging
- * - Property 6: Processing latency meets requirements
- * 
- * Requirements: 7.8, 3.4, 4.6, 6.2, 3.5
+ * - All Lambda functions use ARM64 architecture (Free Tier optimization)
+ * - No audio data is persisted to storage
+ * - All Lambda functions use structured JSON logging
+ * - Processing latency meets requirements
  */
 
 describe('Lambda Function Compliance Properties', () => {
@@ -26,13 +24,11 @@ describe('Lambda Function Compliance Properties', () => {
   });
 
   /**
-   * Property 8: Free Tier Configuration Compliance (Lambda ARM64)
+   * Free Tier Configuration Compliance (Lambda ARM64)
    * 
-   * Universal Property: ALL Lambda functions MUST use ARM64 architecture
-   * 
-   * Validates: Requirements 7.8
+   * ALL Lambda functions MUST use ARM64 architecture
    */
-  test('Property 8: All Lambda functions use ARM64 architecture for cost optimization', () => {
+  test('All Lambda functions use ARM64 architecture for cost optimization', () => {
     fc.assert(
       fc.property(
         fc.constant(template),
@@ -64,13 +60,11 @@ describe('Lambda Function Compliance Properties', () => {
   });
 
   /**
-   * Property 2: No Audio Data Persistence
+   * No Audio Data Persistence
    * 
-   * Universal Property: NO Lambda function should have permissions to write audio data to persistent storage
-   * 
-   * Validates: Requirements 3.4, 4.6
+   * NO Lambda function should have permissions to write audio data to persistent storage
    */
-  test('Property 2: No Lambda function has permissions to persist audio data', () => {
+  test('No Lambda function has permissions to persist audio data', () => {
     fc.assert(
       fc.property(
         fc.constant(template),
@@ -110,13 +104,11 @@ describe('Lambda Function Compliance Properties', () => {
   });
 
   /**
-   * Property 7: Structured Logging
+   * Structured Logging
    * 
-   * Universal Property: Main Lambda functions MUST have environment variables configured for structured logging
-   * 
-   * Validates: Requirements 6.2
+   * Main Lambda functions MUST have environment variables configured for structured logging
    */
-  test('Property 7: Main Lambda functions have environment variables for structured logging', () => {
+  test('Main Lambda functions have environment variables for structured logging', () => {
     fc.assert(
       fc.property(
         fc.constant(template),
@@ -144,13 +136,11 @@ describe('Lambda Function Compliance Properties', () => {
   });
 
   /**
-   * Property 6: Processing Latency
+   * Processing Latency
    * 
-   * Universal Property: Main Lambda functions MUST have timeout configurations that support <500ms latency requirement
-   * 
-   * Validates: Requirements 3.5
+   * Main Lambda functions MUST have timeout configurations that support <500ms latency requirement
    */
-  test('Property 6: Main Lambda timeout configurations support low-latency processing', () => {
+  test('Main Lambda timeout configurations support low-latency processing', () => {
     fc.assert(
       fc.property(
         fc.constant(template),
@@ -182,7 +172,7 @@ describe('Lambda Function Compliance Properties', () => {
   /**
    * Additional Property: Lambda Memory Configuration
    * 
-   * Universal Property: Lambda functions should have appropriate memory allocation
+   * Lambda functions should have appropriate memory allocation
    */
   test('Property: Main Lambda functions have appropriate memory allocation', () => {
     fc.assert(
@@ -212,7 +202,7 @@ describe('Lambda Function Compliance Properties', () => {
   /**
    * Additional Property: Lambda Runtime Compliance
    * 
-   * Universal Property: All Lambda functions should use supported Node.js runtime
+   * All Lambda functions should use supported Node.js runtime
    */
   test('Property: All Lambda functions use supported Node.js runtime', () => {
     fc.assert(

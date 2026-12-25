@@ -54,11 +54,11 @@ class MonitoringManager(private val context: Context) {
     private val speechHelper = SpeechRecognitionHelper(context)
     private val familyLoopService = FamilyLoopService(context)
     
-    // User settings preferences — checked before acting on toggleable behaviors
+    // User settings preferences, checked before acting on toggleable behaviors
     private val appPreferences = AppPreferences(context)
     private val userPreferences = UserPreferences(context)
     
-    // Database instance for persistence (Task 6)
+    // Database instance for persistence
     private val database = MacherDatabase.getDatabase(context)
     private val callHistoryDao = database.callHistoryDao()
     private val riskAssessmentDao = database.riskAssessmentDao()
@@ -75,12 +75,12 @@ class MonitoringManager(private val context: Context) {
     private val manipulationDetector = ManipulationDetector()
     private val riskFusionEngine = RiskFusionEngine()
     
-    // Demo scenario controller (Task 3.4)
+    // Demo scenario controller
     private val demoController = com.macher.android.demo.DemoScenarioController { metadata, text ->
         performDetection(metadata, text)
     }
     
-    // Fallback manager for graceful degradation (Task 4.4)
+    // Fallback manager for graceful degradation
     private val fallbackManager = FallbackManager(context, webSocketClient)
     
     private val _isMonitoring = MutableStateFlow(false)
@@ -112,7 +112,7 @@ class MonitoringManager(private val context: Context) {
     private val _audioLevel = MutableStateFlow(0f)
     val audioLevel: StateFlow<Float> = _audioLevel
     
-    // NEW: Detection state flows for UI integration (Task 2.1)
+    // Detection state flows for UI integration
     private val _detectionState = MutableStateFlow<DetectionState?>(null)
     val detectionState: StateFlow<DetectionState?> = _detectionState
     
@@ -128,7 +128,7 @@ class MonitoringManager(private val context: Context) {
     private val _detectionMode = MutableStateFlow(DetectionMode.REAL_FULL)
     val detectionMode: StateFlow<DetectionMode> = _detectionMode
     
-    // Performance optimization: Rate limiting for state flow emissions (Task 10.1)
+    // Performance optimization: Rate limiting for state flow emissions
     private var lastEmissionTime = 0L
     private val minEmissionInterval = 100L // Max 10 updates/second
     private var pendingStateUpdate: DetectionState? = null
@@ -139,7 +139,7 @@ class MonitoringManager(private val context: Context) {
     private val _evidence = MutableStateFlow(Evidence.INSUFFICIENT)
     val evidence: StateFlow<Evidence> = _evidence
 
-    // Performance monitoring (Task 10.4)
+    // Performance monitoring
     private val _performanceMetrics = MutableStateFlow<PerformanceMetrics?>(null)
     val performanceMetrics: StateFlow<PerformanceMetrics?> = _performanceMetrics
     
@@ -221,16 +221,16 @@ class MonitoringManager(private val context: Context) {
                     when (state) {
                         com.macher.android.network.ConnectionState.ERROR -> {
                             // Only fall back to local-only after all retries are exhausted.
-                            // While isReconnecting=true the WS is still attempting — don't
+                            // While isReconnecting=true the WS is still attempting, don't
                             // prematurely switch away from REAL_FULL and scare the user.
                             if (_detectionMode.value == DetectionMode.REAL_FULL && !webSocketClient.isReconnecting.value) {
-                                Logger.warn("MonitoringManager", "Backend unreachable (retries exhausted) — switching to local-only detection")
+                                Logger.warn("MonitoringManager", "Backend unreachable (retries exhausted), switching to local-only detection")
                                 _detectionMode.value = DetectionMode.REAL_METADATA_ONLY
                             }
                         }
                         com.macher.android.network.ConnectionState.CONNECTED -> {
                             if (_detectionMode.value == DetectionMode.REAL_METADATA_ONLY) {
-                                Logger.info("MonitoringManager", "Backend connected — restoring full detection")
+                                Logger.info("MonitoringManager", "Backend connected, restoring full detection")
                                 _detectionMode.value = DetectionMode.REAL_FULL
                             }
                         }
@@ -286,14 +286,14 @@ class MonitoringManager(private val context: Context) {
             }
         }
         
-        // Observe demo scenario progress (Task 3.4)
+        // Observe demo scenario progress
         scope.launch {
             demoController.progress.collect { progress ->
                 _scenarioProgress.value = progress
             }
         }
         
-        // Observe fallback manager mode changes (Task 4.4)
+        // Observe fallback manager mode changes
         scope.launch {
             fallbackManager.currentMode.collect { mode ->
                 _detectionMode.value = mode
@@ -303,7 +303,7 @@ class MonitoringManager(private val context: Context) {
     
     /**
      * Start monitoring with a specific phone number (called from call detection).
-     * This means an actual call is happening — connect to backend and analyze.
+     * This means an actual call is happening, connect to backend and analyze.
      * Can be called when armed (isMonitoring=true, isActiveCall=false) or directly.
      * Auto-arms (_isMonitoring) if not already set.
      */
@@ -360,7 +360,7 @@ class MonitoringManager(private val context: Context) {
 
     /**
      * Toggle monitoring from UI button.
-     * In real mode (non-demo): enters armed/listening state — waits for an incoming call.
+     * In real mode (non-demo): enters armed/listening state, waits for an incoming call.
      * In demo mode: starts the demo simulation immediately.
      */
     fun startMonitoring() {
@@ -394,10 +394,10 @@ class MonitoringManager(private val context: Context) {
         } else {
             // Real mode: Enter armed/listening state.
             // The app is now actively waiting for phone calls.
-            // No WebSocket connection is established yet — that happens when a call starts.
+            // No WebSocket connection is established yet, that happens when a call starts.
             // When a call is detected by phoneStateReceiver, startMonitoring(phoneNumber)
             // will be called which triggers startRealMonitoring() for actual analysis.
-            Logger.info("MonitoringManager", "Running in REAL mode — armed and listening for calls")
+            Logger.info("MonitoringManager", "Running in REAL mode, armed and listening for calls")
             _detectionMode.value = DetectionMode.REAL_FULL
             _connectionState.value = ConnectionState.DISCONNECTED
             _transcription.value = "🛡️ Protection active. Monitoring incoming calls..."
@@ -405,7 +405,7 @@ class MonitoringManager(private val context: Context) {
     }
 
     /**
-     * Start the real monitoring pipeline — connect to WebSocket and capture audio.
+     * Start the real monitoring pipeline, connect to WebSocket and capture audio.
      * Only called when an actual phone call is in progress.
      */
     private fun startRealMonitoring() {
@@ -427,13 +427,13 @@ class MonitoringManager(private val context: Context) {
             fallbackManager.startHealthChecks()
             webSocketClient.connect()
         } else {
-            Logger.warn("MonitoringManager", "Backend not configured — using on-device checks only")
+            Logger.warn("MonitoringManager", "Backend not configured, using on-device checks only")
             _detectionMode.value = DetectionMode.REAL_METADATA_ONLY
         }
 
         scope.launch {
-            // ── STEP 1: Start audio capture IMMEDIATELY ───────────────────────────────
-            // Don't wait for WebSocket — we buffer locally so no early speech is missed.
+            // STEP 1: Start audio capture IMMEDIATELY
+            // Don't wait for WebSocket, we buffer locally so no early speech is missed.
             if (!audioCaptureService.hasPermission(context)) {
                 Logger.error("MonitoringManager", "Audio recording permission not granted")
                 _transcription.value = "⚠️ Mic permission needed. Grant in Settings > Apps > MACHER."
@@ -447,7 +447,7 @@ class MonitoringManager(private val context: Context) {
                 audioCaptureService.startCapture { audioChunk ->
                     synchronized(preBuffer) { if (preBuffer.size < 60) preBuffer.addLast(audioChunk) }
                 }
-                Logger.info("MonitoringManager", "Audio capture active ✅ (pre-buffering)")
+                Logger.info("MonitoringManager", "Audio capture active (pre-buffering)")
 
                 // Start on-device speech recognition immediately so local transcription
                 // and local detection keep working even if backend connection/transcribe is delayed.
@@ -458,7 +458,7 @@ class MonitoringManager(private val context: Context) {
                     return@launch
                 }
 
-                // ── STEP 2: Wait for WebSocket ────────────────────────────────────────────
+                // STEP 2: Wait for WebSocket
                 withTimeoutOrNull(20_000L) {
                     webSocketClient.connectionState.first { s ->
                         s == com.macher.android.network.ConnectionState.CONNECTED
@@ -469,7 +469,7 @@ class MonitoringManager(private val context: Context) {
                     val buffered = synchronized(preBuffer) {
                         val copy = preBuffer.toList(); preBuffer.clear(); copy
                     }
-                    Logger.info("MonitoringManager", "WS connected — flushing ${buffered.size} pre-buffered chunks")
+                    Logger.info("MonitoringManager", "WS connected, flushing ${buffered.size} pre-buffered chunks")
                     _transcription.value = "🎙️ Analyzing call audio in real-time..."
 
                     val batchSize = Config.CreditSaver.AUDIO_CHUNK_BATCH_SIZE
@@ -489,7 +489,7 @@ class MonitoringManager(private val context: Context) {
                         lastSendTime = System.currentTimeMillis()
                     }
 
-                    // ── STEP 3: Live streaming ────────────────────────────────────────
+                    // STEP 3: Live streaming
                     // Stop pre-buffer capture and restart with live-send callback
                     audioCaptureService.stopCapture()
                     audioCaptureService.startCapture { audioChunk ->
@@ -500,15 +500,15 @@ class MonitoringManager(private val context: Context) {
                             lastSendTime = System.currentTimeMillis()
                         }
                     }
-                    Logger.info("MonitoringManager", "Live audio streaming to AWS ✅")
+                    Logger.info("MonitoringManager", "Live audio streaming to AWS")
 
-                    Logger.info("MonitoringManager", "On-device speech recognition running ✅")
+                    Logger.info("MonitoringManager", "On-device speech recognition running")
                     _transcription.value = "🎙️ Listening for call audio..."
                 } else {
                     // Keep the call active so on-device checks continue and the microphone is
                     // released when the call ends. The client keeps retrying by itself.
                     if (!_isActiveCall.value) return@launch
-                    Logger.warn("MonitoringManager", "Backend unavailable — continuing with on-device checks")
+                    Logger.warn("MonitoringManager", "Backend unavailable, continuing with on-device checks")
                     _detectionMode.value = DetectionMode.REAL_METADATA_ONLY
                     val errDetail = webSocketClient.lastConnectionError.value ?: "timeout"
                     if (callTranscript.isEmpty()) {
@@ -590,7 +590,7 @@ class MonitoringManager(private val context: Context) {
     
     /**
      * Stop monitoring completely (UI button pressed).
-     * Resets everything — armed state, active call, backend connections.
+     * Resets everything, armed state, active call, backend connections.
      */
     fun stopMonitoring() {
         if (!_isMonitoring.value) {
@@ -602,7 +602,7 @@ class MonitoringManager(private val context: Context) {
         simulationJob?.cancel()
         simulationJob = null
         
-        // Cancel pending emissions (Task 10.1)
+        // Cancel pending emissions
         emissionJob?.cancel()
         emissionJob = null
         pendingStateUpdate = null
@@ -611,7 +611,7 @@ class MonitoringManager(private val context: Context) {
         
         if (_isActiveCall.value) saveCall()
         
-        // Stop fallback manager health checks (Task 4.4)
+        // Stop fallback manager health checks
         fallbackManager.stopHealthChecks()
         
         // Stop audio capture
@@ -664,9 +664,9 @@ class MonitoringManager(private val context: Context) {
     fun stopCallMonitoring() {
         if (!_isActiveCall.value) return
         
-        Logger.info("MonitoringManager", "Call ended — returning to armed mode")
+        Logger.info("MonitoringManager", "Call ended, returning to armed mode")
 
-        // Stop foreground service — no longer need to keep audio alive
+        // Stop foreground service, no longer need to keep audio alive
         try {
             CallMonitorForegroundService.stop(context)
         } catch (e: Exception) {
@@ -693,7 +693,7 @@ class MonitoringManager(private val context: Context) {
         noAudioHintShown = false
         
         // Reset detection state but keep monitoring (armed) active
-        // No WebSocket is open in armed mode — show DISCONNECTED accurately
+        // No WebSocket is open in armed mode, show DISCONNECTED accurately
         _transcription.value = "🛡️ Protection active. Monitoring incoming calls..."
         _threatLevel.value = ThreatLevel.SAFE
         _threatConfidence.value = 0f
@@ -708,7 +708,7 @@ class MonitoringManager(private val context: Context) {
         currentCallPhoneNumber = ""
         currentCallSessionId = ""
         
-        Logger.info("MonitoringManager", "Returned to armed mode — listening for next call")
+        Logger.info("MonitoringManager", "Returned to armed mode, listening for next call")
     }
     
     /**
@@ -750,7 +750,7 @@ class MonitoringManager(private val context: Context) {
                 
                 _transcription.value = accumulatedText
                 
-                // Perform detection with accumulated text (Task 2.3)
+                // Perform detection with accumulated text
                 performDetection(metadata, accumulatedText)
                 
                 Logger.info("MonitoringManager", "Segment ${index + 1}: ${_threatLevel.value}")
@@ -759,7 +759,7 @@ class MonitoringManager(private val context: Context) {
     }
     
     /**
-     * Perform multi-layer detection and update all state flows (Task 2.3, 9.1, 10.4)
+     * Perform multi-layer detection and update all state flows
      * 
      * Coordinates all three detection layers and emits updated state to UI components.
      * Handles both real and demo modes, with graceful degradation to metadata-only mode.
@@ -770,7 +770,7 @@ class MonitoringManager(private val context: Context) {
      * - Monitoring continues even if individual layers fail
      * - All errors logged with context for debugging
      * 
-     * Performance monitoring (Task 10.4):
+     * Performance monitoring:
      * - Tracks latency for each detection stage
      * - Logs metrics and alerts if exceeds 500ms target
      * - Exposes metrics via StateFlow for dashboard display
@@ -782,7 +782,7 @@ class MonitoringManager(private val context: Context) {
         metadata: CallMetadata,
         transcriptionText: String
     ) {
-        // Start performance tracking (Task 10.4)
+        // Start performance tracking
         detectionStartTime = System.currentTimeMillis()
         val uiUpdateStartTime: Long
         
@@ -818,7 +818,7 @@ class MonitoringManager(private val context: Context) {
                 0L
             }
             
-            // Layer 3: Risk fusion with historical data (Task 6.6)
+            // Layer 3: Risk fusion with historical data
             val fusionStartTime = System.currentTimeMillis()
             val historicalRisk = try {
                 getHistoricalRisk(metadata.phoneNumber)
@@ -883,7 +883,7 @@ class MonitoringManager(private val context: Context) {
             
             uiUpdateTime = System.currentTimeMillis() - uiUpdateStartTime
             
-            // Calculate and emit performance metrics (Task 10.4)
+            // Calculate and emit performance metrics
             val totalLatency = System.currentTimeMillis() - detectionStartTime
             val metrics = PerformanceMetrics(
                 totalLatency = totalLatency,
@@ -899,7 +899,7 @@ class MonitoringManager(private val context: Context) {
             
             // Alert if latency exceeds target
             if (metrics.exceedsTarget()) {
-                Logger.warn("MonitoringManager", "⚠️ Detection latency exceeded 500ms target: ${totalLatency}ms")
+                Logger.warn("MonitoringManager", "Detection latency exceeded 500ms target: ${totalLatency}ms")
             }
             
             // The call may have ended while this was running.
@@ -908,7 +908,7 @@ class MonitoringManager(private val context: Context) {
             phoneRating = ActionPolicy.ratePhoneAnalysis(manipulationRisk, fusedRisk)
             actOnRatings()
             
-            // Update demo controller risk level (Task 3.4)
+            // Update demo controller risk level
             if (_detectionMode.value == DetectionMode.DEMO) {
                 try {
                     demoController.updateRiskLevel(fusedRisk.riskLevel)
@@ -928,7 +928,7 @@ class MonitoringManager(private val context: Context) {
     }
     
     /**
-     * Safely emit detection state with validation and rate limiting (Task 9.4, 10.1)
+     * Safely emit detection state with validation and rate limiting
      * 
      * Validates state before emission to prevent invalid data from reaching UI.
      * Implements rate limiting (max 10 updates/second) and batching to reduce
@@ -1027,7 +1027,7 @@ class MonitoringManager(private val context: Context) {
     }
     
     /**
-     * Safely emit risk breakdown with validation and rate limiting (Task 9.4, 10.1)
+     * Safely emit risk breakdown with validation and rate limiting
      * 
      * Validates breakdown before emission to ensure data integrity.
      * Implements rate limiting and batching with detection state updates.
@@ -1179,7 +1179,7 @@ class MonitoringManager(private val context: Context) {
         scope.coroutineContext[Job]?.cancel()
     }
     
-    // ========== Fallback Management (Task 4.4) ==========
+    // ========== Fallback Management ==========
     
     /**
      * Check AWS backend availability.
@@ -1213,7 +1213,7 @@ class MonitoringManager(private val context: Context) {
         fallbackManager.switchToFullDetection()
     }
     
-    // ========== Demo Scenario Management (Task 3.4) ==========
+    // ========== Demo Scenario Management ==========
     
     /**
      * Get all available demo scenarios.
@@ -1314,7 +1314,7 @@ class MonitoringManager(private val context: Context) {
     }
     
     /**
-     * Create risk breakdown from detection results (Task 2.2)
+     * Create risk breakdown from detection results
      * 
      * Extracts triggers from metadata and manipulation results, calculates contributions,
      * and generates a comprehensive RiskBreakdown for UI visualization.
@@ -1398,7 +1398,7 @@ class MonitoringManager(private val context: Context) {
         }
     }
     
-    // ========== Database Persistence (Task 6) ==========
+    // ========== Database Persistence ==========
     
     /**
      * Save one history record for the call that just ended, with the strongest rating it got.
@@ -1419,7 +1419,7 @@ class MonitoringManager(private val context: Context) {
     }
     
     /**
-     * Suspend version of persistCallRecord — safe to call from coroutines
+     * Suspend version of persistCallRecord, safe to call from coroutines
      */
     private suspend fun persistCallRecordSuspend(
         metadata: CallMetadata,
@@ -1541,7 +1541,7 @@ class MonitoringManager(private val context: Context) {
     }
     
     /**
-     * Retrieve historical risk data for a phone number (Task 6.4)
+     * Retrieve historical risk data for a phone number
      * 
      * Used by risk fusion engine to incorporate historical data into detection.
      * Returns null if no historical data exists for this number.
@@ -1569,10 +1569,10 @@ class MonitoringManager(private val context: Context) {
         }
     }
     
-    // ========== Call History Retrieval (Task 6.5) ==========
+    // ========== Call History Retrieval ==========
     
     /**
-     * Get call history with pagination (Task 6.5)
+     * Get call history with pagination
      * 
      * Retrieves call records ordered by most recent first. Supports pagination
      * for efficient loading of large datasets.
@@ -1603,7 +1603,7 @@ class MonitoringManager(private val context: Context) {
     }
     
     /**
-     * Get detailed call information by ID (Task 6.5)
+     * Get detailed call information by ID
      * 
      * Retrieves complete call record with risk assessment and all triggers.
      * Used for displaying detailed risk breakdown in UI.
@@ -1629,7 +1629,7 @@ class MonitoringManager(private val context: Context) {
     }
     
     /**
-     * Get call history filtered by risk level (Task 6.5)
+     * Get call history filtered by risk level
      * 
      * @param riskLevel Risk level to filter by (HIGH, MEDIUM, LOW)
      * @return List of calls matching the risk level
@@ -1655,7 +1655,7 @@ class MonitoringManager(private val context: Context) {
     }
     
     /**
-     * Get call history within date range (Task 6.5)
+     * Get call history within date range
      * 
      * @param startTime Start timestamp (milliseconds)
      * @param endTime End timestamp (milliseconds)
@@ -1682,7 +1682,7 @@ class MonitoringManager(private val context: Context) {
     }
     
     /**
-     * Delete all call history data (Requirements 15.5).
+     * Delete all call history data.
      * 
      * This method permanently deletes:
      * - All call records
@@ -1725,7 +1725,7 @@ class MonitoringManager(private val context: Context) {
     }
     
     /**
-     * Delete a specific call record (Requirements 15.5).
+     * Delete a specific call record.
      * 
      * Deletes a single call record and all associated data:
      * - Risk assessment (cascade delete via foreign key)
@@ -1752,7 +1752,7 @@ class MonitoringManager(private val context: Context) {
     }
     
     /**
-     * Verify no orphaned data exists after deletion (Requirements 13.3).
+     * Verify no orphaned data exists after deletion.
      * 
      * This method checks database integrity after deletion operations
      * to ensure cascade deletes worked correctly.

@@ -1,11 +1,10 @@
 /**
  * Property-Based Tests: Audio Buffer Management
- * Feature: real-time-audio-transcription
  * 
  * Properties:
- * - Property 5: Audio Format Validation and Conversion
- * - Property 6: Audio Buffer Management
- * - Property 7: Buffer Capacity Invariant
+ * - Audio Format Validation and Conversion
+ * - Audio Buffer Management
+ * - Buffer Capacity Invariant
  */
 
 import * as fc from 'fast-check';
@@ -13,14 +12,13 @@ import { AudioChunk, AudioFormat, AudioBuffer } from '../../src/types';
 
 describe('Audio Buffer Management Properties', () => {
   /**
-   * Property 5: Audio Format Validation and Conversion
-   * **Validates: Requirements 2.1, 2.2, 2.4, 2.5**
+   * Audio Format Validation and Conversion
    * 
    * For any incoming audio chunk, the system should validate that it meets the
    * required format (16kHz, 16-bit, mono PCM), and if not, either convert it to
    * the correct format or reject it with a descriptive error.
    */
-  describe('Property 5: Audio Format Validation and Conversion', () => {
+  describe('Audio Format Validation and Conversion', () => {
     test('valid audio format should pass validation', () => {
       fc.assert(
         fc.property(
@@ -137,14 +135,13 @@ describe('Audio Buffer Management Properties', () => {
   });
 
   /**
-   * Property 6: Audio Buffer Management
-   * **Validates: Requirements 3.1, 3.2, 3.5**
+   * Audio Buffer Management
    * 
    * For any sequence of audio chunks, the system should buffer them until reaching
    * 100ms of audio, then send the buffered data to Amazon Transcribe while
    * maintaining temporal ordering.
    */
-  describe('Property 6: Audio Buffer Management', () => {
+  describe('Audio Buffer Management', () => {
     test('audio chunks should maintain temporal ordering', () => {
       fc.assert(
         fc.property(
@@ -237,13 +234,12 @@ describe('Audio Buffer Management Properties', () => {
   });
 
   /**
-   * Property 7: Buffer Capacity Invariant
-   * **Validates: Requirements 3.3, 3.4**
+   * Buffer Capacity Invariant
    * 
    * For any audio buffer state, the buffer should never contain more than 10 chunks,
    * and when full, adding a new chunk should remove the oldest chunk.
    */
-  describe('Property 7: Buffer Capacity Invariant', () => {
+  describe('Buffer Capacity Invariant', () => {
     test('buffer size should never exceed maximum capacity', () => {
       fc.assert(
         fc.property(

@@ -9,10 +9,8 @@ const secretsMock = mockClient(SecretsManagerClient);
 
 /**
  * Property-Based Tests: API Key Authentication Enforcement
- * Feature: competition-mvp-backend
  * 
- * Property 35: API Key Authentication Enforcement
- * **Validates: Requirements 12.1**
+ * API Key Authentication Enforcement
  * 
  * For any WebSocket connection attempt, if the request does not include a valid API key
  * in the query parameters, the WebSocket_Gateway should reject the connection with a 
@@ -27,7 +25,7 @@ const secretsMock = mockClient(SecretsManagerClient);
  * Note: These tests work with the handler's 5-minute API key cache. The cache improves
  * performance in production by reducing Secrets Manager calls.
  */
-describe('Property 35: API Key Authentication Enforcement', () => {
+describe('API Key Authentication Enforcement', () => {
   const VALID_API_KEY = 'valid-test-api-key-12345678901234567890';
   const TABLE_NAME = 'test-connections-table';
 

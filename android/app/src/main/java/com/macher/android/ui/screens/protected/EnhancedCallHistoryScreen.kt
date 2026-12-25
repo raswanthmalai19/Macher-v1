@@ -41,8 +41,6 @@ import kotlinx.coroutines.launch
  * - Tap to view detailed risk breakdown modal
  * - Filter by risk level
  * - Search functionality
- * 
- * Requirements: 8.1, 8.2, 8.3, 8.5
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
@@ -250,8 +248,6 @@ fun EnhancedCallHistoryScreen(
  * - Blocked status badge
  * 
  * Tappable to show detailed risk breakdown modal.
- * 
- * Requirements: 8.2
  */
 @Composable
 fun EnhancedCallHistoryCard(

@@ -1,11 +1,8 @@
 /**
- * Feature: competition-mvp-backend, Property 11: Risk Score and Threat Level Validity
  * 
  * For any fraud analysis result, the Risk_Score should be between 0 and 100 (inclusive),
  * and the Threat_Level should be SAFE (0-33), CAUTION (34-66), or DANGER (67-100)
  * matching the Risk_Score.
- * 
- * Validates: Requirements 4.4, 4.5
  */
 
 import * as fc from 'fast-check';
@@ -18,7 +15,7 @@ jest.mock('aws-xray-sdk-core', () => ({
   captureAWSv3Client: jest.fn((client) => client),
 }));
 
-describe('Property 11: Risk Score and Threat Level Validity', () => {
+describe('Risk Score and Threat Level Validity', () => {
   let bedrockClientMock: any;
 
   beforeAll(() => {

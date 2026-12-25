@@ -121,20 +121,17 @@ def multi_segment_conversation_strategy(draw):
     return call_id, segments, analyses
 
 
-# Property 1: Conversation Context Persistence
-# **Validates: Requirements 1.5, 3.4, 7.1**
+# Conversation Context Persistence
 
 @pytest.mark.property
 @given(multi_segment_conversation_strategy())
-def test_property_1_conversation_context_persistence(conversation_data):
+def test_conversation_context_persistence(conversation_data):
     """
-    Property 1: Conversation Context Persistence
+    Conversation Context Persistence
     
     For any call session with multiple transcript segments, the system should maintain
     conversation history across all segments, allowing the agent to reference previous
     segments when analyzing new ones.
-    
-    **Validates: Requirements 1.5, 3.4, 7.1**
     """
     call_id, segments, analyses = conversation_data
     
@@ -204,14 +201,12 @@ def test_property_1_conversation_context_persistence(conversation_data):
     call_id=st.text(min_size=1, max_size=50, alphabet=st.characters(blacklist_characters='\x00')),
     segments=st.lists(conversation_segment_strategy(), min_size=2, max_size=10)
 )
-def test_property_1_context_accumulation(call_id, segments):
+def test_context_accumulation(call_id, segments):
     """
-    Property 1: Conversation Context Persistence (Accumulation variant)
+    Conversation Context Persistence (Accumulation variant)
     
     For any sequence of segments added to a conversation, the context should
     accumulate all segments up to the maximum limit, maintaining chronological order.
-    
-    **Validates: Requirements 1.5, 3.4, 7.1**
     """
     # Mock DynamoDB table
     with patch('boto3.resource') as mock_resource:
@@ -271,15 +266,13 @@ def test_property_1_context_accumulation(call_id, segments):
 
 @pytest.mark.property
 @given(multi_segment_conversation_strategy())
-def test_property_1_context_summary_includes_history(conversation_data):
+def test_context_summary_includes_history(conversation_data):
     """
-    Property 1: Conversation Context Persistence (Summary variant)
+    Conversation Context Persistence (Summary variant)
     
     For any conversation with multiple segments, the context summary should
     include information about previous segments, enabling the agent to reference
     conversation history.
-    
-    **Validates: Requirements 1.5, 3.4, 7.1**
     """
     call_id, segments, analyses = conversation_data
     
@@ -341,15 +334,13 @@ def test_property_1_context_summary_includes_history(conversation_data):
     call_id=st.text(min_size=1, max_size=50, alphabet=st.characters(blacklist_characters='\x00')),
     num_segments=st.integers(min_value=2, max_value=15)
 )
-def test_property_1_max_segments_limit(call_id, num_segments):
+def test_max_segments_limit(call_id, num_segments):
     """
-    Property 1: Conversation Context Persistence (Max segments limit)
+    Conversation Context Persistence (Max segments limit)
     
     For any conversation with more than MAX_SEGMENTS segments, the context should
     maintain only the most recent MAX_SEGMENTS segments, ensuring bounded memory usage
     while preserving recent conversation history.
-    
-    **Validates: Requirements 1.5, 3.4, 7.1**
     """
     # Mock DynamoDB table
     with patch('boto3.resource') as mock_resource:
@@ -423,15 +414,13 @@ def test_property_1_max_segments_limit(call_id, num_segments):
     call_id=st.text(min_size=1, max_size=50, alphabet=st.characters(blacklist_characters='\x00')),
     segment=conversation_segment_strategy()
 )
-def test_property_1_empty_context_initialization(call_id, segment):
+def test_empty_context_initialization(call_id, segment):
     """
-    Property 1: Conversation Context Persistence (Empty context initialization)
+    Conversation Context Persistence (Empty context initialization)
     
     For any new call session, retrieving context before any segments are added
     should return an empty context with the correct call_id, and adding the first
     segment should create a new context with that segment.
-    
-    **Validates: Requirements 1.5, 3.4, 7.1**
     """
     # Mock DynamoDB table
     with patch('boto3.resource') as mock_resource:
@@ -491,8 +480,7 @@ def test_property_1_empty_context_initialization(call_id, segment):
             "Context should contain the added segment"
 
 
-# Property 2: Context Reset on New Session
-# **Validates: Requirements 7.5**
+# Context Reset on New Session
 
 @pytest.mark.property
 @given(
@@ -501,15 +489,13 @@ def test_property_1_empty_context_initialization(call_id, segment):
     num_segments_1=st.integers(min_value=1, max_value=5),
     num_segments_2=st.integers(min_value=1, max_value=5)
 )
-def test_property_2_context_reset_on_new_session(call_id_1, call_id_2, num_segments_1, num_segments_2):
+def test_context_reset_on_new_session(call_id_1, call_id_2, num_segments_1, num_segments_2):
     """
-    Property 2: Context Reset on New Session
+    Context Reset on New Session
     
     For any new call session, the system should start with empty conversation context,
     ensuring no data leaks between different calls. Each call_id should have completely
     isolated context with no cross-contamination from other calls.
-    
-    **Validates: Requirements 7.5**
     """
     # Ensure we have two different call IDs
     assume(call_id_1 != call_id_2)
@@ -645,15 +631,13 @@ def test_property_2_context_reset_on_new_session(call_id_1, call_id_2, num_segme
     num_segments_before=st.integers(min_value=1, max_value=5),
     num_segments_after=st.integers(min_value=1, max_value=5)
 )
-def test_property_2_context_reset_after_clear(call_id, num_segments_before, num_segments_after):
+def test_context_reset_after_clear(call_id, num_segments_before, num_segments_after):
     """
-    Property 2: Context Reset on New Session (Clear variant)
+    Context Reset on New Session (Clear variant)
     
     For any call session that is explicitly cleared, retrieving context afterwards
     should return empty context, and adding new segments should start fresh without
     any data from the previous session.
-    
-    **Validates: Requirements 7.5**
     """
     # Mock DynamoDB table
     with patch('boto3.resource') as mock_resource:
@@ -778,14 +762,12 @@ def test_property_2_context_reset_after_clear(call_id, num_segments_before, num_
     num_calls=st.integers(min_value=2, max_value=5),
     segments_per_call=st.integers(min_value=1, max_value=3)
 )
-def test_property_2_multiple_concurrent_sessions_isolation(num_calls, segments_per_call):
+def test_multiple_concurrent_sessions_isolation(num_calls, segments_per_call):
     """
-    Property 2: Context Reset on New Session (Multiple concurrent sessions)
+    Context Reset on New Session (Multiple concurrent sessions)
     
     For any number of concurrent call sessions, each session should maintain
     completely isolated context with no cross-contamination between sessions.
-    
-    **Validates: Requirements 7.5**
     """
     # Mock DynamoDB table
     with patch('boto3.resource') as mock_resource:

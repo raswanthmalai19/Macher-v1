@@ -1,10 +1,9 @@
 /**
  * Unit test for Amazon Transcribe Configuration
  * 
- * Task 6.10: Write unit test for Transcribe configuration
+ * Write unit test for Transcribe configuration
  * 
  * Example 1: Transcribe Configuration
- * Validates: Requirements 3.2, 3.3
  * 
  * This is an example-based unit test (not property-based) that verifies:
  * - Transcribe is configured with language detection (English, Spanish, Mandarin)
@@ -18,7 +17,7 @@
 import { TranscribeStreamingService } from '../../lambda/audio-processor/transcribe-client';
 
 describe('Transcribe Configuration', () => {
-  describe('Example 1: Transcribe Configuration (Requirements 3.2, 3.3)', () => {
+  describe('Example 1: Transcribe Configuration', () => {
     it('should configure Transcribe for US English', () => {
       // Create Transcribe service with default configuration
       const transcribeService = new TranscribeStreamingService();

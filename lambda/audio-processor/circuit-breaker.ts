@@ -1,7 +1,7 @@
 /**
  * Circuit Breaker Pattern Implementation
  * 
- * Requirements 8.6: Implement circuit breaker pattern for Bedrock API calls
+ * Implement circuit breaker pattern for Bedrock API calls
  * after 5 consecutive failures
  * 
  * States:
@@ -128,7 +128,7 @@ export class CircuitBreaker {
 
 /**
  * Global circuit breaker instance for Bedrock API calls
- * Requirements 8.6: Open after 5 consecutive failures, half-open after 30s
+ * Open after 5 consecutive failures, half-open after 30s
  */
 export const bedrockCircuitBreaker = new CircuitBreaker({
   failureThreshold: 5,

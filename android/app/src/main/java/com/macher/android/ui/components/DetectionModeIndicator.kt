@@ -24,7 +24,7 @@ import com.macher.android.ui.theme.*
  * with appropriate icon, color, and explanatory text. Helps users understand
  * their current level of protection.
  * 
- * Accessibility (Task 12.1): Content descriptions for screen readers
+ * Accessibility: Content descriptions for screen readers
  * 
  * @param mode Current detection mode
  * @param isActiveCall Whether a phone call is actively being monitored (vs just armed/listening)

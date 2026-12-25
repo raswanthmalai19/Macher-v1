@@ -1,9 +1,6 @@
 /**
  * Property-Based Test: Transcript Segment Structure
- * Feature: real-time-audio-transcription
- * Property 13: Transcript Segment Structure
- * 
- * **Validates: Requirements 6.2, 6.4**
+ * Transcript Segment Structure
  * 
  * For any transcript segment in the output, it should include all required fields:
  * timestamp (start and end), text content, confidence score, language code,
@@ -13,7 +10,7 @@
 import * as fc from 'fast-check';
 import { TranscriptSegment } from '../../src/types';
 
-describe('Property 13: Transcript Segment Structure', () => {
+describe('Transcript Segment Structure', () => {
   test('all transcript segments must have required fields with valid values', () => {
     fc.assert(
       fc.property(

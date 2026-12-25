@@ -1,11 +1,8 @@
 /**
- * Feature: competition-mvp-backend, Property 37: Message Format Validation
  * 
  * For any message received via WebSocket, if it does not match the expected format
  * (missing required fields, invalid types, malformed JSON), the Audio_Processor
  * should reject it with a descriptive error message.
- * 
- * Validates: Requirements 12.6
  */
 
 import * as fc from 'fast-check';
@@ -21,7 +18,7 @@ jest.mock('aws-xray-sdk-core', () => ({
   captureAWSv3Client: jest.fn((client) => client),
 }));
 
-describe('Property 37: Message Format Validation', () => {
+describe('Message Format Validation', () => {
   let handler: any;
 
   beforeAll(async () => {

@@ -87,7 +87,7 @@ class SyncManager(context: Context) {
             }
         }
         if (lastError != null) {
-            // Log and swallow — caller should not crash from sync failures
+            // Log and swallow, caller should not crash from sync failures
             android.util.Log.e("SyncManager", "pushUnsyncedLinks failed after 3 retries", lastError)
         }
     }

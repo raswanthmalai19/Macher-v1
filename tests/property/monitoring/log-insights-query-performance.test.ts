@@ -1,9 +1,7 @@
 /**
  * Property-based tests for LogInsightsQueryManager query performance
  * 
- * Feature: monitoring-and-observability
- * Property 33: Log Insights Query Performance
- * Validates: Requirements 6.6
+ * Log Insights Query Performance
  */
 
 import * as fc from 'fast-check';
@@ -28,7 +26,7 @@ jest.mock('@aws-sdk/client-cloudwatch-logs', () => {
   return mocked;
 });
 
-describe('Property 33: Log Insights Query Performance', () => {
+describe('Log Insights Query Performance', () => {
   let mockSend: jest.Mock;
 
   beforeEach(() => {
@@ -42,7 +40,7 @@ describe('Property 33: Log Insights Query Performance', () => {
   });
 
   /**
-   * Property 33: Log Insights Query Performance
+   * Log Insights Query Performance
    * 
    * For any CloudWatch Logs Insights query over a 24-hour time range,
    * the query should complete within 30 seconds.

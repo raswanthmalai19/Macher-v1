@@ -4,14 +4,11 @@ import { BedrockAgentRuntimeClient, InvokeAgentCommand } from '@aws-sdk/client-b
 import { mockClient } from 'aws-sdk-client-mock';
 
 /**
- * Feature: competition-mvp-backend, Property 13: Token Usage Tracking
  * 
  * For any Bedrock API call, the system should record input tokens and output tokens
  * for cost monitoring and log warnings when approaching credit limits.
- * 
- * Validates: Requirements 4.8, 9.7
  */
-describe('Property 13: Token Usage Tracking', () => {
+describe('Token Usage Tracking', () => {
   const bedrockMock = mockClient(BedrockAgentRuntimeClient);
   let consoleLogSpy: jest.SpyInstance;
 

@@ -3,8 +3,6 @@
  * 
  * These tests verify universal properties of the Free Tier validation system
  * using randomized test data to ensure correctness across all inputs.
- * 
- * Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6
  */
 
 import * as fc from 'fast-check';
@@ -18,15 +16,12 @@ describe('Free Tier Validation Property Tests', () => {
   });
 
   /**
-   * Feature: deployment-cicd-pipeline, Property 47: Comprehensive Free Tier validation
    * 
    * For any infrastructure synthesis, the pipeline should validate Lambda memory configurations,
    * Lambda timeout configurations, Lambda function count, DynamoDB billing mode, and reject any
    * resources explicitly configured outside Free Tier limits, generating a compliance report.
-   * 
-   * Validates: Requirements 11.1, 11.2, 11.3, 11.4, 11.5, 11.6
    */
-  describe('Property 47: Comprehensive Free Tier validation', () => {
+  describe('Comprehensive Free Tier validation', () => {
     test('Lambda configs exceeding memory limit should fail validation', () => {
       fc.assert(
         fc.property(

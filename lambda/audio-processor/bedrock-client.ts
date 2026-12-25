@@ -72,7 +72,7 @@ function log(entry: Omit<LogEntry, 'timestamp' | 'component'>): void {
 }
 
 // Initialize Bedrock Agent Runtime client with X-Ray tracing
-// Requirements 4.1, 11.4: Initialize BedrockAgentRuntimeClient with us-east-1 region
+// Initialize BedrockAgentRuntimeClient with us-east-1 region
 const bedrockClient = captureAWSv3Client(
   new BedrockAgentRuntimeClient({
     region: process.env.AWS_REGION || 'us-east-1',
@@ -88,7 +88,7 @@ function sleep(ms: number): Promise<void> {
 
 /**
  * Retry wrapper with exponential backoff
- * Requirements 8.2, 8.4: Retry up to 2 times with exponential backoff (1s, 2s)
+ * Retry up to 2 times with exponential backoff (1s, 2s)
  */
 async function retryWithBackoff<T>(
   fn: () => Promise<T>,
@@ -131,7 +131,7 @@ async function retryWithBackoff<T>(
 
 /**
  * Create default CAUTION response for fallback
- * Requirements 8.2: Return default CAUTION response on Bedrock failure
+ * Return default CAUTION response on Bedrock failure
  */
 function createDefaultCautionResponse(sessionId: string): FraudAnalysisResult {
   log({
@@ -162,12 +162,12 @@ function createDefaultCautionResponse(sessionId: string): FraudAnalysisResult {
 /**
  * Invoke Bedrock Agent for fraud analysis
  * 
- * Requirements 4.1, 11.4: Send transcription to Bedrock Agent for fraud analysis
- * Requirements 4.2: Guardrails redact PII before analysis (configured in Bedrock Agent)
- * Requirements 4.8: Track token usage for cost monitoring
- * Requirements 8.2: Return default CAUTION response on failure
- * Requirements 8.4: Retry with exponential backoff
- * Requirements 8.6: Circuit breaker pattern
+ * - Send transcription to Bedrock Agent for fraud analysis
+ * - Guardrails redact PII before analysis (configured in Bedrock Agent)
+ * - Track token usage for cost monitoring
+ * - Return default CAUTION response on failure
+ * - Retry with exponential backoff
+ * - Circuit breaker pattern
  * 
  * @param transcription - Accumulated transcription text (will be PII-redacted by Guardrails)
  * @param sessionId - Call session ID for tracking
@@ -178,7 +178,7 @@ export async function invokeBedrockAgent(
   transcription: string,
   sessionId: string
 ): Promise<FraudAnalysisResult> {
-  // Requirements 8.6: Check circuit breaker before attempting call
+  // Check circuit breaker before attempting call
   if (!bedrockCircuitBreaker.canExecute()) {
     log({
       level: 'ERROR',
@@ -209,10 +209,10 @@ export async function invokeBedrockAgent(
   });
 
   try {
-    // Requirements 8.2, 8.4: Wrap Bedrock call with retry logic
+    // Wrap Bedrock call with retry logic
     const result = await retryWithBackoff(
       async () => {
-        // Requirements 4.1, 11.4: Create InvokeAgentCommand with agentId, agentAliasId, sessionId, inputText
+        // Create InvokeAgentCommand with agentId, agentAliasId, sessionId, inputText
         // Enable trace to capture Guardrails and Knowledge Base activity
         const command = new InvokeAgentCommand({
           agentId: BEDROCK_AGENT_ID,
@@ -225,7 +225,7 @@ export async function invokeBedrockAgent(
         // Send command to Bedrock Agent
         const response = await bedrockClient.send(command);
 
-    // Requirements 4.1: Handle the streaming response from Bedrock Agent (async iterable)
+    // Handle the streaming response from Bedrock Agent (async iterable)
     // The response contains an async iterable of events
     let completionText = '';
     const inputTokens = 0;
@@ -241,8 +241,8 @@ export async function invokeBedrockAgent(
           completionText += chunkText;
         }
 
-        // Requirements 4.2: Capture Guardrails trace for PII redaction verification
-        // Requirements 11.4: Capture Knowledge Base trace for RAG verification
+        // Capture Guardrails trace for PII redaction verification
+        // Capture Knowledge Base trace for RAG verification
         if (event.trace?.trace) {
           const trace = event.trace.trace;
           
@@ -307,7 +307,7 @@ export async function invokeBedrockAgent(
           }
         }
 
-        // Requirements 4.8: Capture token usage for cost monitoring
+        // Capture token usage for cost monitoring
         // Note: Token usage is typically in the final event or metadata
         // The exact structure depends on the Bedrock Agent response format
       }
@@ -333,7 +333,7 @@ export async function invokeBedrockAgent(
       throw new Error(`Failed to parse Bedrock Agent response: ${(parseError as Error).message}`);
     }
 
-    // Requirements 4.4, 4.5, 4.7, 4.8: Validate and construct fraud analysis result
+    // Validate and construct fraud analysis result
     // Validate riskScore is 0-100
     let riskScore = analysisResult.riskScore ?? 50; // Default to CAUTION range
     if (typeof riskScore !== 'number' || riskScore < 0 || riskScore > 100) {
@@ -347,7 +347,7 @@ export async function invokeBedrockAgent(
     }
 
     // Determine expected threat level based on risk score
-    // Requirements 4.5: SAFE (0-33), CAUTION (34-66), DANGER (67-100)
+    // SAFE (0-33), CAUTION (34-66), DANGER (67-100)
     let expectedThreatLevel: 'SAFE' | 'CAUTION' | 'DANGER';
     if (riskScore <= 33) {
       expectedThreatLevel = 'SAFE';
@@ -380,7 +380,7 @@ export async function invokeBedrockAgent(
       threatLevel = expectedThreatLevel;
     }
 
-    // Requirements 4.7: Validate fraudIndicators array structure
+    // Validate fraudIndicators array structure
     let fraudIndicators = analysisResult.fraudIndicators || [];
     if (!Array.isArray(fraudIndicators)) {
       log({
@@ -423,7 +423,7 @@ export async function invokeBedrockAgent(
         ? analysisResult.knowledgeBaseReferences 
         : [],
       tokenUsage: {
-        // Requirements 4.8: Extract token usage from response metadata
+        // Extract token usage from response metadata
         // Note: Actual token usage should be extracted from Bedrock Agent response metadata
         // For now, we estimate based on text length (rough approximation: 1 token ≈ 4 characters)
         inputTokens: inputTokens || Math.ceil(transcription.length / 4),
@@ -447,7 +447,7 @@ export async function invokeBedrockAgent(
       fraudIndicatorCount: result.fraudIndicators.length,
     });
 
-    // Requirements 4.8, 9.7: Track token usage and check cost thresholds
+    // Track token usage and check cost thresholds
     trackTokenUsage(result.tokenUsage.inputTokens, result.tokenUsage.outputTokens, sessionId);
 
     return result;
@@ -457,7 +457,7 @@ export async function invokeBedrockAgent(
       sessionId
     );
 
-    // Requirements 8.6: Record successful execution in circuit breaker
+    // Record successful execution in circuit breaker
     bedrockCircuitBreaker.recordSuccess();
 
     return result;
@@ -465,7 +465,7 @@ export async function invokeBedrockAgent(
   } catch (error) {
     const duration = Date.now() - startTime;
     
-    // Requirements 8.6: Record failure in circuit breaker
+    // Record failure in circuit breaker
     bedrockCircuitBreaker.recordFailure();
     
     log({
@@ -482,7 +482,7 @@ export async function invokeBedrockAgent(
       },
     });
 
-    // Requirements 8.2: Return default CAUTION response on failure
+    // Return default CAUTION response on failure
     return createDefaultCautionResponse(sessionId);
   }
 }

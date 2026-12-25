@@ -1,11 +1,8 @@
 /**
- * Feature: competition-mvp-backend, Property 3: Audio Format Validation
  * 
  * For any audio chunk, if it has PCM format with 16kHz sample rate, 16-bit depth,
  * and mono channel, it should be accepted; otherwise, it should be rejected with
  * an error message.
- * 
- * Validates: Requirements 2.2, 2.5
  */
 
 import * as fc from 'fast-check';
@@ -21,7 +18,7 @@ jest.mock('aws-xray-sdk-core', () => ({
   captureAWSv3Client: jest.fn((client) => client),
 }));
 
-describe('Property 3: Audio Format Validation', () => {
+describe('Audio Format Validation', () => {
   let validateAudioFormat: any;
 
   beforeAll(async () => {

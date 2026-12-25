@@ -57,12 +57,9 @@ temp/
 .DS_Store
 Thumbs.db
 
-# Unnecessary documentation
-QUICK_REFERENCE.md
-READY_TO_TEST.md
-REAL_MODE_TESTING_GUIDE.md
-TESTING_CHECKLIST.md
-TESTING_INDEX.md
-VERIFICATION_COMPLETE.md
-QA_REPORT.md
-SETUP_SUMMARY.md
+# Python
+__pycache__/
+*.pyc
+.hypothesis/
+.pytest_cache/
+.coverage

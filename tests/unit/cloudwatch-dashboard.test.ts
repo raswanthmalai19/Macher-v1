@@ -6,14 +6,12 @@ import { devConfig } from '../../lib/config/dev';
 /**
  * Unit tests for CloudWatch Dashboard Configuration
  * 
- * Task 6.2: Write unit tests for dashboard configuration
+ * Write unit tests for dashboard configuration
  * 
  * Tests verify:
  * - Dashboard JSON is valid
  * - All required widgets are present
  * - Widget types are appropriate for metrics
- * 
- * Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6
  */
 describe('CloudWatch Dashboard Configuration', () => {
   let template: Template;
@@ -72,7 +70,7 @@ describe('CloudWatch Dashboard Configuration', () => {
     });
   });
 
-  describe('Required Widgets Presence - Lambda Metrics (Requirement 2.1)', () => {
+  describe('Required Widgets Presence - Lambda Metrics', () => {
     test('Dashboard contains Lambda invocation metrics', () => {
       // Verify Lambda invocation widgets exist
       const dashboards = template.findResources('AWS::CloudWatch::Dashboard');
@@ -101,7 +99,7 @@ describe('CloudWatch Dashboard Configuration', () => {
     });
   });
 
-  describe('Required Widgets Presence - API Gateway Metrics (Requirement 2.2)', () => {
+  describe('Required Widgets Presence - API Gateway Metrics', () => {
     test('Dashboard contains API Gateway request metrics', () => {
       const dashboards = template.findResources('AWS::CloudWatch::Dashboard');
       const dashboardString = JSON.stringify(dashboards);
@@ -126,7 +124,7 @@ describe('CloudWatch Dashboard Configuration', () => {
     });
   });
 
-  describe('Required Widgets Presence - DynamoDB Metrics (Requirement 2.3)', () => {
+  describe('Required Widgets Presence - DynamoDB Metrics', () => {
     test('Dashboard contains DynamoDB capacity metrics', () => {
       const dashboards = template.findResources('AWS::CloudWatch::Dashboard');
       const dashboardString = JSON.stringify(dashboards);
@@ -137,7 +135,7 @@ describe('CloudWatch Dashboard Configuration', () => {
     });
   });
 
-  describe('Required Widgets Presence - SNS and SQS Metrics (Requirements 2.4, 2.5)', () => {
+  describe('Required Widgets Presence - SNS and SQS Metrics', () => {
     test('Dashboard contains SNS metrics', () => {
       const dashboards = template.findResources('AWS::CloudWatch::Dashboard');
       const dashboardString = JSON.stringify(dashboards);
@@ -155,7 +153,7 @@ describe('CloudWatch Dashboard Configuration', () => {
     });
   });
 
-  describe('Required Widgets Presence - Business KPI Metrics (Requirement 2.6)', () => {
+  describe('Required Widgets Presence - Business KPI Metrics', () => {
     test('Dashboard contains custom business metrics', () => {
       const dashboards = template.findResources('AWS::CloudWatch::Dashboard');
       const dashboardString = JSON.stringify(dashboards);

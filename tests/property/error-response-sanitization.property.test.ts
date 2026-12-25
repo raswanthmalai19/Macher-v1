@@ -2,7 +2,6 @@ import * as fc from 'fast-check';
 import { formatErrorMessage } from '../../lambda/audio-processor/index';
 
 /**
- * Feature: competition-mvp-backend, Property 26: Error Response Sanitization
  * 
  * For any unhandled exception in Lambda functions, the error response returned to the mobile
  * client should be a generic message without exposing internal details (stack traces,
@@ -15,10 +14,8 @@ import { formatErrorMessage } from '../../lambda/audio-processor/index';
  * 4. Internal service names are replaced with user-friendly terms
  * 5. Messages are truncated to 200 characters
  * 6. All error codes produce valid, sanitized messages
- * 
- * Validates: Requirements 8.5
  */
-describe('Property 26: Error Response Sanitization', () => {
+describe('Error Response Sanitization', () => {
   // Generator for AWS ARNs with sensitive information
   const awsArnGen = fc.oneof(
     // Lambda ARNs

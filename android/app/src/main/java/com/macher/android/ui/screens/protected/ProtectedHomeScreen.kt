@@ -82,7 +82,7 @@ fun ProtectedHomeScreen(
                 )
                 NavigationBarItem(
                     icon = {
-                        // Badge count comes from real DB — no hardcoded number
+                        // Badge count comes from real DB, no hardcoded number
                         Icon(Icons.Default.History, contentDescription = "History")
                     },
                     label = { Text("History", fontSize = 12.sp) },

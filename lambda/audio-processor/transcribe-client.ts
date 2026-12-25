@@ -1,7 +1,7 @@
 /**
  * Amazon Transcribe Streaming Client Module
  * 
- * Requirements 3.1, 3.2, 3.3: Real-time speech transcription with streaming mode,
+ * Real-time speech transcription with streaming mode,
  * automatic language detection, and partial results stabilization
  */
 
@@ -59,7 +59,7 @@ export class TranscribeStreamingService {
   /**
    * Create a new Transcribe streaming service
    * 
-   * Requirements 3.1, 3.2, 3.3: Initialize TranscribeStreamingClient with
+   * Initialize TranscribeStreamingClient with
    * us-east-1 region and configure for streaming mode with language detection
    * 
    * @param config - Transcribe configuration
@@ -86,7 +86,7 @@ export class TranscribeStreamingService {
   /**
    * Create audio stream generator for sending PCM chunks
    * 
-   * Requirements 3.1: Create audio stream for sending PCM chunks to Transcribe
+   * Create audio stream for sending PCM chunks to Transcribe
    * 
    * @param audioChunks - Array of audio chunks to stream
    * @returns Async generator for audio stream
@@ -106,7 +106,7 @@ export class TranscribeStreamingService {
   /**
    * Process Transcribe response stream for receiving text segments
    * 
-   * Requirements 3.1, 3.3: Handle Transcribe response stream for receiving
+   * Handle Transcribe response stream for receiving
    * text segments with partial results stabilization
    * 
    * @param responseStream - Transcribe response stream
@@ -157,7 +157,7 @@ export class TranscribeStreamingService {
   /**
    * Start streaming transcription session
    * 
-   * Requirements 3.1, 3.2, 3.3: Configure StartStreamTranscriptionCommand with
+   * Configure StartStreamTranscriptionCommand with
    * MediaSampleRateHertz: 16000, MediaEncoding: pcm, LanguageCode: auto-detect,
    * EnablePartialResultsStabilization: true, PartialResultsStability: high
    * 
@@ -174,7 +174,6 @@ export class TranscribeStreamingService {
       const audioStream = this.createAudioStream(audioChunks);
 
       // Configure StartStreamTranscriptionCommand
-      // Requirements 3.1, 3.2, 3.3
       const commandInput: StartStreamTranscriptionCommandInput = {
         // Audio configuration
         MediaSampleRateHertz: this.config.mediaSampleRateHertz,
@@ -246,7 +245,7 @@ export class TranscribeStreamingService {
 /**
  * Create a default Transcribe streaming service instance
  * 
- * Requirements 3.1, 3.2, 3.3: Initialize with default configuration
+ * Initialize with default configuration
  * (us-east-1, 16kHz, PCM, auto-detect, high stability)
  * 
  * @returns Transcribe streaming service instance

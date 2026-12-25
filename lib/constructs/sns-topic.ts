@@ -18,8 +18,6 @@ export interface SnsTopicConstructProps {
  * - Display name for clear identification in notifications
  * - IAM policy allowing Audio Processor Lambda to publish
  * - Subscriptions (email, SMS) configured post-deployment via console/CLI
- * 
- * Requirements: 9.1, 9.2, 9.4
  */
 export class SnsTopicConstruct extends Construct {
   public readonly familyLoopTopic: sns.Topic;
@@ -29,7 +27,7 @@ export class SnsTopicConstruct extends Construct {
 
     const { config } = props;
 
-    // Create SNS topic for Family Loop notifications (Task 10.1)
+    // Create SNS topic for Family Loop notifications
     this.familyLoopTopic = new sns.Topic(this, 'FamilyLoopTopic', {
       topicName: `MACHER-FamilyLoop-${config.tags.Environment}`,
       displayName: 'MACHER Fraud Alerts',

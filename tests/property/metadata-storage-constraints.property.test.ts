@@ -1,18 +1,15 @@
 /**
- * Feature: competition-mvp-backend, Property 17: Metadata Storage Constraints
  * 
  * For any call session metadata stored in Metadata_Store, it should contain Call_Session ID,
  * timestamp, Risk_Score, Threat_Level, and fraud indicators, with transcription snippets
  * ≤200 characters and all PII redacted, and should NOT contain raw audio or complete transcriptions.
- * 
- * Validates: Requirements 6.1, 6.2, 6.3, 6.6
  */
 
 import * as fc from 'fast-check';
 import { buildCallMetadata, CallMetadata, CallSessionState } from '../../lambda/audio-processor';
 import { FraudAnalysisResult } from '../../lambda/audio-processor/bedrock-client';
 
-describe('Property 17: Metadata Storage Constraints', () => {
+describe('Metadata Storage Constraints', () => {
   /**
    * Generator for CallSessionState with various transcription buffer sizes
    */
@@ -112,7 +109,7 @@ describe('Property 17: Metadata Storage Constraints', () => {
           // Build metadata record
           const metadata = buildCallMetadata(session, analysisResult);
 
-          // Requirement 6.1: Verify all required fields are present
+          // Verify all required fields are present
           expect(metadata).toHaveProperty('callSessionId');
           expect(metadata).toHaveProperty('timestamp');
           expect(metadata).toHaveProperty('riskScore');
@@ -146,7 +143,7 @@ describe('Property 17: Metadata Storage Constraints', () => {
           // Build metadata record
           const metadata = buildCallMetadata(session, analysisResult);
 
-          // Requirement 6.3: Verify snippet length constraint
+          // Verify snippet length constraint
           expect(metadata.redactedSnippet.length).toBeLessThanOrEqual(200);
         }
       ),
@@ -174,7 +171,7 @@ describe('Property 17: Metadata Storage Constraints', () => {
           // Build metadata record
           const metadata = buildCallMetadata(session, analysisResult);
 
-          // Requirement 6.3: Verify no PII patterns in snippet
+          // Verify no PII patterns in snippet
           const snippet = metadata.redactedSnippet;
 
           // Check for phone number patterns (same regex as redactPII)
@@ -206,7 +203,7 @@ describe('Property 17: Metadata Storage Constraints', () => {
           // Build metadata record
           const metadata = buildCallMetadata(session, analysisResult);
 
-          // Requirement 6.2: Verify no audio-related fields
+          // Verify no audio-related fields
           expect(metadata).not.toHaveProperty('audioData');
           expect(metadata).not.toHaveProperty('audioChunks');
           expect(metadata).not.toHaveProperty('rawAudio');
@@ -259,7 +256,7 @@ describe('Property 17: Metadata Storage Constraints', () => {
           // Build metadata record
           const metadata = buildCallMetadata(session, analysisResult);
 
-          // Requirement 6.2: Verify no complete transcription
+          // Verify no complete transcription
           const fullTranscription = session.transcriptionBuffer.join(' ');
           
           // If full transcription is longer than 200 chars, metadata should NOT contain it
@@ -294,7 +291,7 @@ describe('Property 17: Metadata Storage Constraints', () => {
           // Capture current time after building metadata
           const afterTime = Math.floor(Date.now() / 1000);
 
-          // Requirement 6.6: Verify TTL is set to 24 hours (86400 seconds)
+          // Verify TTL is set to 24 hours (86400 seconds)
           const expectedMinTTL = beforeTime + (24 * 60 * 60);
           const expectedMaxTTL = afterTime + (24 * 60 * 60);
 
@@ -321,7 +318,7 @@ describe('Property 17: Metadata Storage Constraints', () => {
           // Build metadata record
           const metadata = buildCallMetadata(session, analysisResult);
 
-          // Requirement 6.1: Verify fraud indicators format
+          // Verify fraud indicators format
           expect(Array.isArray(metadata.fraudIndicators)).toBe(true);
           
           // All elements should be strings (indicator types only, not full objects)
@@ -351,7 +348,7 @@ describe('Property 17: Metadata Storage Constraints', () => {
           // Build metadata record
           const metadata = buildCallMetadata(session, analysisResult);
 
-          // Requirement 6.1: Verify risk score and threat level are stored correctly
+          // Verify risk score and threat level are stored correctly
           expect(metadata.riskScore).toBe(analysisResult.riskScore);
           expect(metadata.threatLevel).toBe(analysisResult.threatLevel);
 
@@ -374,7 +371,7 @@ describe('Property 17: Metadata Storage Constraints', () => {
           // Build metadata record
           const metadata = buildCallMetadata(session, analysisResult);
 
-          // Requirement 6.1: Verify analysis count is stored correctly
+          // Verify analysis count is stored correctly
           expect(metadata.analysisCount).toBe(session.analysisCount);
           expect(metadata.analysisCount).toBeGreaterThan(0);
         }

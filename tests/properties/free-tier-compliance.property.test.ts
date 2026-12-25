@@ -7,8 +7,7 @@ import { EnvironmentConfig } from '../../lib/config/types';
 /**
  * Property-Based Tests for Free Tier Configuration Compliance
  * 
- * Property 8: Free Tier Configuration Compliance
- * **Validates: Requirements 7.6**
+ * Free Tier Configuration Compliance
  * 
  * For any AWS resource created by the Infrastructure_Stack, that resource SHALL use 
  * Free Tier eligible configurations: DynamoDB on-demand billing, Lambda ARM64 architecture, 
@@ -17,7 +16,7 @@ import { EnvironmentConfig } from '../../lib/config/types';
  * 
  * This test focuses on DynamoDB table configuration compliance with Free Tier requirements.
  */
-describe('Property 8: Free Tier Configuration Compliance - DynamoDB', () => {
+describe('Free Tier Configuration Compliance - DynamoDB', () => {
   /**
    * Generator for valid environment configurations
    * Tests across different environments to ensure Free Tier compliance is universal

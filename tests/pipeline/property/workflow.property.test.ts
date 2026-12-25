@@ -1,17 +1,14 @@
 /**
  * Property-Based Tests for CI/CD Workflows
- * 
- * Requirements: 1.2, 1.4, 2.3, 2.4
  */
 
 import * as fc from 'fast-check';
 
 describe('CI/CD Workflow Property Tests', () => {
   /**
-   * Property 2: Branch-based stage filtering
-   * Validates: Requirements 1.2
+   * Branch-based stage filtering
    */
-  describe('Property 2: Branch-based stage filtering', () => {
+  describe('Branch-based stage filtering', () => {
     test('CI should run on all branches', () => {
       fc.assert(
         fc.property(
@@ -45,10 +42,9 @@ describe('CI/CD Workflow Property Tests', () => {
   });
 
   /**
-   * Property 4: Stage execution ordering
-   * Validates: Requirements 1.4
+   * Stage execution ordering
    */
-  describe('Property 4: Stage execution ordering', () => {
+  describe('Stage execution ordering', () => {
     test('stages should execute in correct order', () => {
       fc.assert(
         fc.property(
@@ -71,10 +67,9 @@ describe('CI/CD Workflow Property Tests', () => {
   });
 
   /**
-   * Property 8: Deployment dependency chain
-   * Validates: Requirements 2.3
+   * Deployment dependency chain
    */
-  describe('Property 8: Deployment dependency chain', () => {
+  describe('Deployment dependency chain', () => {
     test('staging deployment should require dev success', () => {
       fc.assert(
         fc.property(
@@ -110,10 +105,9 @@ describe('CI/CD Workflow Property Tests', () => {
   });
 
   /**
-   * Property 9: Production approval gate
-   * Validates: Requirements 2.4
+   * Production approval gate
    */
-  describe('Property 9: Production approval gate', () => {
+  describe('Production approval gate', () => {
     test('production deployment should require manual approval', () => {
       fc.assert(
         fc.property(

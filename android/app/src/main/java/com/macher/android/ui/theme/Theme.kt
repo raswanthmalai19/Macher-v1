@@ -8,10 +8,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-// ─────────────────────────────────────────────────────────────
 // Composition Local to expose dark/light context to any composable
 // Usage: val isDark = LocalIsDarkTheme.current
-// ─────────────────────────────────────────────────────────────
 val LocalIsDarkTheme = staticCompositionLocalOf { true }
 
 // MACHER Dark Color Scheme
@@ -35,7 +33,7 @@ private val MacherDarkScheme = darkColorScheme(
     onSurfaceVariant = TextSecondary
 )
 
-// MACHER Light Color Scheme — proper light backgrounds
+// MACHER Light Color Scheme: proper light backgrounds
 private val MacherLightScheme = lightColorScheme(
     primary = MacherCyanLight,
     onPrimary = Color.White,
@@ -81,10 +79,8 @@ fun MacherTheme(
     }
 }
 
-// ─────────────────────────────────────────────────────────────
-// Semantic color helpers — use these instead of hardcoded colors
+// Semantic color helpers: use these instead of hardcoded colors
 // They automatically resolve for dark OR light theme
-// ─────────────────────────────────────────────────────────────
 
 /** Background color for screens */
 val isDarkThemeColors: Boolean

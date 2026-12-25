@@ -3,8 +3,6 @@
  * 
  * This module handles Android APK building, signing, verification,
  * and artifact upload operations.
- * 
- * Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6
  */
 
 import { logger } from '../logger';
@@ -69,8 +67,6 @@ export class AndroidBuilder {
   /**
    * Sets up the Android build environment.
    * 
-   * Requirements: 5.1
-   * 
    * @returns Promise resolving when setup is complete
    */
   async setupEnvironment(): Promise<void> {
@@ -109,8 +105,6 @@ export class AndroidBuilder {
 
   /**
    * Loads a keystore from base64-encoded data.
-   * 
-   * Requirements: 5.2, 5.3
    * 
    * @param keystoreBase64 - Base64-encoded keystore file
    * @param password - Keystore password
@@ -158,8 +152,6 @@ export class AndroidBuilder {
 
   /**
    * Builds a debug APK.
-   * 
-   * Requirements: 5.1, 5.4
    * 
    * @param gradleArgs - Additional Gradle arguments
    * @returns Promise resolving to APK artifact
@@ -215,8 +207,6 @@ export class AndroidBuilder {
 
   /**
    * Builds a release APK.
-   * 
-   * Requirements: 5.1, 5.4
    * 
    * @param gradleArgs - Additional Gradle arguments
    * @param keystore - Keystore for signing
@@ -280,8 +270,6 @@ export class AndroidBuilder {
   /**
    * Signs an APK with a keystore.
    * 
-   * Requirements: 5.2, 5.3
-   * 
    * @param apk - APK artifact to sign
    * @param keystore - Keystore for signing
    * @returns Promise resolving to signed APK
@@ -326,8 +314,6 @@ export class AndroidBuilder {
   /**
    * Verifies an APK signature.
    * 
-   * Requirements: 5.6
-   * 
    * @param apk - Signed APK to verify
    * @returns Promise resolving to true if signature is valid
    */
@@ -364,8 +350,6 @@ export class AndroidBuilder {
 
   /**
    * Uploads an APK artifact to storage.
-   * 
-   * Requirements: 5.5
    * 
    * @param apk - Signed APK to upload
    * @param destination - Destination path or URL

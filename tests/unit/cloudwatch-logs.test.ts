@@ -13,8 +13,6 @@ import { devConfig } from '../../lib/config/dev';
  * Note: The logRetention property in Lambda functions creates log groups
  * via a custom resource at deployment time, not in the CloudFormation template.
  * Therefore, we verify the Lambda functions exist and are properly configured.
- * 
- * Requirements: 6.2, 6.7
  */
 describe('CloudWatch Logs Configuration', () => {
   let template: Template;

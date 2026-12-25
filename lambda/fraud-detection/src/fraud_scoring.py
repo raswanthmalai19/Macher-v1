@@ -4,8 +4,6 @@ Fraud Scoring Helper Functions
 This module provides helper functions for fraud detection scoring, including
 threat level calculation, urgency detection, financial demand detection, and
 unusual payment method identification.
-
-Requirements: 5.1, 5.2, 5.3, 5.4, 8.1, 9.1, 9.5
 """
 
 import re
@@ -104,8 +102,6 @@ def calculate_threat_level(fraud_score: int) -> ThreatLevel:
         
     Raises:
         ValueError: If fraud_score is not between 0 and 100
-        
-    Requirements: 5.1, 5.2, 5.3, 5.4
     """
     if not isinstance(fraud_score, int):
         raise ValueError(f"fraud_score must be an integer, got {type(fraud_score)}")
@@ -135,8 +131,6 @@ def detect_urgency_indicators(text: str) -> Tuple[bool, List[str]]:
         Tuple of (urgency_detected: bool, matched_phrases: List[str])
         - urgency_detected: True if any urgency indicators found
         - matched_phrases: List of specific phrases that matched urgency patterns
-        
-    Requirements: 8.1, 8.3, 8.4
     """
     if not text:
         return False, []
@@ -170,8 +164,6 @@ def detect_financial_demands(text: str) -> Tuple[bool, List[str]]:
         Tuple of (financial_demand_detected: bool, matched_phrases: List[str])
         - financial_demand_detected: True if any financial demands found
         - matched_phrases: List of specific phrases that matched financial patterns
-        
-    Requirements: 9.1, 9.2, 9.3, 9.4
     """
     if not text:
         return False, []
@@ -210,8 +202,6 @@ def detect_unusual_payment_methods(text: str) -> Tuple[bool, Optional[str], List
         - unusual_detected: True if any unusual payment methods found
         - payment_type: Type of unusual payment detected (e.g., "gift card", "cryptocurrency")
         - matched_phrases: List of specific phrases that matched payment patterns
-        
-    Requirements: 9.5
     """
     if not text:
         return False, None, []
@@ -251,8 +241,6 @@ def detect_escalation(segments: List['ConversationSegment']) -> Tuple[bool, floa
         Tuple of (escalation_detected: bool, escalation_rate: float)
         - escalation_detected: True if fraud scores are increasing across segments
         - escalation_rate: Rate of increase (0.0-1.0), where 1.0 means maximum escalation
-        
-    Requirements: 4.6, 7.3
     """
     if not segments or len(segments) < 2:
         return False, 0.0
@@ -298,8 +286,6 @@ def detect_inconsistencies(segments: List['ConversationSegment']) -> Tuple[bool,
         Tuple of (inconsistencies_detected: bool, inconsistency_descriptions: List[str])
         - inconsistencies_detected: True if contradictions found
         - inconsistency_descriptions: List of detected inconsistencies
-        
-    Requirements: 7.4
     """
     if not segments or len(segments) < 2:
         return False, []
@@ -402,8 +388,6 @@ def calculate_cumulative_fraud_score(segments: List['ConversationSegment']) -> i
         
     Returns:
         Cumulative fraud score (0-100)
-        
-    Requirements: 4.6, 7.3
     """
     if not segments:
         return 0

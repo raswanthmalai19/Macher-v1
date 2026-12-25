@@ -70,7 +70,7 @@ if [ -z "$MODEL_ACCESS" ]; then
   echo "https://console.aws.amazon.com/bedrock/home?region=${REGION}#/modelaccess"
   exit 1
 fi
-echo -e "${GREEN}✓ Bedrock model access confirmed${NC}"
+echo -e "${GREEN}Bedrock model access confirmed${NC}"
 echo ""
 
 # Create Bedrock Guardrails for PII redaction
@@ -111,7 +111,7 @@ else
   GUARDRAIL_ID=$(echo "$GUARDRAIL_RESPONSE" | jq -r '.guardrailId')
   GUARDRAIL_VERSION=$(echo "$GUARDRAIL_RESPONSE" | jq -r '.version')
   
-  echo -e "${GREEN}✓ Guardrail created: $GUARDRAIL_ID (version $GUARDRAIL_VERSION)${NC}"
+  echo -e "${GREEN}Guardrail created: $GUARDRAIL_ID (version $GUARDRAIL_VERSION)${NC}"
 fi
 echo ""
 
@@ -179,7 +179,7 @@ else
   fi
 
   KB_ID=$(echo "$KB_RESPONSE" | jq -r '.knowledgeBase.knowledgeBaseId')
-  echo -e "${GREEN}✓ Knowledge Base created: $KB_ID${NC}"
+  echo -e "${GREEN}Knowledge Base created: $KB_ID${NC}"
 
   # Add S3 data source to Knowledge Base
   echo -e "${YELLOW}Adding S3 data source to Knowledge Base...${NC}"
@@ -198,7 +198,7 @@ else
     --output json)
 
   DATA_SOURCE_ID=$(echo "$DATA_SOURCE_RESPONSE" | jq -r '.dataSource.dataSourceId')
-  echo -e "${GREEN}✓ Data source added: $DATA_SOURCE_ID${NC}"
+  echo -e "${GREEN}Data source added: $DATA_SOURCE_ID${NC}"
 
   # Start ingestion job
   echo -e "${YELLOW}Starting ingestion job...${NC}"
@@ -208,7 +208,7 @@ else
     --region "$REGION" \
     --output json > /dev/null
 
-  echo -e "${GREEN}✓ Ingestion job started${NC}"
+  echo -e "${GREEN}Ingestion job started${NC}"
 fi
 echo ""
 
@@ -239,7 +239,7 @@ else
     --output json)
 
   AGENT_ID=$(echo "$AGENT_RESPONSE" | jq -r '.agent.agentId')
-  echo -e "${GREEN}✓ Agent created: $AGENT_ID${NC}"
+  echo -e "${GREEN}Agent created: $AGENT_ID${NC}"
 
   # Associate Knowledge Base with Agent
   echo -e "${YELLOW}Associating Knowledge Base with Agent...${NC}"
@@ -252,7 +252,7 @@ else
     --region "$REGION" \
     --output json > /dev/null
 
-  echo -e "${GREEN}✓ Knowledge Base associated with Agent${NC}"
+  echo -e "${GREEN}Knowledge Base associated with Agent${NC}"
 
   # Prepare Agent (creates DRAFT version)
   echo -e "${YELLOW}Preparing Agent...${NC}"
@@ -261,7 +261,7 @@ else
     --region "$REGION" \
     --output json > /dev/null
 
-  echo -e "${GREEN}✓ Agent prepared${NC}"
+  echo -e "${GREEN}Agent prepared${NC}"
 
   # Create Agent alias
   echo -e "${YELLOW}Creating Agent alias...${NC}"
@@ -273,7 +273,7 @@ else
     --output json)
 
   AGENT_ALIAS_ID=$(echo "$ALIAS_RESPONSE" | jq -r '.agentAlias.agentAliasId')
-  echo -e "${GREEN}✓ Agent alias created: $AGENT_ALIAS_ID${NC}"
+  echo -e "${GREEN}Agent alias created: $AGENT_ALIAS_ID${NC}"
 fi
 echo ""
 

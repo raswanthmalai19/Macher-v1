@@ -42,7 +42,7 @@ fun ProtectedUsersScreen(
     val guardianRepo = remember { GuardianRepository(db.guardianProtectedLinkDao(), db.userDao()) }
     val userPrefs = remember { UserPreferences(context) }
 
-    // Use the stored userId for the guardian — falls back to a stable default
+    // Use the stored userId for the guardian, falls back to a stable default
     val rawGuardianId by userPrefs.userId.collectAsState(initial = null)
     val guardianId = rawGuardianId ?: "default_guardian"
     val guardianDisplayName by userPrefs.userNameForRole(UserRole.GUARDIAN).collectAsState(initial = "")

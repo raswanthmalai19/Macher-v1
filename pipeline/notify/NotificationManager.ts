@@ -4,8 +4,6 @@
  * Sends notifications via Slack and email for deployment events including
  * successes, failures, warnings, and approval requests. Formats messages
  * with deployment metrics and context.
- * 
- * Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6
  */
 
 import { NotificationPayload, MetricsReport, CostReport } from '../types';
@@ -53,8 +51,6 @@ export class NotificationManager {
    * @param webhook - Slack webhook URL
    * @param payload - Notification payload
    * @returns Promise that resolves when notification is sent
-   * 
-   * Requirements: 9.4
    */
   async sendSlackNotification(webhook: string, payload: NotificationPayload): Promise<void> {
     try {
@@ -91,8 +87,6 @@ export class NotificationManager {
    * @param config - Email configuration
    * @param payload - Notification payload
    * @returns Promise that resolves when email is sent
-   * 
-   * Requirements: 9.5
    */
   async sendEmailNotification(config: EmailConfig, payload: NotificationPayload): Promise<void> {
     try {
@@ -129,8 +123,6 @@ export class NotificationManager {
    * 
    * @param payload - Notification payload
    * @returns Formatted message string
-   * 
-   * Requirements: 9.1, 9.2, 9.3, 9.6
    */
   formatNotificationMessage(payload: NotificationPayload): string {
     const emoji = this.getEmojiForType(payload.type);
@@ -164,8 +156,6 @@ export class NotificationManager {
    * @param payload - Base notification payload
    * @param metrics - Metrics report to include
    * @returns Enhanced notification payload with metrics
-   * 
-   * Requirements: 9.6, 10.6
    */
   includeDeploymentMetrics(
     payload: NotificationPayload,

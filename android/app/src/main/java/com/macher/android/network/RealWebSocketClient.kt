@@ -78,7 +78,7 @@ class RealWebSocketClient {
     /**
      * Create secure connection specs requiring TLS 1.2+.
      * 
-     * Requirements: 15.4 (Secure WebSocket with TLS 1.2+)
+     * Secure WebSocket with TLS 1.2+
      * 
      * This ensures:
      * - Only TLS 1.2 and TLS 1.3 are allowed
@@ -86,7 +86,7 @@ class RealWebSocketClient {
      * - Weak protocols (SSL, TLS 1.0, TLS 1.1) are rejected
      */
     private fun createSecureConnectionSpecs(): List<okhttp3.ConnectionSpec> {
-        // Use MODERN_TLS without a fixed cipher list — let the device and AWS negotiate.
+        // Use MODERN_TLS without a fixed cipher list, let the device and AWS negotiate.
         // A hard-coded cipher list can cause SSLHandshakeException on some Android devices
         // if the AWS API Gateway endpoint selects a cipher not in our list.
         return listOf(okhttp3.ConnectionSpec.MODERN_TLS, okhttp3.ConnectionSpec.COMPATIBLE_TLS)
@@ -95,7 +95,7 @@ class RealWebSocketClient {
     /**
      * Create certificate pinner for AWS API Gateway endpoints.
      * 
-     * Requirements: 15.4 (Certificate pinning for AWS endpoints)
+     * Certificate pinning for AWS endpoints
      * 
      * Certificate pinning prevents man-in-the-middle attacks by validating
      * that the server certificate matches expected AWS certificates.
@@ -130,7 +130,7 @@ class RealWebSocketClient {
             return
         }
         
-        // Validate WSS protocol (Requirements 15.4)
+        // Validate WSS protocol
         if (!Config.WEBSOCKET_URL.startsWith("wss://")) {
             Logger.error("WebSocketClient", "Invalid WebSocket URL: must use WSS (secure WebSocket)")
             _connectionState.value = ConnectionState.ERROR
@@ -141,7 +141,7 @@ class RealWebSocketClient {
         _connectionState.value = ConnectionState.CONNECTING
 
         // Lambda connect handler reads API key from URL query string (?apiKey=...),
-        // NOT from HTTP headers — so we append it to the WSS URL.
+        // NOT from HTTP headers, so we append it to the WSS URL.
         val urlWithKey = buildString {
             append(Config.WEBSOCKET_URL)
             if (Config.WEBSOCKET_API_KEY.isNotEmpty()) {
@@ -204,7 +204,7 @@ class RealWebSocketClient {
                 _connectionState.value = ConnectionState.ERROR
                 val responseCode = response?.code
                 if (isPermanent) {
-                    Logger.error("WebSocketClient", "DNS error — check WEBSOCKET_URL in Config.kt")
+                    Logger.error("WebSocketClient", "DNS error, check WEBSOCKET_URL in Config.kt")
                 } else {
                     Logger.warn("WebSocketClient", "Connection failed (code=$responseCode), will retry")
                     attemptReconnect()
@@ -395,7 +395,7 @@ class RealWebSocketClient {
     private fun attemptReconnect() {
         if (reconnectAttempts >= Config.WebSocket.MAX_RECONNECT_ATTEMPTS) {
             Logger.error("WebSocketClient", "Max reconnect attempts reached")
-            _isReconnecting.value = false  // All retries exhausted — now truly offline
+            _isReconnecting.value = false  // All retries exhausted, now truly offline
             return
         }
         
@@ -417,7 +417,7 @@ class RealWebSocketClient {
     /**
      * Test WebSocket connection availability via a lightweight HTTP HEAD request.
      *
-     * Returns true if the AWS backend responds (even with a 4xx — that means the
+     * Returns true if the AWS backend responds (even with a 4xx, that means the
      * server is up). Returns false only on a network-level failure (no connectivity,
      * DNS failure, TLS error, timeout).
      *

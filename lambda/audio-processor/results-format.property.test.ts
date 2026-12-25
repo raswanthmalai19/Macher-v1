@@ -1,9 +1,6 @@
 /**
  * Property-Based Test: Results Format Completeness
- * Feature: competition-mvp-backend
- * Property 14: Results Format Completeness
- * 
- * **Validates: Requirements 5.2**
+ * Results Format Completeness
  * 
  * For any fraud analysis result, the formatted message should contain all required fields
  * in the correct format: type, callSessionId, timestamp, riskScore, threatLevel,
@@ -15,7 +12,7 @@ import * as fc from 'fast-check';
 import { formatFraudAlertMessage, FraudAlertMessage } from './index';
 import { FraudAnalysisResult } from './bedrock-client';
 
-describe('Property 14: Results Format Completeness', () => {
+describe('Results Format Completeness', () => {
   test('any fraud analysis result should produce a complete, valid formatted message', () => {
     fc.assert(
       fc.property(
@@ -49,7 +46,7 @@ describe('Property 14: Results Format Completeness', () => {
           // Format the fraud alert message
           const message = formatFraudAlertMessage(analysisResult, callSessionId);
 
-          // Property 1: All required fields must be present
+          // All required fields must be present
           expect(message).toHaveProperty('type');
           expect(message).toHaveProperty('callSessionId');
           expect(message).toHaveProperty('timestamp');
@@ -58,7 +55,7 @@ describe('Property 14: Results Format Completeness', () => {
           expect(message).toHaveProperty('fraudIndicators');
           expect(message).toHaveProperty('reasoning');
 
-          // Property 2: Field types must be correct
+          // Field types must be correct
           expect(typeof message.type).toBe('string');
           expect(typeof message.callSessionId).toBe('string');
           expect(typeof message.timestamp).toBe('number');
@@ -67,23 +64,23 @@ describe('Property 14: Results Format Completeness', () => {
           expect(Array.isArray(message.fraudIndicators)).toBe(true);
           expect(typeof message.reasoning).toBe('string');
 
-          // Property 3: Type field must be 'fraud_analysis'
+          // Type field must be 'fraud_analysis'
           expect(message.type).toBe('fraud_analysis');
 
-          // Property 4: callSessionId must match input
+          // CallSessionId must match input
           expect(message.callSessionId).toBe(callSessionId);
 
-          // Property 5: riskScore must be 0-100
+          // RiskScore must be 0-100
           expect(message.riskScore).toBeGreaterThanOrEqual(0);
           expect(message.riskScore).toBeLessThanOrEqual(100);
 
-          // Property 6: threatLevel must be SAFE, CAUTION, or DANGER
+          // ThreatLevel must be SAFE, CAUTION, or DANGER
           expect(['SAFE', 'CAUTION', 'DANGER']).toContain(message.threatLevel);
 
-          // Property 7: fraudIndicators must be an array
+          // FraudIndicators must be an array
           expect(Array.isArray(message.fraudIndicators)).toBe(true);
 
-          // Property 8: Each fraud indicator must have type and description
+          // Each fraud indicator must have type and description
           message.fraudIndicators.forEach(indicator => {
             expect(indicator).toHaveProperty('type');
             expect(indicator).toHaveProperty('description');
@@ -93,11 +90,11 @@ describe('Property 14: Results Format Completeness', () => {
             expect(indicator.description.length).toBeGreaterThan(0);
           });
 
-          // Property 9: reasoning must be ≤200 characters
+          // Reasoning must be ≤200 characters
           expect(message.reasoning.length).toBeLessThanOrEqual(200);
           expect(message.reasoning.length).toBeGreaterThan(0);
 
-          // Property 10: timestamp must be a valid Unix timestamp
+          // Timestamp must be a valid Unix timestamp
           expect(message.timestamp).toBeGreaterThan(0);
           expect(Number.isInteger(message.timestamp)).toBe(true);
         }

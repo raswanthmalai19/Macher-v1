@@ -3,8 +3,6 @@
  * 
  * This module manages deployment rollbacks, including snapshot creation,
  * history management, and restoration of previous versions.
- * 
- * Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6
  */
 
 import { DeploymentResult } from '../types';
@@ -60,8 +58,6 @@ export class RollbackManager {
 
   /**
    * Saves a deployment snapshot for rollback purposes.
-   * 
-   * Requirements: 6.4
    * 
    * @param deployment - Deployment result to snapshot
    * @returns Promise resolving when snapshot is saved
@@ -132,8 +128,6 @@ export class RollbackManager {
   /**
    * Retrieves deployment history for an environment.
    * 
-   * Requirements: 6.4, 6.5
-   * 
    * @param environment - Environment name
    * @param limit - Maximum number of entries to return
    * @returns Promise resolving to deployment history
@@ -177,8 +171,6 @@ export class RollbackManager {
 
   /**
    * Rolls back to a specific version.
-   * 
-   * Requirements: 6.1, 6.2, 6.3, 6.5
    * 
    * @param environment - Environment name
    * @param version - Version to rollback to
@@ -239,8 +231,6 @@ export class RollbackManager {
   /**
    * Rolls back Lambda functions to specific versions.
    * 
-   * Requirements: 6.3
-   * 
    * @param versions - Map of function names to version ARNs
    * @returns Promise resolving when rollback is complete
    */
@@ -277,8 +267,6 @@ export class RollbackManager {
 
   /**
    * Rolls back a CloudFormation stack to a previous template.
-   * 
-   * Requirements: 6.2
    * 
    * @param stackName - Stack name
    * @param templateHash - Template hash to rollback to
@@ -317,8 +305,6 @@ export class RollbackManager {
 
   /**
    * Validates that a rollback was successful.
-   * 
-   * Requirements: 6.6
    * 
    * @param environment - Environment name
    * @returns Promise resolving to true if rollback is valid

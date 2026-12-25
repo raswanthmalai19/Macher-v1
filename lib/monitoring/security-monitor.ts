@@ -72,9 +72,9 @@ export class SecurityMonitor {
 
   /**
    * Log a failed authentication attempt
-   * Requirement 10.1: Log failed authentication attempts with userId, timestamp, reason, source IP
-   * Requirement 10.2: Track failed auth attempts per userId
-   * Requirement 10.3: Detect brute force attacks (>5 failed attempts in 5 minutes)
+   * - Log failed authentication attempts with userId, timestamp, reason, source IP
+   * - Track failed auth attempts per userId
+   * - Detect brute force attacks (>5 failed attempts in 5 minutes)
    */
   public async logFailedAuth(
     userId: string,
@@ -110,7 +110,7 @@ export class SecurityMonitor {
 
   /**
    * Log an invalid token request
-   * Requirement 10.4: Track invalid token requests
+   * Track invalid token requests
    */
   public async logInvalidToken(
     userId: string | undefined,
@@ -139,7 +139,7 @@ export class SecurityMonitor {
 
   /**
    * Track a request for rate limiting detection
-   * Requirement 10.5: Detect rate limiting violations (>100 requests/minute per userId)
+   * Detect rate limiting violations (>100 requests/minute per userId)
    */
   public async trackRequest(userId: string): Promise<void> {
     const now = new Date();
@@ -181,7 +181,7 @@ export class SecurityMonitor {
 
   /**
    * Log sensitive data access
-   * Requirement 10.6: Log sensitive data access with userId, timestamp, operation, item key
+   * Log sensitive data access with userId, timestamp, operation, item key
    */
   public async logSensitiveDataAccess(
     userId: string,

@@ -32,7 +32,7 @@ class MacherCallScreeningService : CallScreeningService() {
                     startCallMonitoring(callDetails)
                 }
 
-                // Always allow the call to proceed — we only monitor
+                // Always allow the call to proceed, we only monitor
                 val response = CallResponse.Builder()
                     .setDisallowCall(false)
                     .setRejectCall(false)
@@ -71,14 +71,14 @@ class MacherCallScreeningService : CallScreeningService() {
             val trustedDao = db.trustedContactDao()
             val historicalDao = db.historicalRiskDao()
 
-            // Check blacklist first — always monitor blacklisted numbers
+            // Check blacklist first, always monitor blacklisted numbers
             val historicalData = historicalDao.getHistoricalRisk(phoneNumber)
             if (historicalData?.isBlacklisted == true) {
                 Logger.info("CallScreening", "Blacklisted number detected, monitoring")
                 return true
             }
 
-            // Check trusted contacts whitelist — skip monitoring for trusted numbers
+            // Check trusted contacts whitelist, skip monitoring for trusted numbers
             val normalizedPhone = phoneNumber.replace(Regex("[^0-9+]"), "")
             val trustedContact = trustedDao.findByPhone(phoneNumber)
                 ?: trustedDao.findByPhone(normalizedPhone)

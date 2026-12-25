@@ -3,8 +3,6 @@
  * 
  * This module handles CDK bootstrap, synthesis, deployment, rollback,
  * and drift detection operations.
- * 
- * Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 12.1
  */
 
 import {
@@ -50,8 +48,6 @@ export class CDKDeployer {
   /**
    * Executes CDK bootstrap for an account/region.
    * 
-   * Requirements: 4.1
-   * 
    * @param account - AWS account ID
    * @param region - AWS region
    * @returns Promise resolving to bootstrap result
@@ -95,8 +91,6 @@ export class CDKDeployer {
   /**
    * Synthesizes CloudFormation templates from CDK code.
    * 
-   * Requirements: 4.2
-   * 
    * @param stackName - Name of the CDK stack to synthesize
    * @param context - CDK context values
    * @returns Promise resolving to synthesized CloudFormation template
@@ -138,8 +132,6 @@ export class CDKDeployer {
 
   /**
    * Deploys a CDK stack to AWS.
-   * 
-   * Requirements: 4.3, 4.4, 4.5
    * 
    * @param stackName - Name of the CDK stack to deploy
    * @param context - CDK context values
@@ -213,8 +205,6 @@ export class CDKDeployer {
   /**
    * Generates a changeset showing differences between current and new stack.
    * 
-   * Requirements: 4.4
-   * 
    * @param stackName - Name of the CDK stack
    * @param context - CDK context values
    * @returns Promise resolving to changeset
@@ -265,8 +255,6 @@ export class CDKDeployer {
 
   /**
    * Rolls back a CDK stack to a previous version.
-   * 
-   * Requirements: 4.5
    * 
    * @param stackName - Name of the CDK stack to rollback
    * @param version - Version identifier to rollback to (not used in CDK, uses CloudFormation)
@@ -323,8 +311,6 @@ export class CDKDeployer {
 
   /**
    * Detects infrastructure drift for a CloudFormation stack.
-   * 
-   * Requirements: 12.1
    * 
    * @param stackName - Name of the CloudFormation stack
    * @returns Promise resolving to drift detection result

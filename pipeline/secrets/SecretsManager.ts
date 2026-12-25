@@ -6,8 +6,6 @@
  * - Masking of secrets in log output
  * - Validation of secret existence and format
  * - Automatic credential rotation tracking
- * 
- * Requirements: 8.1, 8.2, 8.3, 8.6
  */
 
 import { createLogger } from '../logger';
@@ -49,8 +47,6 @@ export class SecretsManager {
    * @param secretName - Name of the secret to retrieve
    * @returns Secret value
    * @throws Error if secret is missing or invalid
-   * 
-   * Requirements: 8.1, 8.2
    */
   async getSecret(secretName: string): Promise<string> {
     logger.debug(`Retrieving secret: ${secretName}`);
@@ -100,8 +96,6 @@ export class SecretsManager {
    * 
    * @param value - The secret value to mask
    * @returns Masked string safe for logging
-   * 
-   * Requirements: 8.3
    */
   maskSecretInLogs(value: string): string {
     if (!value) {
@@ -119,8 +113,6 @@ export class SecretsManager {
    * @param text - Text that may contain secrets
    * @param secrets - Array of secret values to mask
    * @returns Text with all secrets masked
-   * 
-   * Requirements: 8.3
    */
   maskSecretsInText(text: string, secrets: string[]): string {
     let maskedText = text;
@@ -141,8 +133,6 @@ export class SecretsManager {
    * 
    * @param secretName - Name of the secret to validate
    * @returns True if secret exists, false otherwise
-   * 
-   * Requirements: 8.6
    */
   validateSecretExists(secretName: string): boolean {
     logger.debug(`Validating secret existence: ${secretName}`);
@@ -176,8 +166,6 @@ export class SecretsManager {
    * 
    * @param secretNames - Array of secret names to validate
    * @returns Object with validation results for each secret
-   * 
-   * Requirements: 8.6
    */
   validateSecretsExist(secretNames: string[]): Record<string, boolean> {
     logger.info(`Validating ${secretNames.length} secrets`);
@@ -306,8 +294,6 @@ export class SecretsManager {
    * @param environment - Target environment
    * @returns True if all required secrets exist, false otherwise
    * @throws Error with details of missing secrets
-   * 
-   * Requirements: 8.6
    */
   validateEnvironmentSecrets(environment: 'dev' | 'staging' | 'production'): boolean {
     logger.info(`Validating secrets for environment: ${environment}`);
@@ -334,8 +320,6 @@ export class SecretsManager {
    * 
    * @param environment - Target environment
    * @returns Object with AWS access key ID and secret access key
-   * 
-   * Requirements: 8.1
    */
   async getAwsCredentials(environment: 'dev' | 'staging' | 'production'): Promise<{
     accessKeyId: string;
@@ -357,8 +341,6 @@ export class SecretsManager {
    * Retrieves Android signing credentials
    * 
    * @returns Object with keystore and signing information
-   * 
-   * Requirements: 8.2
    */
   async getAndroidSigningCredentials(): Promise<{
     keystoreBase64: string;
@@ -385,8 +367,6 @@ export class SecretsManager {
    * Retrieves notification credentials
    * 
    * @returns Object with Slack webhook URL and notification email
-   * 
-   * Requirements: 8.1
    */
   async getNotificationCredentials(): Promise<{
     slackWebhookUrl: string;
@@ -409,8 +389,6 @@ export class SecretsManager {
    * @param secretName - Name of the secret to check
    * @param maxAgeDays - Maximum age in days before rotation is needed (default: 90)
    * @returns True if rotation is needed, false otherwise
-   * 
-   * Requirements: 8.5
    */
   needsRotation(secretName: string, maxAgeDays: number = 90): boolean {
     const metadata = this.secretMetadata.get(secretName);
@@ -438,8 +416,6 @@ export class SecretsManager {
    * 
    * @param maxAgeDays - Maximum age in days before rotation is needed (default: 90)
    * @returns Array of secret names that need rotation
-   * 
-   * Requirements: 8.5
    */
   getSecretsNeedingRotation(maxAgeDays: number = 90): string[] {
     const secretsNeedingRotation: string[] = [];

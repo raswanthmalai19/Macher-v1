@@ -1,6 +1,6 @@
 /**
  * Direct Bedrock client for fraud analysis.
- * Uses Amazon Nova Micro via InvokeModel — no Bedrock Agent or Anthropic use-case form required.
+ * Uses Amazon Nova Micro via InvokeModel, no Bedrock Agent or Anthropic use-case form required.
  */
 import { BedrockRuntimeClient, InvokeModelCommand } from '@aws-sdk/client-bedrock-runtime';
 import { applyProof, checkQuote, countWords, Evidence, findQuote, MIN_WORDS_TO_JUDGE } from './evidence';
@@ -25,7 +25,7 @@ export interface FraudAnalysisResult {
 }
 
 const client = new BedrockRuntimeClient({ region: process.env.AWS_REGION || 'us-east-1' });
-// Amazon Nova Micro — no use-case form required, ON_DEMAND inference
+// Amazon Nova Micro: no use-case form required, ON_DEMAND inference
 const MODEL_ID = process.env.BEDROCK_MODEL_ID || 'us.amazon.nova-micro-v1:0';
 
 export function createInsufficientEvidence(): FraudAnalysisResult {

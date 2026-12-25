@@ -13,8 +13,6 @@ import { EnvironmentConfig } from '../config/types';
  * - Reserved CIDR (10.0.10.0/24) for future Wavelength Zone
  * - DynamoDB Gateway VPC endpoint (free) for cost optimization
  * - No NAT Gateway to stay within Free Tier
- * 
- * Requirements: 8.1, 8.2, 8.3, 8.6
  */
 export class VpcConstruct extends Construct {
   public readonly vpc: ec2.Vpc;

@@ -1,6 +1,5 @@
 /**
  * Integration Test for Rollback Flow
- * Requirements: 6.1, 6.2, 6.3, 6.6
  */
 
 describe('Rollback Flow Integration Test', () => {

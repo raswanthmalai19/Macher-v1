@@ -2,10 +2,8 @@ import * as fc from 'fast-check';
 
 /**
  * Property-Based Tests: Rate Limiting Enforcement
- * Feature: competition-mvp-backend
  * 
- * Property 36: Rate Limiting Enforcement
- * **Validates: Requirements 12.4**
+ * Rate Limiting Enforcement
  * 
  * For any API key, when requests exceed 100 per minute, the WebSocket_Gateway
  * should throttle subsequent requests with a 429 Too Many Requests error until
@@ -21,7 +19,7 @@ import * as fc from 'fast-check';
  * by AWS WAF (per IP) and API Gateway throttling (stage-level). Integration tests
  * would be needed to validate the full AWS infrastructure behavior.
  */
-describe('Property 36: Rate Limiting Enforcement', () => {
+describe('Rate Limiting Enforcement', () => {
   /**
    * Test that rate limiting configuration is correct
    * 

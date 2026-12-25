@@ -8,10 +8,8 @@ import { devConfig } from '../../lib/config/dev';
  * Property-Based Tests for WebSocket API Compliance
  * 
  * These tests validate universal properties for WebSocket API configuration:
- * - Property 4: Connection Cleanup (disconnect handler exists)
- * - Property 5: Error Response Codes (proper error handling configuration)
- * 
- * Validates: Requirements 2.5, 2.7
+ * - Connection Cleanup (disconnect handler exists)
+ * - Error Response Codes (proper error handling configuration)
  */
 
 describe('WebSocket API Compliance Properties', () => {
@@ -24,14 +22,12 @@ describe('WebSocket API Compliance Properties', () => {
   });
 
   /**
-   * Property 4: Connection Cleanup
+   * Connection Cleanup
    * 
-   * Universal Property: WebSocket API MUST have a $disconnect route
+   * WebSocket API MUST have a $disconnect route
    * to clean up connections and associated resources
-   * 
-   * Validates: Requirements 2.5
    */
-  test('Property 4: WebSocket API has $disconnect route for connection cleanup', () => {
+  test('WebSocket API has $disconnect route for connection cleanup', () => {
     fc.assert(
       fc.property(
         fc.constant(template),
@@ -70,13 +66,11 @@ describe('WebSocket API Compliance Properties', () => {
   });
 
   /**
-   * Property 4b: Disconnect Handler Lambda Exists
+   * Disconnect Handler Lambda Exists
    * 
-   * Universal Property: There must be a Lambda function to handle disconnections
-   * 
-   * Validates: Requirements 2.5
+   * There must be a Lambda function to handle disconnections
    */
-  test('Property 4b: Disconnect handler Lambda function exists', () => {
+  test('Disconnect handler Lambda function exists', () => {
     fc.assert(
       fc.property(
         fc.constant(template),
@@ -103,13 +97,11 @@ describe('WebSocket API Compliance Properties', () => {
   });
 
   /**
-   * Property 4c: Disconnect Handler Has DynamoDB Permissions
+   * Disconnect Handler Has DynamoDB Permissions
    * 
-   * Universal Property: Disconnect handler must have permissions to update connection status
-   * 
-   * Validates: Requirements 2.5
+   * Disconnect handler must have permissions to update connection status
    */
-  test('Property 4c: Disconnect handler has DynamoDB update permissions', () => {
+  test('Disconnect handler has DynamoDB update permissions', () => {
     fc.assert(
       fc.property(
         fc.constant(template),
@@ -141,14 +133,12 @@ describe('WebSocket API Compliance Properties', () => {
   });
 
   /**
-   * Property 5: Error Response Codes
+   * Error Response Codes
    * 
-   * Universal Property: WebSocket API routes MUST have proper authorization
+   * WebSocket API routes MUST have proper authorization
    * and error handling configuration
-   * 
-   * Validates: Requirements 2.7
    */
-  test('Property 5: WebSocket routes have authorization configuration', () => {
+  test('WebSocket routes have authorization configuration', () => {
     fc.assert(
       fc.property(
         fc.constant(template),
@@ -168,14 +158,12 @@ describe('WebSocket API Compliance Properties', () => {
   });
 
   /**
-   * Property 5b: Lambda Integrations Have Permissions
+   * Lambda Integrations Have Permissions
    * 
-   * Universal Property: All Lambda integrations must have invoke permissions
+   * All Lambda integrations must have invoke permissions
    * from API Gateway
-   * 
-   * Validates: Requirements 2.7
    */
-  test('Property 5b: Lambda integrations have API Gateway invoke permissions', () => {
+  test('Lambda integrations have API Gateway invoke permissions', () => {
     fc.assert(
       fc.property(
         fc.constant(template),
@@ -214,14 +202,12 @@ describe('WebSocket API Compliance Properties', () => {
   });
 
   /**
-   * Property 5c: WebSocket API Has Stage
+   * WebSocket API Has Stage
    * 
-   * Universal Property: WebSocket API must have a deployment stage
+   * WebSocket API must have a deployment stage
    * for proper error handling and routing
-   * 
-   * Validates: Requirements 2.7
    */
-  test('Property 5c: WebSocket API has a deployment stage', () => {
+  test('WebSocket API has a deployment stage', () => {
     fc.assert(
       fc.property(
         fc.constant(template),
@@ -238,14 +224,12 @@ describe('WebSocket API Compliance Properties', () => {
   });
 
   /**
-   * Property 5d: All Routes Have Integrations
+   * All Routes Have Integrations
    * 
-   * Universal Property: All WebSocket routes must have integrations
+   * All WebSocket routes must have integrations
    * to handle requests properly
-   * 
-   * Validates: Requirements 2.7
    */
-  test('Property 5d: All WebSocket routes have integrations', () => {
+  test('All WebSocket routes have integrations', () => {
     fc.assert(
       fc.property(
         fc.constant(template),

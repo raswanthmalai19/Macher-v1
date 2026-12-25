@@ -153,7 +153,7 @@ async function validateApiKey(event: WebSocketConnectEvent): Promise<boolean> {
  * Lambda handler for WebSocket $connect route
  * 
  * Validates incoming connection requests and stores connection metadata in DynamoDB.
- * Enforces API key authentication (Requirement 12.1).
+ * Enforces API key authentication.
  * 
  * @param event - API Gateway WebSocket event
  * @returns API Gateway response with status code
@@ -186,7 +186,7 @@ export async function handler(
       };
     }
 
-    // Validate API key (Requirement 12.1)
+    // Validate API key
     const isValidApiKey = await validateApiKey(event);
     if (!isValidApiKey) {
       log({

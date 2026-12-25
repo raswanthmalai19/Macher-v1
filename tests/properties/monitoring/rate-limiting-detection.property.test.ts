@@ -1,9 +1,7 @@
 /**
  * Property-Based Tests: Rate Limiting Detection
- * Feature: monitoring-and-observability
  * 
- * Property 21: Rate Limiting Detection
- * **Validates: Requirements 10.5**
+ * Rate Limiting Detection
  * 
  * For any userId, when request rate exceeds 100 requests per minute,
  * an anomaly metric should be published indicating unusual activity. The test verifies:
@@ -23,7 +21,7 @@ import { MetricPublisher } from '../../../lib/monitoring/metric-publisher';
 jest.mock('../../../lib/monitoring/structured-logger');
 jest.mock('../../../lib/monitoring/metric-publisher');
 
-describe('Property 21: Rate Limiting Detection', () => {
+describe('Rate Limiting Detection', () => {
   let mockLogger: jest.Mocked<StructuredLogger>;
   let mockMetricPublisher: jest.Mocked<MetricPublisher>;
 

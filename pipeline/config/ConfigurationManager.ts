@@ -3,8 +3,6 @@
  * 
  * This module provides configuration loading, validation, merging, and
  * Free Tier compliance checking for environment-specific deployments.
- * 
- * Requirements: 2.2, 7.1, 7.4, 7.5, 11.1, 11.2, 11.3, 11.4, 11.5
  */
 
 import * as fs from 'fs';
@@ -63,8 +61,6 @@ export class ConfigurationManager {
    * Loads environment-specific configuration by merging common and
    * environment-specific configuration files.
    * 
-   * Requirements: 2.2, 7.1
-   * 
    * @param environment - Target environment (dev, staging, production)
    * @returns Merged and validated environment configuration
    * @throws Error if configuration files are missing or invalid
@@ -103,8 +99,6 @@ export class ConfigurationManager {
 
   /**
    * Validates configuration against the JSON schema.
-   * 
-   * Requirements: 7.4, 7.5
    * 
    * @param config - Configuration object to validate
    * @returns Validation result with errors and warnings
@@ -177,8 +171,6 @@ export class ConfigurationManager {
    * Merges common and environment-specific configurations.
    * Environment-specific values override common values.
    * 
-   * Requirements: 2.2, 7.1
-   * 
    * @param common - Common configuration shared across environments
    * @param envSpecific - Environment-specific configuration overrides
    * @returns Merged configuration object
@@ -218,8 +210,6 @@ export class ConfigurationManager {
   /**
    * Validates configuration against AWS Free Tier limits.
    * 
-   * Requirements: 11.1, 11.2, 11.3, 11.4, 11.5
-   * 
    * @param config - Environment configuration to validate
    * @returns Compliance result with warnings and violations
    */
@@ -227,7 +217,7 @@ export class ConfigurationManager {
     const warnings: ComplianceWarning[] = [];
     const violations: ComplianceViolation[] = [];
 
-    // Validate Lambda memory size (Requirement 11.1)
+    // Validate Lambda memory size
     if (config.lambda.memorySize > FREE_TIER_LIMITS.lambda.maxMemoryMB) {
       violations.push({
         resource: 'Lambda.memorySize',
@@ -249,7 +239,7 @@ export class ConfigurationManager {
       });
     }
 
-    // Validate Lambda timeout (Requirement 11.2)
+    // Validate Lambda timeout
     if (config.lambda.timeout > FREE_TIER_LIMITS.lambda.maxTimeoutSeconds) {
       violations.push({
         resource: 'Lambda.timeout',
@@ -282,7 +272,7 @@ export class ConfigurationManager {
       });
     }
 
-    // Validate DynamoDB billing mode (Requirement 11.4)
+    // Validate DynamoDB billing mode
     if (
       config.dynamodb.billingMode !==
       FREE_TIER_LIMITS.dynamodb.requiredBillingMode

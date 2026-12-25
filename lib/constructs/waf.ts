@@ -12,7 +12,7 @@ export interface WafConstructProps {
  * AWS WAF Web ACL Construct
  * 
  * Creates a Web ACL with:
- * - Rate limiting: 100 requests per minute per IP (Requirement 12.4)
+ * - Rate limiting: 100 requests per minute per IP
  * - AWS managed Core Rule Set
  * - AWS managed Known Bad Inputs Rule Set
  * 
@@ -36,7 +36,7 @@ export class WafConstruct extends Construct {
       defaultAction: { allow: {} },
       description: 'WAF protection for MACHER WebSocket API',
       rules: [
-        // Rule 1: Rate Limiting (Requirement 12.4)
+        // Rule 1: Rate Limiting
         // Limit: 100 requests per minute per IP
         // WAF rate limiting is specified per 5-minute window
         // 100 requests/minute = 500 requests per 5 minutes

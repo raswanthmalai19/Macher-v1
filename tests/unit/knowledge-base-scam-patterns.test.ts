@@ -6,8 +6,6 @@ import * as path from 'path';
  * 
  * Verify Knowledge Base contains IRS, tech support, grandparent, romance scam documents
  * with fraud indicators.
- * 
- * Validates: Requirements 4.3, 11.1, 11.5
  */
 describe('Example 2: Knowledge Base Scam Patterns', () => {
   const knowledgeBasePath = path.join(__dirname, '../../knowledge-base/scam-patterns');
@@ -24,7 +22,7 @@ describe('Example 2: Knowledge Base Scam Patterns', () => {
     for (const document of requiredDocuments) {
       const filePath = path.join(knowledgeBasePath, document);
       
-      // Requirement 11.1: Verify document exists
+      // Verify document exists
       expect(fs.existsSync(filePath)).toBe(true);
       
       // Verify document is readable and not empty
@@ -37,7 +35,7 @@ describe('Example 2: Knowledge Base Scam Patterns', () => {
     const filePath = path.join(knowledgeBasePath, 'irs-scams.md');
     const content = fs.readFileSync(filePath, 'utf-8').toLowerCase();
 
-    // Requirement 4.3, 11.5: Verify IRS scam patterns and fraud indicators
+    // Verify IRS scam patterns and fraud indicators
     expect(content).toContain('irs');
     expect(content).toContain('tax');
     
@@ -59,7 +57,7 @@ describe('Example 2: Knowledge Base Scam Patterns', () => {
     const filePath = path.join(knowledgeBasePath, 'tech-support-scams.md');
     const content = fs.readFileSync(filePath, 'utf-8').toLowerCase();
 
-    // Requirement 4.3, 11.5: Verify tech support scam patterns
+    // Verify tech support scam patterns
     expect(content).toContain('tech');
     
     // Common tech support scam indicators
@@ -81,7 +79,7 @@ describe('Example 2: Knowledge Base Scam Patterns', () => {
     const filePath = path.join(knowledgeBasePath, 'grandparent-scams.md');
     const content = fs.readFileSync(filePath, 'utf-8').toLowerCase();
 
-    // Requirement 4.3, 11.5: Verify grandparent scam patterns
+    // Verify grandparent scam patterns
     expect(content).toContain('grandparent');
     
     // Common grandparent scam indicators
@@ -102,7 +100,7 @@ describe('Example 2: Knowledge Base Scam Patterns', () => {
     const filePath = path.join(knowledgeBasePath, 'romance-scams.md');
     const content = fs.readFileSync(filePath, 'utf-8').toLowerCase();
 
-    // Requirement 4.3, 11.5: Verify romance scam patterns
+    // Verify romance scam patterns
     expect(content).toContain('romance');
     
     // Common romance scam indicators
@@ -123,7 +121,7 @@ describe('Example 2: Knowledge Base Scam Patterns', () => {
     const filePath = path.join(knowledgeBasePath, 'fraud-indicators.md');
     const content = fs.readFileSync(filePath, 'utf-8').toLowerCase();
 
-    // Requirement 11.5: Verify fraud indicators document contains key indicator types
+    // Verify fraud indicators document contains key indicator types
     const requiredIndicators = [
       'urgency',
       'payment',
@@ -137,7 +135,7 @@ describe('Example 2: Knowledge Base Scam Patterns', () => {
   });
 
   test('Knowledge Base documents contain no PII', () => {
-    // Requirement 11.3: Verify no PII in Knowledge Base documents
+    // Verify no PII in Knowledge Base documents
     const documents = [
       'irs-scams.md',
       'tech-support-scams.md',

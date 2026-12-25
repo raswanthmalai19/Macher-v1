@@ -4,8 +4,6 @@
  * Detects manual changes to CloudFormation stacks, generates drift reports,
  * and optionally remediates drifted resources. Supports scheduled drift detection
  * for continuous infrastructure monitoring.
- * 
- * Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6
  */
 
 import {
@@ -52,8 +50,6 @@ export class DriftDetector {
    * 
    * @param stackName - Name of the stack to check for drift
    * @returns DriftResult with drift detection details
-   * 
-   * Requirements: 12.1
    */
   async detectStackDrift(stackName: string): Promise<DriftResult> {
     try {
@@ -175,8 +171,6 @@ export class DriftDetector {
    * 
    * @param results - Array of drift detection results
    * @returns Formatted drift report string
-   * 
-   * Requirements: 12.2
    */
   generateDriftReport(results: DriftResult[]): string {
     logger.info('Generating drift report', { stackCount: results.length });
@@ -244,8 +238,6 @@ export class DriftDetector {
    * 
    * @param resource - Drifted resource to remediate
    * @param strategy - Remediation strategy ('revert' or 'accept')
-   * 
-   * Requirements: 12.5
    */
   async remediateDrift(resource: DriftedResource, strategy: RemediationStrategy): Promise<void> {
     logger.info('Remediating drift', {
@@ -285,8 +277,6 @@ export class DriftDetector {
    * Schedule drift detection to run on a cron schedule
    * 
    * @param cronExpression - Cron expression for scheduling (e.g., '0 2 * * *' for daily at 2 AM)
-   * 
-   * Requirements: 12.4
    */
   scheduleDriftDetection(cronExpression: string): void {
     logger.info('Scheduling drift detection', { cronExpression });
@@ -307,8 +297,6 @@ export class DriftDetector {
    * Get drift detection history
    * 
    * @returns Array of drift history entries
-   * 
-   * Requirements: 12.6
    */
   getDriftHistory(): DriftHistoryEntry[] {
     return [...this.driftHistory];
