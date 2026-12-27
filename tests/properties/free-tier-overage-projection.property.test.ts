@@ -309,8 +309,9 @@ describe('Free Tier Overage Projection Properties', () => {
           expect(projected.daysUntilOverage).toBe(0);
           
           // Property: Projected usage should be greater than or equal to current
-          // (on day 30, it will be equal; before day 30, it will be greater)
-          expect(projected.projectedUsage).toBeGreaterThanOrEqual(currentUsage);
+          // (on day 30, it will be equal; before day 30, it will be greater).
+          // Dividing by 30 and multiplying back can land a hair under, so allow for rounding.
+          expect(projected.projectedUsage).toBeGreaterThan(currentUsage - 0.001);
         }
       ),
       { numRuns: 20 }
