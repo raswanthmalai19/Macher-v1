@@ -371,8 +371,7 @@ describe('Audio Format Validation', () => {
 
   /**
    * Property: Empty or very small audio buffers should be rejected
-   * Note: Currently returns 500 due to Base64 decoding error for empty buffers
-   * This could be improved to return 400 with better error handling
+   * Empty audio is an invalid message, short audio is an invalid format
    */
   it('should reject empty or very small audio buffers', async () => {
     await fc.assert(
@@ -410,22 +409,16 @@ describe('Audio Format Validation', () => {
 
           const response = await handler(event) as { statusCode: number; body: string };
 
-          // Small buffers should be rejected (currently returns 400 or 500 depending on size)
-          // Empty buffers cause 500 (Base64 decode error)
-          // Non-empty but too small buffers cause 400 (format validation error)
-          expect([400, 500]).toContain(response.statusCode);
-          
-          const body = typeof response.body === 'string' 
-            ? JSON.parse(response.body) 
-            : response.body;
-          expect(body.type).toBe('error');
-          // Error code varies: INVALID_AUDIO_FORMAT (400) or MALFORMED_MESSAGE/INTERNAL_ERROR (500)
-          expect(['INVALID_AUDIO_FORMAT', 'MALFORMED_MESSAGE', 'INTERNAL_ERROR']).toContain(body.code);
+          expect(response.statusCode).toBe(400);
+          expect(JSON.parse(response.body)).toMatchObject({
+            type: 'error',
+            code: audioBuffer.length === 0 ? 'VALIDATION_ERROR' : 'INVALID_AUDIO_FORMAT',
+          });
 
           return true;
         }
       ),
-      { numRuns: 10, timeout: 30000 }
+      { numRuns: 10, timeout: 30000, examples: [0, 1, 2, 3199].map((size) => [Buffer.alloc(size)]) }
     );
   });
 
