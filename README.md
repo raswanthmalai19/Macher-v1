@@ -45,6 +45,19 @@ npx cdk bootstrap
 npx cdk deploy -c environment=dev
 ```
 
+### Changing the keys
+
+Two private keys belong to MACHER: the one the app uses to reach the backend, and the one that signs release builds. Neither is in this repo. To replace them:
+
+```bash
+node scripts/replace-keys.mjs signing     # new key for release builds
+node scripts/replace-keys.mjs backend     # new key for the live dev backend
+```
+
+The new keys are never printed. They go into `android/secrets.properties`, and the backend one also goes into AWS Secrets Manager. The second command changes the live backend, so it asks first. After it, apps built with the old key only use the checks on the phone until you rebuild and reinstall them.
+
+Back up `secrets.properties` and the new `.keystore` file somewhere private.
+
 ## Tests
 
 ```bash
