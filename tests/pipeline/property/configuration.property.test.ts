@@ -112,10 +112,12 @@ describe('Configuration Management Property Tests', () => {
       fc.assert(
         fc.property(
           fc.constantFrom('dev' as const, 'staging' as const, 'production' as const),
+          // Each secret is unlike the others and unlike anything else in the config,
+          // so finding one means it really leaked
           fc.record({
-            devSecret: fc.string({ minLength: 10, maxLength: 20 }),
-            stagingSecret: fc.string({ minLength: 10, maxLength: 20 }),
-            productionSecret: fc.string({ minLength: 10, maxLength: 20 }),
+            devSecret: fc.uuid().map((id) => `dev-${id}`),
+            stagingSecret: fc.uuid().map((id) => `staging-${id}`),
+            productionSecret: fc.uuid().map((id) => `production-${id}`),
           }).filter(values => 
             values.devSecret !== values.stagingSecret &&
             values.devSecret !== values.productionSecret &&
